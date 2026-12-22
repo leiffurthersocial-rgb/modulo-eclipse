@@ -269,7 +269,11 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
               ? 'grab'
               : pick(['slam', 'slam', a.K.bareFists ? 'cross' : 'sl']),
       [w, swing] = kind == 'grab' ? ['castW', 'grab'] : STRIKES[s],
-      time = (M.start * a.mass ** 0.3) / a.K.speed;
+      // Speed already decides who gets there first; it should not decide everything else as well
+      pace = Math.sqrt(a.K.speed),
+      // The first jab can be seen coming. What follows it cannot
+      start = kind == 'light' && !A.string ? 0.27 : M.start,
+      time = (start * a.mass ** 0.12) / pace;
     spend(A, kind);
     begin(A, kind, time);
     a.run = 0;
@@ -305,7 +309,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     if (r == 'miss') {
       A.string = 0;
       A.doing.open = true;
-      yield* wait((M.rest * 1.5) / a.K.speed);
+      yield* wait((M.rest * 1.5) / pace);
       return;
     }
     if (r == 'clash') {
@@ -328,6 +332,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     A.string++;
     const how = r == 'broken' || r == 'counter' || r == 'grab' ? r : kind == 'launch' ? 'launch' : 'string';
     yield* wait(0.07);
+    if (A.string > 2 && breakFree(D)) return;
     if (cash(A, how)) return;
     if (how == 'grab') {
       // No breath for more: over the hip and away
@@ -351,6 +356,39 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     A.string = 0;
     yield* wait(M.rest * 0.4);
   }
+
+  /** Enough. Whoever has breath left can throw the other one off. */
+  const breakFree = (D) => {
+    const d = D.f,
+      A = D.foe;
+    if (over || d.breath < 26 || d.free || d.hp <= 0 || clock - (d.broke ?? -99) < 9) return false;
+    if (random() > 0.4 + D.brain.mind.nerve * 0.45) return false;
+    d.breath -= 24;
+    d.broke = clock;
+    stop(D);
+    D.inv = 0.45;
+    D.earned = 'parried';
+    d.pose('win', 2400);
+    d.shed(70, PARTICLE[d.c], 1.2, 7, 0.7);
+    ring(d.chest(), 4, d.c, 0.4, false);
+    blast(d.chest(), d.c, 0.7);
+    wave(d.pos, 0.35);
+    sfx.boom(0.6);
+    tag(d, 'Broke free');
+    won(D, 25);
+    stun(A, 0.62, 'open');
+    A.f.slide = 0;
+    const n = direction(d.pos, A.f.pos),
+      p = A.f.pos.clone();
+    run(
+      tween(
+        0.22,
+        (t) => !over && A.f.pos.copy(clampToArena(p.clone().addScaledVector(n, 2.1 * t * (2 - t)), 10)),
+      ),
+    );
+    D.think = 0.28;
+    return true;
+  };
 
   /** Is this opening worth a set piece? */
   const cash = (A, how) => {

@@ -1,6 +1,6 @@
 import { COMBOS } from './combos.js';
 import { terrain } from './terrain.js';
-import { awaken, recall, wreck } from './events.js';
+import { recall, wreck } from './events.js';
 import { execute, reverse } from './executions.js';
 import { deal } from './deck.js';
 import { descend, launch } from './finale.js';
@@ -54,7 +54,6 @@ const turned = (d) => d.hp > 0 && random() < 0.2;
 export const EXCHANGES = {
   ...COMBOS,
   terrain,
-  awaken,
   recall,
   wreck,
   execute,

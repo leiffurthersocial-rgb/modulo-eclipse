@@ -2,7 +2,6 @@ import { Brain } from './brain.js';
 import { duel } from './duel.js';
 import { quarry } from '../fx/debris.js';
 import { ARENAS, arena, raise } from '../world/arenas.js';
-import { hideColossus } from '../world/colossus.js';
 import { setDome } from '../fx/dome.js';
 import { settings } from '../core/settings.js';
 import { EXCHANGES } from './exchanges.js';
@@ -18,7 +17,7 @@ import { recover } from './combat.js';
 import { healFloor, pave } from '../world/floor.js';
 import { impact, screen } from '../render/screen.js';
 import { deal } from './deck.js';
-import { floor, min, rand, random, vec3 } from '../core/math.js';
+import { min, rand, random, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
 import { next, save, score } from './match.js';
 import { props } from './projectiles.js';
@@ -60,7 +59,6 @@ export function* bout(ka, kb) {
   pave(ARENAS[arena].floor);
   quarry(ARENAS[arena].floor);
   setHome(arena);
-  hideColossus();
   rebuild();
   setDome(0);
   attractor.on = 0;
@@ -71,8 +69,8 @@ export function* bout(ka, kb) {
   setMood('home', 2);
   cine(false);
   document.body.classList.add('intro');
-  left = new Fighter(ka, { en: rand(20) });
-  right = new Fighter(kb, { alt: ka == kb, en: rand(20) });
+  left = new Fighter(ka, { en: rand(20), home: -1 });
+  right = new Fighter(kb, { alt: ka == kb, en: rand(20), home: 1 });
   left.vis(false);
   right.vis(false);
   hud(true);
@@ -95,9 +93,7 @@ export function* bout(ka, kb) {
     });
   const recent = [];
   // The arena is scenery. Only now and then does it take part, and then once
-  const guest = random(),
-    giant = guest < 0.12 ? 6 + floor(random() * 4) : 0;
-  let joined = guest < 0.7,
+  let joined = random() < 0.75,
     n = 0;
   while (left.hp > 0 && right.hp > 0) {
     sim.tame = false;
@@ -112,7 +108,7 @@ export function* bout(ka, kb) {
       a = order.side ? right : left;
       d = other(a);
       play = { ultimates: 'ultimate', specials: 'special' }[order.list] || order.i;
-    } else if (n === giant) play = 'awaken';
+    }
     if (!play) continue;
     // Already in the air: these take them from there
     const up = !order && d.free && d.hp > 0 && ['juggle', 'bounce', 'ricochet', 'chase'].includes(play);
@@ -141,7 +137,7 @@ export function* bout(ka, kb) {
         yield* list[(order?.i ?? deal(a.c + ' ultimate', list.length)) % list.length](a, d);
       }
     } else {
-      const own = ['beams', 'clash', 'vanish', 'ward', 'cross', 'awaken', 'terrain', 'execute'];
+      const own = ['beams', 'clash', 'vanish', 'ward', 'cross', 'terrain', 'execute'];
       if (!own.includes(play)) shots.auto(a, d);
       const before = d.hp;
       // Only some of them end in the greatest blow there is

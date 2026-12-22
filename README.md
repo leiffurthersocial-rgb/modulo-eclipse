@@ -47,7 +47,7 @@ Combos, specials and ultimates start only from an opening somebody earned, and a
 
 Everyone also has three specials. Fighters parry, slip, deflect shots, raise shields and grapple, and each pair of elements reacts in its own way when beams collide.
 
-Every bout is dealt one of four arenas: a broken temple, a frozen lake, a forge under a volcano and an overgrown garden. Each arena joins in once the fight has warmed up: pillars fall, ice breaks, vents erupt, vines grab. Sometimes the giant behind the arena wakes, so that both fighters have to turn on it. Each heavy hit fills a fighter's yellow stagger bar; when it is full, they can be executed. Everyone has an execution of their own.
+Every bout is dealt one of four arenas: a broken temple, a frozen lake, a forge under a volcano and an overgrown garden. Arenas are mostly scenery. In about one bout in four something happens there, once: pillars fall, ice breaks, vents erupt or vines grab. Each heavy hit fills a fighter's yellow stagger bar; when it is full, they can be executed. Everyone has an execution of their own.
 
 ## Run it
 

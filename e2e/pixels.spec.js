@@ -103,8 +103,8 @@ for (const place of ['temple', 'lake', 'forge', 'garden'])
       e.start();
       e.setScale(1);
       for (let t = 0; t < 6.5; t += 1 / 50) e.tick(1 / 50);
-      // The giant of the place wakes up as well
-      e.sim.force = { side: 0, list: 'exchange', i: 'awaken' };
+      // What the place does to them
+      e.sim.force = { side: 0, list: 'exchange', i: 'terrain' };
       for (let f = 0; f < 14; f++) {
         for (let k = 0; k < 25; k++) e.tick(1 / 50);
         e.draw(e.cam.l);

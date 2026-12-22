@@ -102,7 +102,6 @@ side.setAttribute('aria-label', 'Attacker');
 move.setAttribute('aria-label', 'Move');
 let listed = '';
 const NAMES = {
-  awaken: 'Arena giant',
   recall: 'Throw and recall',
   wreck: 'Tear up the arena',
   execute: 'Execution',

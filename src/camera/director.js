@@ -119,6 +119,13 @@ function neededLens(p, l, G) {
   return m;
 }
 
+/** Whoever has the left health bar is on the left. */
+const inOrder = (p, l, G) => {
+  const [a, b] = G[0]?.home < 0 ? G : [G[1], G[0]];
+  if (!a?.home || !b?.home) return false;
+  return (b.pos.x - a.pos.x) * (p.z - l.z) - (b.pos.z - a.pos.z) * (p.x - l.x) > 0;
+};
+
 export function chooseShot(C, G, k = 5, cut = true) {
   let b = null,
     bs = -1e9;
@@ -149,7 +156,8 @@ export function chooseShot(C, G, k = 5, cut = true) {
       max(0, 2 - near) * 3 -
       max(0, far - 6.2) * 1.2 +
       (l.clone().sub(p).normalize().dot(SUN) > 0.72 ? 0.8 : 0) -
-      (cam.p.distanceTo(p) < 2.5 ? 1.6 : 0);
+      (cam.p.distanceTo(p) < 2.5 ? 1.6 : 0) +
+      (inOrder(p, l, G) ? 1.9 : 0);
     if (s > bs) {
       bs = s;
       b = fn;

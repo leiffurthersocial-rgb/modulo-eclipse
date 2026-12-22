@@ -8,7 +8,11 @@ export const shots = {
     if (!f && cam.t < 2.2 && cam.fn) return;
     const C = [];
     for (let i = 0; i < 4; i++)
-      C.push(sideOn(a, d, rand(-0.8, 0.8), rand(0.9, 2.2), 3.2), sideOn(a, d, rand(-0.6, 0.6), 0.34, 3.2));
+      C.push(
+        sideOn(a, d, rand(-0.8, 0.8), rand(0.9, 2.2), 3.2),
+        sideOn(a, d, rand(-0.6, 0.6), 0.34, 3.2),
+        sideOn(a, d, rand(-0.8, 0.8), rand(0.6, 2.2), 3.2, 1),
+      );
     for (let i = 0; i < 2; i++)
       C.push(sideOn(a, d, rand(-0.6, 0.6), 4.6, 4.2), sideOn(a, d, rand(-0.6, 0.6), 1.4, 3.4, 1));
     for (const [x, y] of [

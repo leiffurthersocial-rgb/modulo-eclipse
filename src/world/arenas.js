@@ -155,7 +155,7 @@ function temple(g) {
   return { pillars, braziers, isles, gate: arch(g, t) };
 }
 
-// A lake that froze with everything in it, and the giant who fell across it
+// A lake that froze with everything in it
 function lake(g) {
   island(g, ['#dfeaf2', '#a9c3d6'], ['#6f93b0', '#8fb3cb', '#5a7b98'], 5);
   const pine = (h) => {
@@ -207,34 +207,6 @@ function lake(g) {
       if (i % 9 == 5) t.box(floor(x) - 2, y + 2, -2, floor(x) + 1, y + 2, 1, '#eef6fa');
     }
   t.box(-4, 34, -2, 3, 37, 1, '#c8c0b2').box(-1, 26, 0, 0, 33, 0, ['#9fdcff', 1.2]);
-  // the giant: a shoulder, a head laid on its arm, and the axe still in the ice
-  const G = new Vox();
-  const skin = (x, y, z) =>
-    y > 2 && hash(x, 0, z) > 0.35 ? '#e4eef4' : some(['#6d8296', '#7d93a6', '#5d7186'], x, y, z);
-  const lump = (cx, cy, cz, rx, ry, rz, col = skin) => {
-    for (let x = -rx; x < rx; x++)
-      for (let y = -ry; y < ry; y++)
-        for (let z = -rz; z < rz; z++) {
-          const q = hypot((x + 0.5) / rx, (y + 0.5) / ry, (z + 0.5) / rz);
-          if (q < 1 && q > 0.72)
-            G.set(cx + x, cy + y, cz + z, typeof col == 'function' ? col(cx + x, cy + y, cz + z) : col);
-        }
-  };
-  lump(-14, 6, 0, 15, 11, 9);
-  lump(6, 8, 3, 8, 8, 8);
-  lump(18, 1, 6, 12, 4, 4);
-  lump(-30, 0, 2, 9, 6, 6);
-  for (let i = 0; i < 9; i++)
-    G.box(9 + (i % 3), -4 - i, 6, 12, 2 - i, 9, some(['#8a7a68', '#a39480'], i, 1, 2));
-  G.box(1, 9, 9, 4, 9, 11, '#1a222c').box(8, 9, 9, 11, 9, 11, '#1a222c').box(5, 5, 10, 7, 8, 12, '#7d93a6');
-  // the axe
-  for (let y = -4; y < 34; y++)
-    G.box(33 - (y >> 3), y, 2, 34 - (y >> 3), y, 3, y % 6 ? '#4a3a34' : '#8a6a3c');
-  for (let y = 22; y < 36; y++)
-    for (let x = 0; x < 13; x++)
-      if (hypot(x - 1, (y - 29) * 1.3) < 11 && x > 2 - abs(y - 29) * 0.2)
-        G.box(31 + x, y, 2, 31 + x, y, 3, x > 9 ? ['#bff0ff', 1.3] : '#56687a');
-  backdrop(g, G, 0.95, -27, -7, -44, 0.35);
   const isles = drifting(g, '#e4eef4', '#7fa2bc', (f, k) => {
     if (k % 2)
       for (let y = 1; y < 9; y++)
@@ -301,42 +273,6 @@ function forge(g) {
     );
   }
   t.box(-4, 27, -2, 3, 34, 1, (x, y) => (abs(x + 0.5) + abs(y - 30.5) < 4 ? ['#ffb040', 2.4] : '#463a3c'));
-  // the smith, waist deep in what they were making
-  const S = new Vox();
-  const rock = (x, y, z) =>
-    noise(x * 0.13 + 3, y * 0.13 + z * 0.09) > 0.76
-      ? ['#ff6420', 1.1]
-      : [some(['#2a2229', '#352b31', '#1f191f'], x, y, z), 0];
-  const shell = (cx, cy, cz, rx, ry, rz) => {
-    for (let x = -rx; x < rx; x++)
-      for (let y = -ry; y < ry; y++)
-        for (let z = -rz; z < rz; z++) {
-          const q =
-            (abs((x + 0.5) / rx) ** 3 + abs((y + 0.5) / ry) ** 3 + abs((z + 0.5) / rz) ** 3) ** (1 / 3);
-          if (q < 1 && q > 0.76) S.set(cx + x, cy + y, cz + z, ...rock(cx + x, cy + y, cz + z));
-        }
-  };
-  shell(0, 14, 0, 15, 14, 9);
-  shell(0, 35, 2, 6, 7, 6);
-  shell(-19, 14, 3, 6, 12, 6);
-  shell(-17, 0, 9, 5, 7, 8);
-  shell(20, 27, 0, 6, 9, 6);
-  shell(20, 42, 4, 5, 9, 5);
-  S.box(-4, 35, 7, -2, 36, 8, ['#ffd080', 5]).box(1, 35, 7, 3, 36, 8, ['#ffd080', 5]);
-  for (let y = 24; y < 34; y++)
-    S.box(
-      -5 + ((y - 24) >> 2),
-      58 - y,
-      6,
-      4 - ((y - 24) >> 2),
-      58 - y,
-      9,
-      some(['#4a2a1c', '#5c3420'], y, 0, 0),
-    );
-  S.box(18, 30, 4, 21, 64, 7, '#4a3a34').box(10, 62, -2, 30, 74, 12, (x, y, z) =>
-    y < 65 ? ['#ff8a30', 1.6] : some(['#3c3438', '#4a4046'], x, y, z),
-  );
-  backdrop(g, S, 0.72, -26, -13, -42, 0.5);
   // three falls of lava with nothing under them
   const falls = [];
   const fg = new THREE.PlaneGeometry(1, 1, 1, 1);
@@ -506,8 +442,6 @@ const Y4 = (i, k) => i % 7 == 3 + k;
 export const ARENAS = {
   temple: {
     name: 'The Broken Temple',
-    // What it calls itself when it gets up, see colossus.js
-    giant: 'The Keeper of the Gate',
     build: temple,
     mood: ['#0e2140', '#9a5c5a', '#2a2442', '#e39a7e', '#ffd2a0', '#ffc79a', 4.2, '#a58fc4', '#5a3040', 1.5],
     weather: null,
@@ -517,7 +451,6 @@ export const ARENAS = {
   },
   lake: {
     name: 'The Lake of Long Sleep',
-    giant: 'The One Under the Ice',
     build: lake,
     mood: ['#12304e', '#a8c4d8', '#4a6a86', '#dcecf4', '#f4fbff', '#eaf4ff', 4, '#a8c6e0', '#5a7488', 1.5],
     weather: { kind: 'snow', rate: 70, from: 9, fall: -2.2, drift: 1.6, life: 4, size: 0.075 },
@@ -526,7 +459,6 @@ export const ARENAS = {
   },
   forge: {
     name: 'The Under-Forge',
-    giant: 'The Smith',
     build: forge,
     mood: ['#120c10', '#8a2c14', '#1c1216', '#c0481c', '#ff9a48', '#ffa468', 3.7, '#a07068', '#5a2414', 1.5],
     weather: { kind: 'ember', rate: 26, from: -1, fall: 2.2, life: 4, size: 0.05 },
@@ -535,7 +467,6 @@ export const ARENAS = {
   },
   garden: {
     name: 'The Garden That Won',
-    giant: 'The Root of It All',
     build: garden,
     mood: ['#061a2c', '#4a8a86', '#123040', '#7ab8a4', '#fff2c0', '#ffeec4', 3.9, '#7aa0b0', '#33402e', 1.5],
     weather: { kind: 'wind', rate: 14, from: 1.4, fall: 0.35, life: 5, size: 0.05 },
