@@ -28,6 +28,8 @@ A fighter is one folder. The engine, the picker, the particles, the floor glow a
 
 `a` is the attacker, `d` the defender. Damage runs from 0 to 1000 health: a normal special totals about 90 to 130, an ultimate about 270.
 
+Optional: `execution(a, d, last)` in the kit replaces the shared executions, and `mass` in `data.js` (1 is normal) decides how far a fighter flies when hit.
+
 ## Ultimates
 
 `fight/finale.js` has the parts most of them share: `summon` (close-up, sky, name), `ruin` (the finishing hit and everything around it), `launch` and `descend`. `domain` and `undomain` close a wall around the arena and break it again; the sky inside comes from the `domain` colours in `data.js`. Large props are their own file in the fighter's folder; create them with `thing()`, or push them to `props`, so a new bout clears them away.

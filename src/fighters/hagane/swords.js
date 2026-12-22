@@ -36,7 +36,7 @@ import { bolt } from '../../fx/lightning.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { spike } from '../../fx/spikes.js';
 import { scene } from '../../render/renderer.js';
-import { shake } from '../../render/screen.js';
+import { screen, shake } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { voxMat } from '../../render/voxels.js';
 import { crater, filings, wave } from '../../world/floor.js';
@@ -204,7 +204,7 @@ export function* ironGiant(a, d) {
     pose: 'kneel',
     time: 1.1,
     step(t) {
-      filings(a.pos, 2 + floor(t * 4), 5, t, 'metal', 0.3);
+      filings(a.pos, 2 + floor(t * 4), 7, t, 'metal', 0.3);
       for (let i = 0; i < 4; i++) {
         const g = rand(PI * 2),
           r = rand(2, 6);
@@ -312,7 +312,7 @@ export function* ironGiant(a, d) {
   sfx.charge(1);
   sfx.hum(1, 60, 700);
   yield* tween(1, (t) => {
-    filings(q, 4, 1 + floor(t * 6), 1, 'metal', 0.2);
+    filings(q, 4, 5 + floor(t * 6), 1, 'metal', 0.2);
     const tip = G.at(G.handR).setY(G.pos.y + 14);
     glow(tip, 2 + t * 5, 'metal', 0.8);
     bolt(tip, tip.clone().add(vec3(rand(-4, 4), rand(-5, 0), rand(-4, 4))), {

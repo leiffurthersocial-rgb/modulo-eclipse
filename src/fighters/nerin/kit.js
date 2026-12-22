@@ -139,7 +139,7 @@ export const kit = {
         pull.set(c.x, c.z, 2.4, -1 * smooth(t));
         d.pose('open', 200);
         d.pos.set(c.x + cos(e * 11) * 0.8 * (1 - t), -0.5 * t, c.z + sin(e * 11) * 0.8 * (1 - t));
-        d.yawTo += 0.25;
+        d.yawTo += 15 * sim.dt;
         for (let i = 0; i < 14; i++) {
           const g = rand(PI * 2),
             r = rand(0.5, 3.4);

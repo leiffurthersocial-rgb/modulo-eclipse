@@ -20,15 +20,15 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 
 ## Map
 
-| Folder                               | Holds                                                                                                                                                                                                                 |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/fighters/<name>/`               | One fighter: `data.js` (numbers, colours, poses), `body.js` (voxels), `kit.js` (behaviour), plus a file for each large ultimate                                                                                       |
-| `src/fight/`                         | `bout.js` runs a match, `exchanges.js` the shared set pieces, `combat.js` hits and strikes, `Fighter.js` the rig, `replay.js`, `reactions.js` and `pairs.js`, `unbound.js`, `finale.js` the shared beats of ultimates |
-| `src/camera/`                        | `director.js` scores and follows shots, `shots.js` lists them                                                                                                                                                         |
-| `src/fx/`                            | Pooled effects: particles, lightning, debris, decals, spikes, shields (`ward.js`), weapon trails, afterimages, black hole                                                                                             |
-| `src/world/`                         | Sky, floor, ruins, destruction, weather                                                                                                                                                                               |
-| `src/render/`                        | Renderer, voxel mesher and material, moods, post-processing                                                                                                                                                           |
-| `src/audio/`, `src/ui/`, `src/core/` | Synth and sounds, interface, maths and clock                                                                                                                                                                          |
+| Folder                               | Holds                                                                                                                                                                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/fighters/<name>/`               | One fighter: `data.js` (numbers, colours, poses), `body.js` (voxels), `kit.js` (behaviour), plus a file for each large ultimate                                                                                                                                                       |
+| `src/fight/`                         | `bout.js` runs a match, `exchanges.js` the shared set pieces, `combat.js` hits and strikes, `Fighter.js` the rig, `replay.js`, `reactions.js` and `pairs.js`, `unbound.js`, `finale.js` the shared beats of ultimates, `events.js` chests, giants and thrown scenery, `executions.js` |
+| `src/camera/`                        | `director.js` scores and follows shots, `shots.js` lists them                                                                                                                                                                                                                         |
+| `src/fx/`                            | Pooled effects: particles, lightning, debris, decals, spikes, shields (`ward.js`), weapon trails, afterimages, black hole                                                                                                                                                             |
+| `src/world/`                         | `arenas.js` the four places, `colossus.js` their giants, sky, floor, destruction, weather                                                                                                                                                                                             |
+| `src/render/`                        | Renderer, voxel mesher and material, moods, post-processing                                                                                                                                                                                                                           |
+| `src/audio/`, `src/ui/`, `src/core/` | Synth and sounds, interface, maths and clock                                                                                                                                                                                                                                          |
 
 ## How things work
 
@@ -39,6 +39,9 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 - **Damage never ends a bout mid-move.** Only a hit with `fin: 1` can take a fighter to zero, so give every move exactly one finishing hit, at the end.
 - **Beaten fighters.** `f.fallen` is set when someone lands with no health left; from then on `pose` and `face` do nothing, so they fade where they fell.
 - **Trying a move.** Settings, then Debug: moves, plays any move next. From a script: `eclipse.sim.force = { side: 0, list: 'specials', i: 2 }`. New settings are one row in `ui/panel.js`.
+- **Arenas.** `raise(k)` builds one, and its mood is stored as 'home', which every ultimate fades back to. `settings.place` holds on to one arena.
+- **Stagger.** Hits fill `f.stun`; at 100 the next exchange is an execution. Executions are not finishers: `sim.tame` tones down their last hit.
+- **Interface.** Bars are rows of cubes (`Cubes` in `ui/hud.js`), corners are square, shadows are hard and animations use `steps()`. Keep new parts in that style.
 - **Cameras.** Ordinary cuts go through `chooseShot`, which scores candidates for framing and blocked views. Pass the fighters who must stay visible as `keep`.
 - **Body axes.** A fighter faces +Z, so their right side is -X. Pose angles are degrees; for arms and legs a negative swing goes forward.
 
@@ -51,4 +54,5 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 - Light that is added on top of the picture uses `TINT`, not `LIGHT`, or pale elements turn it white.
 - In shaders, never give `pow` a base that can fall below 0 (wrap it in `max(x,0.)`) or `normalize` a vector that can be zero. Graphics cards may answer NaN, and the bloom turns one such pixel into a black square. The software renderer hides it; `e2e/pixels.spec.js` does not.
 - Respect `settings.calm` (the "Less flashing" option) for anything that flashes.
+- Import `screen` from `render/screen.js`. Without the import it silently means the browser's `window.screen`; lint now catches it.
 - three.js is pinned to 0.180. Later versions drop `PCFSoftShadowMap`, so upgrading needs a visual check.

@@ -21,7 +21,7 @@ import {
   vec3,
 } from '../../core/math.js';
 import { tmp, tmpMatrix, tmpQuat, tmpScale } from '../../core/scratch.js';
-import { run, tween, wait } from '../../core/sim.js';
+import { run, sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, direction, hit, parried, slip } from '../../fight/combat.js';
 import { domain, launch, ruin, summon, undomain } from '../../fight/finale.js';
 import { rubble } from '../../fx/debris.js';
@@ -31,7 +31,7 @@ import { glow } from '../../fx/halos.js';
 import { PARTICLE, attractor, burst, puff } from '../../fx/particles.js';
 import { spike } from '../../fx/spikes.js';
 import { scene } from '../../render/renderer.js';
-import { shake } from '../../render/screen.js';
+import { screen, shake } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { Vox, voxMat } from '../../render/voxels.js';
 import { crater } from '../../world/floor.js';
@@ -198,7 +198,7 @@ export function* theJar(a, d) {
   a.pose('open', 300);
   yield* tween(0.35, (t) => {
     a.hov = -2.6 * t * t;
-    fill(deep, (e += 1 / 60));
+    fill(deep, (e += sim.dt));
   });
   spit(a.pos.clone().setY(deep), 40, 1);
   sfx.splash(0.8);
@@ -209,11 +209,11 @@ export function* theJar(a, d) {
   shots.alone(d);
   d.pose('open', 80);
   yield* tween(0.7, (t) => {
-    fill(deep, (e += 1 / 60));
+    fill(deep, (e += sim.dt));
     // something goes round under it
     const g = t * 7;
     ring(d.pos.clone().add(vec3(cos(g) * 2, deep + 0.05, sin(g) * 2)), 0.8, 'venom', 0.4);
-    d.yawTo += 0.03;
+    d.yawTo += 1.8 * sim.dt;
   });
   sound.music = 1;
   // up, cut, under again
@@ -231,7 +231,7 @@ export function* theJar(a, d) {
     a.pose(i % 2 ? 'sl2' : 'upper', 2200);
     yield* tween(0.09, (t) => {
       a.hov = -1.8 * (1 - t);
-      fill(deep, (e += 1 / 60));
+      fill(deep, (e += sim.dt));
     });
     a.hov = 0;
     if (i == 1 || i == 3) {
@@ -241,14 +241,14 @@ export function* theJar(a, d) {
       hit(a, d, { dmg: 15, pow: 1 });
       arc(d.chest(), 2, 'venom', [rand(-1, 1), rand(6), 0], 0.25);
     }
-    yield* tween(0.13, () => fill(deep, (e += 1 / 60)));
+    yield* tween(0.13, () => fill(deep, (e += sim.dt)));
     yield* tween(0.1, (t) => {
       a.hov = -2.4 * t;
-      fill(deep, (e += 1 / 60));
+      fill(deep, (e += sim.dt));
     });
     a.hov = 0;
     a.vis(false);
-    yield* tween(0.1, () => fill(deep, (e += 1 / 60)));
+    yield* tween(0.1, () => fill(deep, (e += sim.dt)));
   }
   d.pose('kneel', 120);
   // everything in the jar has eaten everything else. What is left fits on one fingertip
@@ -364,7 +364,7 @@ export function* eightHeads(a, d) {
   a.air = true;
   let e = 0;
   yield* tween(1.7, (t) => {
-    e += 1 / 60;
+    e += sim.dt;
     H.forEach((q, i) => {
       const k = smooth(clamp(t * 1.6 - i * 0.07));
       q.h.lerpVectors(tmp.set(q.b.x, -3, q.b.z), q.rest, k);
@@ -394,7 +394,7 @@ export function* eightHeads(a, d) {
     q.g = 1;
     yield* tween(0.16, (t) => {
       q.h.lerpVectors(from, to, t * t);
-      step((e += 1 / 60));
+      step((e += sim.dt));
     });
     q.g = 0;
     if (miss) {
@@ -412,7 +412,7 @@ export function* eightHeads(a, d) {
     shake(0.35);
     yield* tween(0.13, (t) => {
       q.h.lerpVectors(to, q.rest, smooth(t));
-      step((e += 1 / 60));
+      step((e += sim.dt));
       a.pos.copy(H[3].h).y += 0.6;
     });
   }
@@ -421,10 +421,10 @@ export function* eightHeads(a, d) {
   sfx.hum(0.9, 70, 600);
   shots.giant(c, 5.4, 0);
   yield* tween(0.9, (t) => {
-    e += 1 / 60;
+    e += sim.dt;
     H.forEach((q) => {
       q.g = t;
-      q.h.y += 0.012;
+      q.h.y += 0.7 * sim.dt;
       glow(q.h, 1 + t * 2.4, 'venom', 0.8);
     });
     step(e);
@@ -437,7 +437,7 @@ export function* eightHeads(a, d) {
   d.pose('brace', 600);
   let k = 0;
   yield* tween(0.9, (t, s) => {
-    e += 1 / 60;
+    e += sim.dt;
     step(e);
     H.forEach((o, i) => {
       if (i < 4) beam(beams[i], o.h, q.clone().setY(0.4), 0.13 + sin(s * 40 + i) * 0.03, 'venom');
@@ -471,7 +471,7 @@ export function* eightHeads(a, d) {
     H.forEach((o, i) =>
       o.h.lerpVectors(from[i], tmp.set(q.x + cos(i) * 0.5, 0.8, q.z + sin(i) * 0.5), t * t),
     );
-    step((e += 1 / 60));
+    step((e += sim.dt));
     a.pos.copy(H[3].h).y += 0.6 + 1.5 * t;
   });
   uniforms.uDark.value = 0;
@@ -482,8 +482,8 @@ export function* eightHeads(a, d) {
     home = clampToArena(q.clone().addScaledVector(n, -3.5), 9);
   yield* tween(1, (t) => {
     mat.u.uDis.value = t;
-    H.forEach((o) => (o.h.y -= 0.04));
-    step((e += 1 / 60));
+    H.forEach((o) => (o.h.y -= 2.4 * sim.dt));
+    step((e += sim.dt));
     a.pos.lerpVectors(y, home, smooth(t));
   });
   flushSnakes(false);

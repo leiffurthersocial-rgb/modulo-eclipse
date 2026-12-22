@@ -154,7 +154,7 @@ float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p
       )
       .replace(
         '#include <clipping_planes_fragment>',
-        'float hs=h3(floor(vLp-vLn*.5)+200.);if(hs<uDis)discard;',
+        'float hs=h3(floor(vLp-vLn*.5)+200.);if(hs<uDis)discard;\n// Whatever is about to fill the lens breaks up instead\nif(h3(floor(vLp*4.)+9.)>smoothstep(.5,1.7,vViewPosition.z))discard;',
       )
       .replace(
         '#include <color_fragment>',
@@ -169,7 +169,7 @@ normal=normalize(normal+normalMatrix*(smoothstep(.33,.5,abs(fr))*sign(fr)*(1.-ab
       .replace(
         '#include <emissivemap_fragment>',
         `float fre=max(1.-abs(dot(normal,normalize(vViewPosition))),0.);
-totalEmissiveRadiance+=vColor.rgb*vE*uGlow*(.78+.3*sin(uT*4.+hs*25.))+uFlash
+totalEmissiveRadiance+=vColor.rgb*vE*uGlow*(.78+.3*sin(uT*4.+hs*25.))+uFlash*(.18+1.5*fre)
 +uDisC*(1.-smoothstep(0.,.18,hs-uDis))*step(.001,uDis)*4.+uRim*pow(fre,2.5)
 +uCor*pow(fre,3.)*smoothstep(-.1,.7,dot(normal,(viewMatrix*vec4(${GLSL_SUN},0.)).xyz))*.55;`,
       );

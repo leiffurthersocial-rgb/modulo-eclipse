@@ -1,12 +1,21 @@
+import { Vox } from '../render/voxels.js';
 import * as THREE from 'three';
-import { max, min, vec3 } from '../core/math.js';
+import { hypot, max, min, vec3 } from '../core/math.js';
 import { ROSTER } from '../fighters/roster.js';
 import { TINT } from './elements.js';
 import { scene } from '../render/renderer.js';
 import { GLSL_NOISE, uniforms } from '../render/uniforms.js';
 // Shields: a full shell held round a fighter, or a plate that lights up where a blow was stopped.
 const PATTERN = { cells: 0, flow: 1, rings: 2, facets: 3, strands: 4, dial: 5 };
-const shell = new THREE.IcosahedronGeometry(1, 5);
+// A ball of cubes; only the outside is drawn
+const shell = (() => {
+  const v = new Vox(),
+    R = 9;
+  for (let x = -R; x < R; x++)
+    for (let y = -R; y < R; y++)
+      for (let z = -R; z < R; z++) if (hypot(x + 0.5, y + 0.5, z + 0.5) < R) v.set(x, y, z, '#fff');
+  return v.geo(1 / R);
+})();
 
 export const wards = [...Array(6)].map(() => {
   const o = new THREE.Mesh(
@@ -27,10 +36,10 @@ export const wards = [...Array(6)].map(() => {
         uT: uniforms.uT,
       },
       vertexShader:
-        'varying vec3 n,w;void main(){n=position;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+        'varying vec3 n,w;void main(){n=normalize(position);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
       fragmentShader: `varying vec3 n,w;uniform vec3 uC,uD;uniform float uCut,uA,uHit,uK,uCrack,uT;${GLSL_NOISE}
 void main(){vec3 q=normalize(floor(n*13.)+.5);float d=dot(q,uD);if(d<uCut)discard;
- float an=atan(q.z,q.x),f=pow(max(1.-abs(dot(normalize(n),normalize(cameraPosition-w))),0.),1.7),k;
+ float an=atan(q.z,q.x),f=pow(max(1.-abs(dot(q,normalize(cameraPosition-w))),0.),1.7),k;
  if(uK<.5){vec3 g=abs(fract(n*6.5)-.5);k=smoothstep(.36,.5,max(g.x,max(g.y,g.z)));}
  else if(uK<1.5)k=smoothstep(.55,.75,fb(vec2(an*2.+uT*2.6,q.y*5.-uT*1.4)));
  else if(uK<2.5)k=smoothstep(.75,.95,sin(acos(clamp(d,-1.,1.))*16.-uT*9.)*.5+.5);

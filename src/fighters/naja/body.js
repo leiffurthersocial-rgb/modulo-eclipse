@@ -5,6 +5,7 @@ const DARK = '#241832';
 const HIDE = '#3a2450';
 const BONE = '#d8cdc4';
 const HOT = '#ff6adc';
+const HOOD = '#5c3a80';
 
 const scales = (x, y, z) => ((x + z + (y >> 1) * 2 + 80) % 4 == 0 ? HIDE : hash(x, y, z) > 0.7 ? DARK : INK);
 
@@ -25,14 +26,14 @@ export function build(g, B) {
 
   const h = B().cb(6, 0, 7, 7, INK);
   // smooth mask: two slits that lean together, two fangs
-  h.box(-3, 1, 4, 2, 7, 4, BONE).box(-2, 0, 4, 1, 0, 4, BONE).set(-3, 1, 4, null).set(2, 1, 4, null);
+  h.box(-4, 2, 4, 3, 8, 4, BONE, 0.2).box(-3, 0, 4, 2, 1, 4, BONE, 0.2).box(-2, -1, 4, 1, -1, 4, BONE, 0.2);
   h.box(-3, 5, 4, -3, 5, 4, HOT, 7).set(-2, 4, 4, HOT, 7).set(2, 5, 4, HOT, 7).set(1, 4, 4, HOT, 7);
   h.box(-2, 0, 5, -2, 1, 5, '#fff', 0.8).box(1, 0, 5, 1, 1, 5, '#fff', 0.8).box(-1, 6, 5, 0, 7, 5, HOT, 1.4);
   // the hood: narrow at the crown, widest at the jaw, and it curves forward round the face
   for (let y = -5; y < 13; y++) {
     const u = (y + 5) / 17,
-      w = 3.2 + 7.2 * Math.max(0, sin(Math.min(1, u * 1.04) * 2.9)) * (u < 0.55 ? 1 : 1 - (u - 0.55) * 0.75);
-    for (let x = -11; x < 11; x++) {
+      w = 3.6 + 9.4 * Math.max(0, sin(Math.min(1, u * 1.04) * 2.9)) * (u < 0.55 ? 1 : 1 - (u - 0.55) * 0.75);
+    for (let x = -14; x < 14; x++) {
       const X = abs(x + 0.5);
       if (X > w) continue;
       const back = -4 + Math.round((X / 11) ** 2 * 5) + (y > 8 ? Math.round((y - 8) * 0.9) : 0);
@@ -41,7 +42,7 @@ export function build(g, B) {
       const eye = hypot(X - 5, y - 4),
         rib = (y + 40) % 3 == 0 && X > 3;
       h.set(x, y, back - 1, ...(eye < 1.2 ? [INK, 0] : eye < 2.6 ? [HOT, 1.8] : [scales(x, y, 0), 0]));
-      h.set(x, y, back, ...(edge ? [HIDE, 0] : rib ? [HOT, 0.55] : [DARK, 0]));
+      h.set(x, y, back, ...(edge ? ['#7d52a8', 0.5] : rib ? ['#a878dc', 0.7] : [HOOD, 0.5]));
       if (edge) h.set(x, y, back + 1, HIDE);
     }
   }
@@ -53,7 +54,7 @@ export function build(g, B) {
   g('tail', B().box(-1, -4, -1, 0, 0, 0, scales).box(-1, -2, -1, 0, -2, 0, HIDE));
   g('tip', B().box(-1, -4, -1, 0, 0, 0, HOT, 1.2).box(-1, -7, 0, 0, -5, 0, BONE));
 
-  g('ua', B().cb(4, -8, 1, 4, INK).cb(6, -2, 2, 6, scales).round(6, -2, 2, 6).cb(4, -5, -5, 5, HOT, 0.8));
+  g('ua', B().cb(4, -8, 1, 4, INK).cb(6, -2, 2, 6, scales).round(6, -2, 2, 6).cb(4, -5, -5, 5, HIDE));
   g(
     'fa',
     B()
@@ -68,13 +69,13 @@ export function build(g, B) {
     B()
       .cb(4, -10, 0, 4, INK)
       .cb(4, -8, -2, 5, HIDE)
-      .box(-1, -7, 2, 0, -3, 2, HOT, 0.9)
+      .box(-1, -7, 2, 0, -3, 2, HOOD)
       .box(-2, -10, -2, 1, -9, 4, INK),
   );
   g(
     'cl',
     B().box(-3, -5, 0, 2, 0, 0, (x, y) =>
-      y < -3 && (x + 9) % 3 == 0 ? undefined : y == -4 ? [HOT, 0.6] : scales(x, y, 0),
+      y < -3 && (x + 9) % 3 == 0 ? undefined : y == -4 ? HOOD : scales(x, y, 0),
     ),
   );
 

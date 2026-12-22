@@ -7,7 +7,7 @@ import { crater, wave } from '../world/floor.js';
 import { flash } from '../render/screen.js';
 import { glow } from './halos.js';
 import { lamp } from '../render/lights.js';
-import { rand, random, vec3 } from '../core/math.js';
+import { abs, rand, random, vec3 } from '../core/math.js';
 import { rubble } from './debris.js';
 import { settings } from '../core/settings.js';
 import { sfx } from '../audio/sfx.js';
@@ -27,15 +27,28 @@ vec3 p=aA.xyz+(x*position.x+y*position.y)*aA.w+z*position.z*(l+aA.w*.3);c=aC.rgb
   }),
 );
 
+const snap = (x, c) => Math.round(x / c) * c;
+
+function stairs(S, a, b, w) {
+  let p = a;
+  for (const k of random() < 0.5 ? 'yxz' : 'xzy') {
+    if (abs(p[k] - b[k]) < 1e-4) continue;
+    const q = p.clone();
+    q[k] = b[k];
+    S.push([p, q, w]);
+    p = q;
+  }
+}
+
 function forge(b) {
   const S = [],
     A = b.a.isVector3 ? b.a : b.a(),
     B = b.b.isVector3 ? b.b : b.b(),
     L = A.distanceTo(B);
   const path = (p, q, j, w, dep) => {
-    let P = [p, q],
+    let P = [p.clone(), q.clone()],
       m = j;
-    const it = dep ? 3 : L > 6 ? 6 : L > 2 ? 5 : 4;
+    const it = dep ? 2 : L > 6 ? 5 : L > 2 ? 4 : 3;
     for (let i = 0; i < it; i++) {
       const Q = [P[0]];
       for (let k = 1; k < P.length; k++) {
@@ -48,8 +61,13 @@ function forge(b) {
       P = Q;
       m *= 0.54;
     }
+    // It climbs in steps along the axes, like everything built of cubes. Threads stay straight
+    const cell = b.j < 0.03 ? 0 : L > 2 ? 0.16 : 0.08;
+    if (cell) for (const q of P) q.set(snap(q.x, cell), snap(q.y, cell), snap(q.z, cell));
     for (let k = 1; k < P.length; k++) {
-      S.push([P[k - 1], P[k], w * (dep ? 1 - (k / P.length) * 0.8 : 1)]);
+      const W = w * (dep ? 1 - (k / P.length) * 0.6 : 1);
+      if (cell) stairs(S, P[k - 1], P[k], W);
+      else S.push([P[k - 1], P[k], W]);
       if (dep < 2 && random() < b.fork * (dep ? 0.4 : 1)) {
         const d = P[k]
           .clone()

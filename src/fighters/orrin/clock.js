@@ -6,11 +6,9 @@ import {
   PI,
   abs,
   atan2,
-  clamp,
   cos,
   easeIn,
   easeOut,
-  floor,
   hash,
   hypot,
   lerp,
@@ -33,7 +31,7 @@ import { glow } from '../../fx/halos.js';
 import { bolt } from '../../fx/lightning.js';
 import { PARTICLE, burst } from '../../fx/particles.js';
 import { scene } from '../../render/renderer.js';
-import { impact, warp } from '../../render/screen.js';
+import { impact, screen, warp } from '../../render/screen.js';
 import { Vox, mesh, voxMat } from '../../render/voxels.js';
 // The big clock, and what happens when it reaches twelve
 const V = 0.2;
@@ -225,7 +223,8 @@ export function* onceMore(a, d) {
   });
   const F = [],
     marks = [];
-  let rec = true;
+  let rec = true,
+    T = 0;
   a.pos.copy(clampToArena(d.pos.clone().addScaledVector(direction(d.pos, a.pos), 5), 9.5));
   a.face(d.pos);
   shots.wide(a, d);
@@ -233,18 +232,18 @@ export function* onceMore(a, d) {
   run(
     (function* () {
       while (rec) {
-        F.push([state(a), state(d)]);
-        yield;
+        F.push([state(a), state(d), T]);
+        T += yield;
       }
     })(),
   );
   // an ordinary beating, the first time
   for (let i = 0; i < 4; i++) {
-    marks.push(F.length + 4);
+    marks.push(T + 0.07);
     yield* strike(a, d, a.K.combo[i], { dmg: 6, pow: 1, rest: 0.09 });
   }
   a.pose('upper', 2200);
-  marks.push(F.length);
+  marks.push(T);
   hit(a, d, { dmg: 8, pow: 2, react: ['fly'] });
   d.air = true;
   const y = d.pos.clone(),
@@ -255,7 +254,9 @@ export function* onceMore(a, d) {
   });
   rec = false;
   const play = (u) => {
-    const f = F[clamp(floor(u * F.length), 0, F.length - 1)];
+    let i = F.length - 1;
+    while (i > 0 && F[i][2] > u * T) i--;
+    const f = F[i];
     a.rp = f[0];
     d.rp = f[1];
   };
@@ -284,9 +285,9 @@ export function* onceMore(a, d) {
     a.sway = 18;
     if (r == 2) break;
     let j = 0;
-    yield* tween((F.length / 60) * (r ? 0.36 : 0.6), (t) => {
+    yield* tween(T * (r ? 0.36 : 0.6), (t) => {
       play(t);
-      if (j < marks.length && t * F.length > marks[j]) {
+      if (j < marks.length && t * T > marks[j]) {
         j++;
         hit(a, d, { dmg: 6 + r * 2, pow: 1 });
         arc(d.chest(), 2.2 + r * 0.5, 'time', [rand(-1, 1), rand(6), rand(6)], 0.25);

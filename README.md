@@ -31,6 +31,8 @@ The **Settings** button in the bar at the bottom opens text size, camera shake, 
 
 Everyone also has three specials. Fighters parry, slip, deflect shots, raise shields and grapple, and each pair of elements reacts in its own way when beams collide.
 
+Every bout is dealt one of four arenas: a broken temple, a frozen lake, a forge under a volcano and an overgrown garden. Chests turn up with a relic inside, and sometimes the giant behind the arena wakes, so that both fighters have to turn on it. Each heavy hit fills a fighter's yellow stagger bar; when it is full, they can be executed.
+
 ## Run it
 
 Needs Node 22 or newer.
@@ -50,7 +52,7 @@ npm run dev
 ## How it is built
 
 - [three.js](https://threejs.org) on WebGL 2 with its own post-processing: bloom, ambient occlusion, light shafts, screen distortion.
-- No model, texture or sound files. Bodies are built from cubes in code and all sound is synthesised.
+- No model, texture or sound files. Bodies are built from cubes in code and all sound is synthesised. The only outside asset is the font, [Pixelify Sans](https://fontsource.org/fonts/pixelify-sans).
 - Fights are choreographed exchanges picked at random, weighted so bouts stay close.
 - **A fighter is one folder.** See [docs/ADDING_A_FIGHTER.md](docs/ADDING_A_FIGHTER.md).
 

@@ -25,7 +25,7 @@ import { SCORCH } from '../../fx/elements.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE, puff } from '../../fx/particles.js';
 import { lamp } from '../../render/lights.js';
-import { flash, impact, shake } from '../../render/screen.js';
+import { flash, impact, screen, shake } from '../../render/screen.js';
 import { call } from '../../ui/hud.js';
 import { crater, floorUniforms } from '../../world/floor.js';
 // The arena swells into a volcano with someone standing on it
@@ -170,7 +170,7 @@ export function* caldera(a, d) {
   pull.w = 0;
   a.pos.y = 0;
   a.air = false;
-  ruin(a, d, c, 182, { frame: '#ffe0a8', flash: 1, r: 4.2, deep: 0.7 });
+  ruin(a, d, c, 182, { frame: '#ffe0a8', flash: 0.6, r: 4.2, deep: 0.7 });
   launch(d, n.x * 7, 10, n.z * 7);
   sim.slowTo = 0.4;
   yield* wait(0.25);

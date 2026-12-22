@@ -12,19 +12,21 @@ const sky = new THREE.Mesh(
       'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec3 d;uniform vec3 uTop,uHor,uCor,uFlC;uniform float uT,uFl,uDark,uFlare;${GLSL_NOISE}
 void main(){vec3 r=normalize(d);vec3 S=${GLSL_SUN};
- float a=acos(clamp(dot(r,S),-1.,1.)),e=max(r.y,0.);
+ float a0=acos(clamp(dot(r,S),-1.,1.)),a=a0,e=max(r.y,0.);
  vec3 c=mix(uHor,uTop,pow(clamp(e*1.5+.02,0.,1.),.55));
  vec3 X=normalize(cross(S,vec3(0,1,0))),Y=cross(X,S);vec2 q=vec2(dot(r,X),dot(r,Y));
+ // The eclipse is built of blocks too
+ if(a0<.9){q=(floor(q/.0125)+.5)*.0125;a=asin(min(length(q),1.));}
  vec2 sp=vec2(atan(r.x,r.z),r.y);vec2 cp=floor(sp*vec2(70.,110.));
  float band=fb(cp*vec2(.045,.17)+vec2(uT*.02,0.));
  c=mix(c,uHor*1.25,smoothstep(.46,.78,band)*.65*smoothstep(.75,.05,e));
- c+=uCor*exp(-a*3.2)*.55*(1.-uDark*.7);
+ c+=uCor*exp(-a0*3.2)*.55*(1.-uDark*.7);
  vec2 st=floor(sp*vec2(230.,300.));float sr=h2(st);c+=step(.9965,sr)*(.55+.45*sin(uT*2.+sr*900.))*smoothstep(.12,.5,e)*vec3(1.,.9,.85);
  float an=atan(q.y,q.x),R=.155,ry=.5+.5*fb(vec2(an*4.+3.,uT*.12))+.35*n2(vec2(an*17.,uT*.3));
  float k=a-R;
  c+=uCor*ry*(1.+uFlare*1.6)*(exp(-max(k,0.)*26.)*3.2+exp(-max(k,0.)*(8.-4.*uFlare))*.9)*step(0.,k)*(1.-uDark*.45);
- c=mix(c,uTop*.12,smoothstep(.002,-.002,k));
- c+=uCor*7.*exp(-abs(k)*420.)*(.35+1.2*pow(max(cos(an-2.2),0.),14.));
+ c=mix(c,uTop*.12,step(k,0.));
+ c+=uCor*7.*step(abs(k-.004),.0075)*.75*(.35+1.2*pow(max(cos(an-2.2),0.),14.));
  // Curtains of light in the colour of the sky, stronger while someone holds it
  float cu=fb(vec2(sp.x*5.+uT*.05,uT*.08)),cv=e-.16-cu*.22;
  c+=uCor*exp(-abs(cv)*mix(26.,7.,step(0.,cv)))*(.35+.65*n2(vec2(sp.x*60.,uT*.6)))*smoothstep(.42,.7,cu)*(.07+.3*uFlare)*(1.-uDark*.6);

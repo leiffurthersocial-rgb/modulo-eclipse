@@ -1,3 +1,4 @@
+import { screen } from '../../render/screen.js';
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfx.js';
 import { sound } from '../../audio/synth.js';
@@ -98,7 +99,7 @@ export function* endlessNoon(a, d) {
   d.pose('open', 200);
   sfx.beam(2.4);
   yield* tween(0.8, () => {
-    star.rotation.y += 0.01;
+    star.rotation.y += 0.6 * sim.dt;
     corona(star.position, 4, 5);
   });
   // they try to reach him; it is a long way in this heat
@@ -134,7 +135,7 @@ export function* endlessNoon(a, d) {
   yield* tween(1, (t) => {
     star.position.lerpVectors(s0, hi, smooth(t));
     star.scale.setScalar(1.15 - t * 0.75);
-    star.rotation.y += 0.03 + t * 0.2;
+    star.rotation.y += (1.8 + t * 12) * sim.dt;
     corona(star.position, 4 * star.scale.x, 9);
     screen.trauma = max(screen.trauma, t * 0.4);
   });
@@ -146,7 +147,7 @@ export function* endlessNoon(a, d) {
   const q = d.pos.clone();
   run(undomain(a));
   shots.giant(q, 5, -0.3);
-  ruin(a, d, q, 186, { frame: '#fff4d8', flash: 1, r: 4.4, deep: 0.6 });
+  ruin(a, d, q, 186, { frame: '#fff4d8', flash: 0.6, r: 4.4, deep: 0.6 });
   d.air = true;
   yield* tween(0.8, (t, e) => {
     beam(
@@ -199,7 +200,7 @@ export function* sunComesDown(a, d) {
     stop = p0.clone().addScaledVector(n, -2.6).setY(4.6);
   yield* tween(0.75, (t) => {
     star.position.lerpVectors(s0, stop, t * t);
-    star.rotation.x += 0.05;
+    star.rotation.x += 3 * sim.dt;
     corona(star.position, 3.7, 12);
   });
   // they catch it. For a moment it looks as if they could hold it
@@ -250,7 +251,7 @@ export function* sunComesDown(a, d) {
   screen.split = 0.9;
   star.rotation.set(0, atan2(n.x, n.z), 0.32);
   const q = d.pos.clone();
-  ruin(a, d, q, 190, { frame: '#fff4d8', flash: 1, r: 4, deep: 0.5 });
+  ruin(a, d, q, 190, { frame: '#fff4d8', flash: 0.6, r: 4, deep: 0.5 });
   launch(d, n.x * 5, 10, n.z * 5);
   shots.giant(q, 3.4, 0.5);
   yield* tween(1.1, (t) => {

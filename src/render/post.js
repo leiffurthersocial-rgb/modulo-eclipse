@@ -1,3 +1,4 @@
+import { sun } from './lights.js';
 import * as THREE from 'three';
 import { camera, mirror, renderer, scene } from './renderer.js';
 import { GLSL_NOISE, GLSL_SANE, SUN, uniforms } from './uniforms.js';
@@ -63,10 +64,12 @@ float Z(vec2 p){float z=texture2D(d,p).r*2.-1.;return pr.w/(z+pr.z);}
 vec3 P(vec2 p){float z=Z(p);return vec3((p*2.-1.)*pr.xy*z,-z);}
 void main(){float ig=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  vec3 p=P(u);float ao=1.;if(p.z>-60.){vec3 n=cross(dFdx(p),dFdy(p));n/=max(length(n),1e-12);float R=.55,s=0.;
-  for(int i=0;i<10;i++){float k=(float(i)+ig)/10.,a=float(i)*2.4+ig*6.28;vec2 o=vec2(cos(a),sin(a)*asp)*k*R/(-p.z*pr.x)*.5;vec3 q=P(u+o)-p;float l=max(length(q),1e-5);s+=max(dot(q/l,n)-.12,0.)*smoothstep(R*1.6,0.,l);}ao=clamp(1.-s*.24,0.,1.);}
- vec3 g=vec3(0.);if(sp.z>0.){vec2 e=(sp.xy-u)*.92;for(int i=0;i<20;i++){vec2 q=u+e*(float(i)+ig)/20.;g+=min(texture2D(t,q).rgb,vec3(3.))*step(.99999,texture2D(d,q).r)*(1.-float(i)/26.);}g*=sp.z/20.;}
+  for(int i=0;i<N;i++){float k=(float(i)+ig)/float(N),a=float(i)*2.4+ig*6.28;vec2 o=vec2(cos(a),sin(a)*asp)*k*R/(-p.z*pr.x)*.5;vec3 q=P(u+o)-p;float l=max(length(q),1e-5);s+=max(dot(q/l,n)-.12,0.)*smoothstep(R*1.6,0.,l);}ao=clamp(1.-s*2.4/float(N),0.,1.);}
+ vec3 g=vec3(0.);if(sp.z>0.){vec2 e=(sp.xy-u)*.92;for(int i=0;i<G;i++){vec2 q=u+e*(float(i)+ig)/float(G);g+=min(texture2D(t,q).rgb,vec3(3.))*step(.99999,texture2D(d,q).r)*(1.-float(i)/(float(G)*1.3));}g*=sp.z/float(G);}
  gl_FragColor=vec4(g,ao);}`,
 );
+
+mAux.defines = { N: 10, G: 20 };
 
 const finalUniforms = {
   t: { value: sceneTarget.texture },
@@ -112,9 +115,8 @@ void main(){vec2 p=u;
  vec3 st=vec3(0.);for(int i=1;i<9;i++){float o=(float(i)-.5)*.021;float w=1.-float(i)/9.;st+=(max(texture2D(s,p+vec2(o,0.)).rgb-1.6,0.)+max(texture2D(s,p-vec2(o,0.)).rgb-1.6,0.))*w;}
  c+=min(st,vec3(14.))*vec3(.8,.85,1.1)*.012*hk;
  c+=(texture2D(b,p).rgb*.072+xx.rgb*.13)*(.12+.88*hk);
- c=mix(c,whC*4.,wh);
  float L=dot(c,vec3(.3,.55,.15));c=mix(vec3(L),c,sat);
- c=aces(c*1.12);c=pow(c,vec3(1./2.2));
+ c=aces(c*1.12);c=pow(c,vec3(1./2.2));c=mix(c,whC,min(wh*wh*1.2,1.));
  c=mix(c,c*c*(3.-2.*c),.35);
  float vg=dot(u-.5,u-.5);c*=1.-vg*.75;c+=(h2(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022;
  if(spl>0.){vec2 q=(u-.5)*vec2(asp,1.);float k=abs(q.y-q.x*.32);c+=vec3(.9,.7,1.)*smoothstep(.006*spl+.001,0.,k)*2.;}
@@ -128,17 +130,39 @@ renderer.info.autoReset = false;
 let W = 0;
 let H = 0;
 
+/** 0 low, 1 medium, 2 high, 3 ultra: finer shadows, sharper reflections, smoother edges, deeper shade. */
+export function setQuality(q) {
+  settings.quality = q;
+  const top = q > 2,
+    s = top ? 4096 : 2048;
+  if (sun.shadow.mapSize.x !== s) {
+    sun.shadow.mapSize.set(s, s);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+  }
+  if (sceneTarget.samples !== (top ? 8 : 4)) {
+    sceneTarget.samples = top ? 8 : 4;
+    sceneTarget.dispose();
+  }
+  if (mAux.defines.N !== (top ? 24 : 10)) {
+    Object.assign(mAux.defines, { N: top ? 24 : 10, G: top ? 40 : 20 });
+    mAux.needsUpdate = true;
+  }
+  resize();
+}
+
 export function resize() {
   W = innerWidth;
   H = innerHeight;
-  settings.scale = min(settings.scale, sqrt(3.2e6 / max(1, W * H)));
+  settings.scale = min(settings.scale, sqrt((settings.quality > 2 ? 8.3e6 : 3.2e6) / max(1, W * H)));
   renderer.setPixelRatio(1);
   const w = max(2, floor(W * settings.scale)),
     h = max(2, floor(H * settings.scale));
   renderer.setSize(w, h, false);
   sceneTarget.setSize(w, h);
   aux.setSize(w >> 1 || 1, h >> 1 || 1);
-  reflectionTarget.setSize(w >> 1 || 1, h >> 1 || 1);
+  const m = settings.quality > 2 ? 0 : 1;
+  reflectionTarget.setSize(w >> m || 1, h >> m || 1);
   let a = w,
     b = h;
   for (let i = 0; i < LV; i++) {

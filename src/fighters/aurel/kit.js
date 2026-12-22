@@ -221,7 +221,7 @@ export const kit = {
         uniforms.uDark.value = t * 0.6;
       });
       uniforms.uDark.value = 0;
-      white(1, a.K.color);
+      white(0.75, a.K.color);
       sfx.chime(1200);
       sound.music = 1;
       d.pose('block', 900);

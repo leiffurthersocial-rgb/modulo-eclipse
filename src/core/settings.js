@@ -2,6 +2,8 @@ import { min } from './math.js';
 
 export const settings = {
   calm: matchMedia('(prefers-reduced-motion:reduce)').matches,
+  // Which arena: a key of ARENAS, or 'turn' for a new one each bout
+  place: 'turn',
   quality: 2,
   scale: min(devicePixelRatio || 1, 1.75),
   rotate: true,

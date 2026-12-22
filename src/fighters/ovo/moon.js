@@ -29,13 +29,13 @@ import { ring } from '../../fx/decals.js';
 import { SCORCH } from '../../fx/elements.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
-import { impact } from '../../render/screen.js';
+import { impact, screen } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { Vox, voxMat } from '../../render/voxels.js';
 import { call } from '../../ui/hud.js';
 import { topple } from '../../world/destruction.js';
 import { crater, floorUniforms, wave } from '../../world/floor.js';
-import { pillars } from '../../world/ruins.js';
+import { pillars } from '../../world/arenas.js';
 // A moon, small as they go
 const R = 13;
 const v = new Vox();
@@ -172,7 +172,7 @@ export function* moonfall(a, d) {
   d.vis(false);
   floorUniforms.uPull.value.w = 0;
   sim.slowTo = 0.4;
-  ruin(a, d, c, 190, { frame: '#fff4d8', size: 3.2, r: 5, deep: 0.8, flash: 0.9 });
+  ruin(a, d, c, 190, { frame: '#fff4d8', size: 3.2, r: 5, deep: 0.8, flash: 0.6 });
   d.pos.copy(c);
   sfx.crumble();
   for (const p of pillars.filter((p) => p.up).slice(0, 4)) topple(p, c, 1);

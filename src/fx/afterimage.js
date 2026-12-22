@@ -6,6 +6,8 @@ import { scene } from '../render/renderer.js';
 import { GLSL_NOISE } from '../render/uniforms.js';
 // A still picture of a fighter in light, left behind where they just were
 const images = [];
+// Materials are kept and used again: a new one each time would make the graphics card stutter
+const spare = [];
 
 const imageMaterial = (c, dark) =>
   new THREE.ShaderMaterial({
@@ -24,7 +26,12 @@ export function afterimage(f, life = 0.35, c = f.c) {
   if (images.length > 9) drop(images.shift());
   f.root.updateMatrixWorld(true);
   const g = new THREE.Group(),
-    m = imageMaterial(c, ROSTER[c].darkBlade);
+    dark = ROSTER[c].darkBlade,
+    m = spare.pop() ?? imageMaterial(c, dark);
+  m.blending = dark ? THREE.NormalBlending : THREE.AdditiveBlending;
+  m.uniforms.uC.value.set(...TINT[c]);
+  m.uniforms.uA.value = 1;
+  m.uniforms.uB.value = dark ? 1 : 0;
   f.root.traverse((o) => {
     if (!o.isMesh || !o.visible) return;
     const q = new THREE.Mesh(o.geometry, m);
@@ -38,7 +45,7 @@ export function afterimage(f, life = 0.35, c = f.c) {
 
 function drop(q) {
   scene.remove(q.g);
-  q.m.dispose();
+  spare.push(q.m);
 }
 
 export function clearImages() {

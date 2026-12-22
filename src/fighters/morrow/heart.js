@@ -31,7 +31,7 @@ import { glow } from '../../fx/halos.js';
 import { thread } from '../../fx/lightning.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { lamp } from '../../render/lights.js';
-import { impact, warp } from '../../render/screen.js';
+import { impact, screen, warp } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { Vox, voxMat } from '../../render/voxels.js';
 import { call } from '../../ui/hud.js';

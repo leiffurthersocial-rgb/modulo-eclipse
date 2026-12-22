@@ -167,7 +167,7 @@ export const kit = {
   },
 
   victory(f) {
-    if (random() < 0.02) filings(f.pos, floor(rand(2, 5)), floor(rand(3, 7)), 0.7, 'metal', 0.8);
+    if (random() < 0.02) filings(f.pos, floor(rand(2, 5)), floor(rand(5, 8)), 0.7, 'metal', 0.8);
   },
 
   specials: [
@@ -221,7 +221,7 @@ export const kit = {
           d.air = true;
           d.pose('float', 700);
         }
-        if (up) d.pos.y += (2.3 - d.pos.y) * 0.16;
+        if (up) d.pos.y += (2.3 - d.pos.y) * (1 - Math.exp(-10 * sim.dt));
       });
       a.pose('up', 1200);
       const c = d.pos.clone();

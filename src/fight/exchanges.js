@@ -1,3 +1,5 @@
+import { awaken, recall, relic, wreck } from './events.js';
+import { execute, reverse } from './executions.js';
 import { deal } from './deck.js';
 import { descend, launch } from './finale.js';
 import { afterimage } from '../fx/afterimage.js';
@@ -35,7 +37,7 @@ import { glow } from '../fx/halos.js';
 import { impact, screen, shake, white } from '../render/screen.js';
 import { lamp } from '../render/lights.js';
 import { offCourse } from '../world/destruction.js';
-import { pillars } from '../world/ruins.js';
+import { pillars } from '../world/arenas.js';
 import { react } from './reactions.js';
 import { rubble } from '../fx/debris.js';
 import { run, sim, together, tween, wait, waitUntil } from '../core/sim.js';
@@ -44,7 +46,15 @@ import { shot } from './projectiles.js';
 import { shots } from '../camera/shots.js';
 import { tmp } from '../core/scratch.js';
 
+// Now and then the one who was winning is not
+const turned = (d) => d.hp > 0 && random() < 0.2;
+
 export const EXCHANGES = {
+  relic,
+  awaken,
+  recall,
+  wreck,
+  execute,
   *rush(a, d, q) {
     // chain of blows, finisher sends them flying
     yield* dash(a, strikeSpot(a, d), { look: d.pos });
@@ -72,6 +82,7 @@ export const EXCHANGES = {
       }
       yield* strike(a, d, list[i % list.length], { dmg: 24, pow: i % 3 == 2 ? 1 : 0, rest: 0.03 });
     }
+    if (!n && turned(d)) return yield* reverse(d, a);
     yield* strike(a, d, random() < 0.5 ? 'kick' : list[4], {
       dmg: 58,
       pow: 2,
@@ -222,7 +233,11 @@ export const EXCHANGES = {
       if (random() < 0.06) rubble(m, 2, 2, 5, 0.15);
     });
     if (random() < 0.5) react(a.c, d.c, c);
-    yield* strike(a, d, a.K.clash ? 'sl2' : 'kick', { dmg: 80, pow: 3, fin: 1, vel: [14, 5], rest: 0.3 });
+    if (turned(d)) yield* reverse(d, a);
+    else
+      yield* strike(a, d, a.K.clash ? 'sl2' : 'kick', { dmg: 80, pow: 3, fin: 1, vel: [14, 5], rest: 0.3 });
+    // A reaction may still be holding the world still
+    while (sim.world < 1) yield;
   },
   *beams(a, d, q) {
     // two torrents meet; the join drifts until one side breaks
@@ -781,6 +796,7 @@ export const EXCHANGES = {
     yield* wait(0.12);
     sim.slowTo = 1;
     screen.dof = 0;
+    if (turned(d)) return yield* reverse(d, a);
     yield* strike(a, d, a.K.combo[4], { dmg: 62, pow: 3, fin: 1, vel: [15, 5], rest: 0.35 });
   },
   *cross(a, d) {

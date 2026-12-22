@@ -87,6 +87,46 @@ for (const [n, id] of IDS.entries())
     expect(errors).toEqual([]);
   });
 
+for (const place of ['temple', 'lake', 'forge', 'garden'])
+  test(`arena ${place}: draws, and has no invalid pixels`, async ({ page }) => {
+    const errors = await open(page);
+    const found = await page.evaluate((place) => {
+      const e = window.eclipse,
+        found = [];
+      e.settings.place = place;
+      e.sel.splice(0, 2, 'shade', 'metal');
+      e.start();
+      e.setScale(1);
+      for (let t = 0; t < 6.5; t += 1 / 50) e.tick(1 / 50);
+      // The giant of the place wakes up as well
+      e.sim.force = { side: 0, list: 'exchange', i: 'awaken' };
+      for (let f = 0; f < 14; f++) {
+        for (let k = 0; k < 25; k++) e.tick(1 / 50);
+        e.draw(e.cam.l);
+        const bad = window.bad();
+        if (Object.keys(bad).length) found.push([f, bad]);
+      }
+      return found;
+    }, place);
+    await page.setViewportSize({ width: 960, height: 540 });
+    // The resize event comes a moment later and clears the picture, so draw after it. A blank one must not pass
+    const spread = await page.evaluate(async () => {
+      const { draw, cam, renderer } = window.eclipse;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      draw(cam.l);
+      const c = document.createElement('canvas');
+      c.width = c.height = 16;
+      const g = c.getContext('2d');
+      g.drawImage(renderer.domElement, 0, 0, 16, 16);
+      const v = [...g.getImageData(0, 0, 16, 16).data].filter((_, i) => i % 4 === 0);
+      return Math.max(...v) - Math.min(...v);
+    });
+    expect(spread).toBeGreaterThan(40);
+    await page.screenshot({ path: `e2e/artifacts/arena-${place}.png` });
+    expect(found).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
 test('an invalid pixel does not spread into a black square', async ({ page }) => {
   await open(page);
   const bad = await page.evaluate(() => {

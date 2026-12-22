@@ -1,7 +1,7 @@
 import { PI, abs, atan2, hash, hypot } from '../../core/math.js';
 
-const NIGHT = '#161c40';
-const NIGHT2 = '#1e2650';
+const NIGHT = '#222c66';
+const NIGHT2 = '#303c86';
 const GOLD = '#b8893c';
 const GOLD2 = '#6e4e26';
 const IVORY = '#f4ecdc';
@@ -44,9 +44,9 @@ export function build(g, B) {
 
   // glass: wide, a neck no thicker than a finger, wide again
   const t = B(),
-    R = [4.3, 3.6, 2.6, 1.5, 1.5, 2.6, 3.8];
+    R = [5.2, 4.4, 3, 1.5, 1.5, 3, 4.6];
   for (let y = 0; y < 7; y++) disc(t, y, y, R[y], SAND, y == 3 || y == 4 ? 3 : 0.55);
-  for (const x of [-6, 5]) t.box(x, 0, -1, x, 7, 0, GOLD);
+  for (const x of [-7, 6]) t.box(x, 0, -1, x, 7, 0, GOLD);
   disc(t, 7, 7, 6.2, GOLD);
   // the chest, square shoulders tapering to the glass
   t.cb(12, 8, 12, 7, cloth).round(12, 8, 12, 7);
@@ -55,18 +55,18 @@ export function build(g, B) {
   for (let x = -7; x < 7; x++)
     for (let y = 13; y < 20; y++) {
       const X = abs(x + 0.5);
-      if (X > 3.4 + (y - 13) * 0.55 || y > 19 - (X < 3 ? 2 : 0)) continue;
+      if (X > 3.4 + (y - 13) * 0.55 || y > 15) continue;
       t.set(x, y, X > 5 ? -3 : -5, X > 2.7 + (y - 13) * 0.55 ? GOLD2 : NIGHT);
     }
   g('tor', t);
 
   // a mask with no mouth: day on one side, night on the other
   const h = B();
-  for (let x = -4; x < 4; x++)
-    for (let y = 0; y < 11; y++)
+  for (let x = -5; x < 5; x++)
+    for (let y = -1; y < 12; y++)
       for (let z = -4; z < 4; z++) {
-        const X = (x + 0.5) / 4.1,
-          Y = (y - 5.6) / (y > 5 ? 5.7 : 6.8),
+        const X = (x + 0.5) / 4.6,
+          Y = (y - 5.6) / (y > 5 ? 6 : 7.4),
           Z = (z + 0.5) / 4.2;
         if (X * X + Y * Y + Z * Z > 1.12) continue;
         const night = x >= 0;
@@ -121,23 +121,23 @@ export function build(g, B) {
   );
   g(
     'cl',
-    B().box(-3, -6, 0, 2, 0, 0, (x, y, z) => (y == -6 ? GOLD2 : cloth(x, y + 40, z))),
+    B().box(-3, -6, 0, 2, 0, 0, (x, y, z) => (y == -6 ? GOLD : cloth(x, y + 40, z))),
   );
 
   // On his back: the fixed dial of hours, a small eclipse for a sun, and the moon
   g(
     'dial',
-    ring(B(), 12.6, 17.6, 0, (q, a) =>
-      q > 16.7 ? GOLD : q < 13.6 ? GOLD2 : abs(((a * 24 + 0.5) % 1) - 0.5) < 0.09 ? MOON : NIGHT,
+    ring(B(), 10.8, 14.8, 0, (q, a) =>
+      q > 14 ? GOLD : q < 11.7 ? GOLD2 : abs(((a * 24 + 0.5) % 1) - 0.5) < 0.09 ? MOON : NIGHT,
     ),
   );
   const arm = (L) => B().box(-1, -3, 0, 0, L, 0, GOLD);
-  const sun = arm(12);
+  const sun = arm(9);
   // black, with the light getting out round the edge
   for (let x = -6; x < 6; x++)
     for (let y = -6; y < 6; y++) {
       const q = hypot(x + 0.5, y + 0.5);
-      if (q < 5.6) sun.box(x, y + 15, 0, x, y + 15, 1, q < 4 ? '#07070c' : MOON, q < 4 ? 0 : 2.4);
+      if (q < 5.6) sun.box(x, y + 12, 0, x, y + 12, 1, q < 4 ? '#07070c' : MOON, q < 4 ? 0 : 2.4);
     }
   g('sun', sun);
   const moon = arm(8);

@@ -357,7 +357,7 @@ export const kit = {
       shots.wide(a, d);
       yield* wait(0.17);
       sim.slowTo = 1;
-      setMood('dusk', 4);
+      setMood('home', 4);
       run(tween(0.6, (t) => (uniforms.uDark.value = 1 - t)));
       white(0.8, '#d9b0ff');
       hit(a, d, { dmg: 215, pow: 3, fin: 1, quiet: 1 });

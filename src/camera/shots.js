@@ -1,5 +1,5 @@
 import { cam, chooseShot, midpoint, portrait, setShot, sideOn } from './director.js';
-import { clamp, cos, hypot, lerp, max, min, rand, sin, smooth, vec3 } from '../core/math.js';
+import { atan2, clamp, cos, hypot, lerp, max, min, rand, sin, smooth, vec3 } from '../core/math.js';
 import { direction } from '../fight/combat.js';
 import { left, right } from '../fight/bout.js';
 
@@ -138,19 +138,53 @@ export const shots = {
     );
   },
   beyond(a, d) {
-    setShot(
-      (p, l, t) => {
+    chooseShot(
+      [a.wide + 1.5, -a.wide - 1.5, a.wide + 2.6, -a.wide - 2.6].map((s) => (p, l, t) => {
         const n = direction(d.pos, a.pos);
         l.copy(a.pos).lerp(d.pos, 0.4).y = 1.45 + d.pos.y * 0.3;
         p.copy(a.pos)
           .addScaledVector(n, 4.4 * portrait())
-          .add(vec3(-n.z * 2.1, 0.6, n.x * 2.1));
+          .add(vec3(-n.z * s, 0, n.x * s));
         p.y = max(0.5, 0.8 + a.pos.y * 0.7);
         return 44;
-      },
-      true,
-      8,
+      }),
       [a, d],
+      8,
+    );
+  },
+  // Over the shoulder and close enough to feel it
+  shoulder(a, d) {
+    chooseShot(
+      [1, -1, 1.5, -1.5].map((s) => (p, l, t) => {
+        const n = direction(d.pos, a.pos);
+        l.copy(d.pos).lerp(a.pos, 0.2).y += 1.15;
+        p.copy(a.pos)
+          .addScaledVector(n, (2.1 - min(t, 1) * 0.25) * (a.tall / 2.2) * portrait())
+          .add(vec3(-n.z * s, 0, n.x * s).multiplyScalar(a.wide + 1.15));
+        p.y = 0.8 * a.tall + a.pos.y * 0.8;
+        return 42;
+      }),
+      [a, d],
+      10,
+    );
+  },
+  // From the side at arm's length, turning slowly
+  grim(a, d) {
+    chooseShot(
+      [0, 0.45, -0.45].flatMap((z) =>
+        [0, 1].map((k) => (p, l, t) => {
+          const m = midpoint(a, d),
+            n = direction(a.pos, d.pos),
+            s = k ? -1 : 1,
+            g = atan2(-n.z * s, n.x * s) + z + t * 0.16,
+            r = (3.5 + a.pos.distanceTo(d.pos) * 0.3) * portrait();
+          l.copy(m).y += 1;
+          p.set(m.x + sin(g) * r, m.y + 0.75, m.z + cos(g) * r);
+          return 40;
+        }),
+      ),
+      [a, d],
+      9,
     );
   },
   above(a, d) {
@@ -178,16 +212,15 @@ export const shots = {
     );
   },
   sky(a, d) {
-    setShot(
-      (p, l, t) => {
+    chooseShot(
+      [2.6, -2.6, 5, -5].map((s) => (p, l, t) => {
         l.copy(a.pos).lerp(d.pos, 0.45).y += 0.9;
         const m = d.pos;
-        p.set(m.x + 2.6, 0.5 + max(0, t - 0.9) * 1.2, m.z + 7.5 * portrait());
+        p.set(m.x + s, 0.5 + max(0, t - 0.9) * 1.2, m.z + 7.5 * portrait());
         return 54;
-      },
-      true,
-      8,
+      }),
       [a, d],
+      8,
     );
   },
   alone(d) {
@@ -257,19 +290,17 @@ export const shots = {
   },
   // A fast swing round a moment that hangs in the air
   bullet(a, d) {
-    const g0 = rand(-0.9, 0.2);
-    setShot(
-      (p, l, t) => {
+    chooseShot(
+      [-0.9, -0.5, 0.1, 0.6, 2.4, -2.4].map((g0) => (p, l, t) => {
         const m = midpoint(a, d),
           g = g0 + t * 1.5,
           r = (4.3 + a.pos.distanceTo(d.pos) * 0.35) * portrait();
         l.copy(m).y += 1.2;
         p.set(m.x + sin(g) * r, m.y + 0.9, m.z + cos(g) * r);
         return 42;
-      },
-      true,
-      12,
+      }),
       [a, d],
+      12,
     );
   },
   // Low and wide, for things much larger than the fighters

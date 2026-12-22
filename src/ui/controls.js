@@ -8,9 +8,7 @@ import { setSound } from '../audio/synth.js';
 import { settings } from '../core/settings.js';
 import { setSpeed } from './panel.js';
 import { tally } from './hud.js';
-
-const glyph = (k) =>
-  `<svg viewBox="0 0 8 8" aria-hidden="true">${ROSTER[k].glyph.map((r, y) => [...r].map((c, x) => (c == '#' ? `<path d="M${x} ${y}h1.02v1.02h-1.02z"/>` : '')).join('')).join('')}</svg>`;
+import { glyph } from './glyph.js';
 
 [0, 1].forEach((i) => {
   const p = $('#p' + i);
@@ -75,7 +73,11 @@ toggle('#cam', (v) => {
 });
 
 toggle('#slo', (v) => setSpeed(v ? 0.35 : 1));
-toggle('#calm', (v) => (settings.calm = v));
+toggle('#calm', (v) => {
+  settings.calm = v;
+  document.body.classList.toggle('calm', v);
+});
+document.body.classList.toggle('calm', settings.calm);
 $('#calm').setAttribute('aria-pressed', settings.calm);
 
 export const tickIdle = (real) => {

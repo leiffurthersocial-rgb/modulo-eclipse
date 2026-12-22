@@ -2,7 +2,7 @@
 
 Ideas so far, not promises.
 
-- **Arenas.** Each fighter could bring their own place. Today the sky and light change with their ultimate, but the temple stays.
+- **More arenas.** There are four. A new one is an entry in `ARENAS` in `src/world/arenas.js`, plus a giant in `src/world/colossus.js`.
 - **Tournament.** A bracket that plays itself out, with a champion.
 - **Two against two.** `left` and `right` in `fight/bout.js` are single fighters, so this starts there.
 - **More fighters.** See [ADDING_A_FIGHTER.md](ADDING_A_FIGHTER.md). The names of their reactions go in `src/fight/pairs.js`.

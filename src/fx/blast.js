@@ -2,7 +2,7 @@ import { KITS } from '../fighters/kits.js';
 import { PARTICLE, burst, gust } from './particles.js';
 import { ROSTER } from '../fighters/roster.js';
 import { arenaHit } from '../world/destruction.js';
-import { floor, vec3 } from '../core/math.js';
+import { floor, min, vec3 } from '../core/math.js';
 import { glow } from './halos.js';
 import { lamp } from '../render/lights.js';
 import { ring } from './decals.js';
@@ -25,9 +25,9 @@ export function blast(p, c, s = 1) {
     grav: ROSTER[c]?.rises ? 1.5 : -5,
   });
   KITS[c]?.impact?.(p, s);
-  glow(p, 5 * s + 1.5, c, 1.3, 0.28);
+  glow(p, min(5 * s + 1.5, 9), c, 1, 0.24);
   lamp(p, c, 120 * s, 0.4 + 0.2 * s);
-  warp(p, 0.6 + s * 0.5);
+  warp(p, min(0.6 + s * 0.5, 1.2));
   if (p.y < 1.4) {
     ring(p, 2.6 * s + 1, c);
     wave(p, 0.22 + 0.2 * s);

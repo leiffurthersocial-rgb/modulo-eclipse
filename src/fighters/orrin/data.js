@@ -24,8 +24,8 @@ export default {
     neck: 14,
     hipWidth: 2.2,
     weapon: 1,
-    // Twelve hours, one lost for every twelfth of his health
-    halo: { count: 12, radius: 0.98, y: 15, z: -7.6, scale: [1.5, 1, 1], lossEvery: 83 },
+    // Six bells of the watch, one lost for every sixth of his health
+    halo: { count: 6, radius: 0.82, y: 15, z: -7.6, scale: [1.5, 1, 1], lossEvery: 166 },
     // After the great dial in Prague: hours that stay, sun and moon on their arms
     turning: [
       { part: 'dial', on: 'tor', at: [0, 15, -9], rate: 0 },

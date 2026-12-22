@@ -10,7 +10,7 @@ import { glow } from '../../fx/halos.js';
 import { bolt, strikeBolt } from '../../fx/lightning.js';
 import { PARTICLE, puff } from '../../fx/particles.js';
 import { lamp } from '../../render/lights.js';
-import { flash, impact, shake } from '../../render/screen.js';
+import { flash, impact, screen, shake } from '../../render/screen.js';
 import { call } from '../../ui/hud.js';
 import { crater } from '../../world/floor.js';
 // A wolf made of nothing but lightning, drawn joint by joint every frame
@@ -146,7 +146,7 @@ export function* thunderHound(a, d) {
   strikeBolt(c, 0.4);
   sfx.thunder(1.3);
   flash('volt', 1.4);
-  ruin(a, d, c, 186, { frame: '#dff6ff', flash: 1 });
+  ruin(a, d, c, 186, { frame: '#dff6ff', flash: 0.6 });
   launch(d, 7, 8, 1);
   yield* wait(0.35);
   sim.slowTo = 1;

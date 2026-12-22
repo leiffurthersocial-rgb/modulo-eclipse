@@ -12,7 +12,7 @@ import { SCORCH } from '../fx/elements.js';
 import { glow } from '../fx/halos.js';
 import { PARTICLE } from '../fx/particles.js';
 import { setMood } from '../render/mood.js';
-import { impact, shake, white } from '../render/screen.js';
+import { impact, screen, shake, white } from '../render/screen.js';
 import { call, cine } from '../ui/hud.js';
 import { crater, wave } from '../world/floor.js';
 // The beats most ultimates share: the gathering, the blow that ends it, the way back down.
@@ -34,7 +34,7 @@ export function* summon(a, name, { pose = 'up', time = 1, sky = 2.6, k = 150, st
 }
 
 /** The finishing hit of an ultimate at p, with everything that belongs to it. */
-export function ruin(a, d, p, dmg, { frame = '#ffffff', flash = 0.8, size = 3, r = 3.7, deep = 0.5 } = {}) {
+export function ruin(a, d, p, dmg, { frame = '#ffffff', flash = 0.5, size = 3, r = 3.7, deep = 0.5 } = {}) {
   impact(0.12, frame);
   white(flash, a.K.color);
   sim.stop = 0.27;

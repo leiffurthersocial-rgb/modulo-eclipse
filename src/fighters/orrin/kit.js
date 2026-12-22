@@ -15,13 +15,15 @@ import { glow } from '../../fx/halos.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { spike } from '../../fx/spikes.js';
 import { scene } from '../../render/renderer.js';
-import { impact } from '../../render/screen.js';
+import { impact, screen } from '../../render/screen.js';
 import { mesh } from '../../render/voxels.js';
 import { call } from '../../ui/hud.js';
 import { crater } from '../../world/floor.js';
 import { build } from './body.js';
 
 export const kit = {
+  reset: () => (sweepMat.u.uDis.value = 0),
+
   build,
   aura(f, e) {
     // once a second something about him clicks forward

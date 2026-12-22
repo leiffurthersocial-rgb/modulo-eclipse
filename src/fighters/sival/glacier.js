@@ -14,12 +14,12 @@ import { SCORCH } from '../../fx/elements.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { SPIKES, spike } from '../../fx/spikes.js';
-import { impact, shake } from '../../render/screen.js';
+import { impact, screen, shake } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { call } from '../../ui/hud.js';
 import { topple } from '../../world/destruction.js';
 import { crater, wave } from '../../world/floor.js';
-import { pillars } from '../../world/ruins.js';
+import { pillars } from '../../world/arenas.js';
 // A sword the size of a tower, and the long moment before it lands
 const blade = (a, s) => {
   const o = thing(parts.ice.wpn, a.m);

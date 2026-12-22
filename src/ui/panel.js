@@ -1,3 +1,4 @@
+import { ARENAS } from '../world/arenas.js';
 import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { sim } from '../core/sim.js';
@@ -8,7 +9,7 @@ import { KITS } from '../fighters/kits.js';
 import { debris } from '../fx/debris.js';
 import { bolts } from '../fx/lightning.js';
 import { puffs } from '../fx/particles.js';
-import { resize } from '../render/post.js';
+import { resize, setQuality } from '../render/post.js';
 import { renderer } from '../render/renderer.js';
 // The settings panel. Every row is described once below; the page builds itself from that.
 const KEY = 'modulo-eclipse-settings';
@@ -99,6 +100,13 @@ const move = el('select', { id: 'move-name' });
 side.setAttribute('aria-label', 'Attacker');
 move.setAttribute('aria-label', 'Move');
 let listed = '';
+const NAMES = {
+  relic: 'Relic chest',
+  awaken: 'Arena giant',
+  recall: 'Throw and recall',
+  wreck: 'Tear up the arena',
+  execute: 'Execution',
+};
 
 function listMoves() {
   if (!left || !right) return;
@@ -135,7 +143,7 @@ function listMoves() {
       'exchange',
       Object.keys(EXCHANGES)
         .filter((k) => k !== 'special')
-        .map((k) => [k, k[0].toUpperCase() + k.slice(1)]),
+        .map((k) => [k, NAMES[k] || k[0].toUpperCase() + k.slice(1)]),
     ),
   );
   if ([...move.options].some((o) => o.value === old)) move.value = old;
@@ -192,13 +200,18 @@ panel.append(
     slide(0, 1.5, 0.1, { ...flag('shake'), label: 'Camera shake', show: percent }),
     choose(
       [
+        [3, 'Ultra'],
         [2, 'High'],
         [1, 'Medium'],
         [0, 'Low'],
       ],
-      { ...flag('quality'), set: (v) => (settings.quality = +v), label: 'Effects quality' },
+      { ...flag('quality'), set: (v) => setQuality(+v), label: 'Effects quality' },
     ),
-    slide(0.4, 1.75, 0.05, {
+    choose([['turn', 'A new one each fight'], ...Object.entries(ARENAS).map(([k, q]) => [k, q.name])], {
+      ...flag('place'),
+      label: 'Next arena',
+    }),
+    slide(0.4, 2, 0.05, {
       ...flag('scale'),
       label: 'Resolution',
       set(v) {

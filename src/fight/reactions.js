@@ -1,3 +1,4 @@
+import { screen } from '../render/screen.js';
 import { sfx } from '../audio/sfx.js';
 import { reactionName } from './pairs.js';
 import { PARTICLE, attractor, burst, puff } from '../fx/particles.js';

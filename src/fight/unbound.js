@@ -68,6 +68,6 @@ export function* unbind(f) {
   o.pose('block', 500);
   yield* wait(0.75);
   f.pose('idle', 160);
-  setMood('dusk', 0.7);
+  setMood('home', 0.7);
   cine(false);
 }

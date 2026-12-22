@@ -16,6 +16,11 @@ export const floorUniforms = {
   uRM: { value: new THREE.Matrix4() },
   uW: { value: [...Array(6)].map(() => new THREE.Vector4(0, 0, 0, 0)) },
   uRf: { value: 1 },
+  // How wet the stone is, how bright the runes lie when nobody stands on them, and what grows on it
+  uWet: { value: 0 },
+  uRl: { value: 0.35 },
+  uMs: { value: 0 },
+  uMc: { value: new THREE.Color() },
   uK: { value: Object.values(ROSTER).map((f) => color(f.scorch)) },
   uSec: { value: [0, 0, 0, 0, 0, 0] },
   uPull: { value: new THREE.Vector4(0, 0, 3, 0) },
@@ -30,6 +35,38 @@ export const floorUniforms = {
 
 let floorMesh;
 let floorFx;
+
+/** Which stone of the pattern a column belongs to: its random number, extra height and kind. */
+function slab(X, Z, r, x, z) {
+  const a = atan2(Z, X),
+    ring = floor(r / 1.55),
+    seg = floor(((a + PI) / (2 * PI)) * max(6, floor(ring * 7)) + ring * 0.5),
+    band = (r > 4.6 && r < 5.35) || (r > 10.4 && r < 11.3) || r < 0.8,
+    sp = (abs((((((a / (2 * PI)) * 12 + 0.5) % 1) + 1) % 1) - 0.5) * r * 2 * PI) / 12,
+    bed =
+      (r > 5.6 && r < 9.8 && sp < 0.14 && hash(floor(r * 2), floor(a * 2 + 9)) > 0.28) ||
+      (r > 10.7 && r < 10.98 && hash(floor(a * 9), 3) > 0.3) ||
+      (r > 1.5 && r < 1.76);
+  return [
+    hash(ring, seg),
+    band ? 0.015 : 0,
+    bed ? 'bed' : band ? 'band' : abs(r / 1.55 - ring) < 0.09 ? 'joint' : 'pave',
+  ];
+}
+
+/** Lays the floor in the colours of an arena, see world/arenas.js. */
+export function pave(f) {
+  const c = new THREE.Color();
+  floorCells.forEach(([X, Z, r, x, z], i) => {
+    const [seg, , kind] = slab(X, Z, r, x, z);
+    c.set(f[kind]).multiplyScalar(0.8 + seg * 0.35 + (hash(x, z) - 0.5) * 0.13);
+    floorMesh.setColorAt(i, c);
+  });
+  floorMesh.instanceColor.needsUpdate = true;
+  floorUniforms.uWet.value = f.wet;
+  floorUniforms.uMs.value = f.moss ? 1 : 0;
+  if (f.moss) floorUniforms.uMc.value.set(f.moss);
+}
 
 {
   for (let x = -52; x < 52; x++)
@@ -67,7 +104,7 @@ transformed.y+=yy;vH=aFx.y*exp(-max(uT-aFx.z,0.)*.33);vK=aFx.w;vG=aG;vLp=positio
       .replace(
         '#include <common>',
         `#include <common>
-varying float vH,vK,vG,vC;varying vec3 vLp,vLn;uniform vec3 uCyC;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune,uFp[2],uFc[2];uniform float uT,uRf;vec3 pert;${GLSL_NOISE}${GLSL_SANE}`,
+varying float vH,vK,vG,vC;varying vec3 vLp,vLn;uniform vec3 uCyC;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune,uFp[2],uFc[2];uniform float uT,uRf,uWet,uRl,uMs;uniform vec3 uMc;vec3 pert;${GLSL_NOISE}${GLSL_SANE}`,
       )
       .replace(
         '#include <normal_fragment_begin>',
@@ -75,56 +112,37 @@ varying float vH,vK,vG,vC;varying vec3 vLp,vLn;uniform vec3 uCyC;uniform mat3 no
 vec3 fr=fract(vLp)-.5;float bf=1.-smoothstep(.1,.45,max(fwidth(vLp.x),fwidth(vLp.z)));pert=smoothstep(.38,.5,abs(fr))*sign(fr)*(1.-abs(vLn))*bf;normal=normalize(normal+normalMatrix*pert*.7);`,
       )
       .replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,uMc*(.7+.6*h2(floor(vFW.xz*4.))),uMs*smoothstep(.5,.62,fb(vFW.xz*.5+7.)+.08*h2(floor(vFW.xz*4.)))*(1.-vG));',
+      )
+      .replace(
         '#include <roughnessmap_fragment>',
-        'float wet=smoothstep(.36,.62,fb(vFW.xz*.33+3.));float roughnessFactor=mix(.78,.22,wet);',
+        'float wet=smoothstep(.36,.62,fb(vFW.xz*.33+3.)+uWet);float roughnessFactor=mix(.78,.22,wet);',
       )
       .replace(
         '#include <emissivemap_fragment>',
         `vec3 kc=uK[int(vK+.5)],rn=uRune;vec3 sp=vec3(0.);
-for(int i=0;i<2;i++){float fd=distance(vFW.xz,uFp[i].xy);float q=uFp[i].z*exp(-fd*fd*.22);rn=mix(rn,uFc[i]*5.,min(q*1.4,.92));sp+=uFc[i]*q*exp(-fd*1.1)*(.5+.5*step(.55,n2(vFW.xz*4.-uT*.8)));}
+for(int i=0;i<2;i++){float fd=distance(vFW.xz,uFp[i].xy);float q=uFp[i].z*exp(-fd*fd*.22);rn=mix(rn,uFc[i]*5./max(uRl,.2),min(q*1.4,.92));sp+=uFc[i]*q*exp(-fd*1.1)*(.5+.5*step(.55,n2(vFW.xz*4.-uT*.8)));}
 totalEmissiveRadiance+=sp*.2*step(.5,vLn.y)+uCyC*vC*(vLn.y>.5?1.5:.5);float cr=n2(vFW.xz*5.+vFW.y*3.);
-totalEmissiveRadiance+=kc*vH*(.25+3.*smoothstep(.45,.9,cr))*(vLn.y>.5?1.:2.2)+rn*vG*(1.1+.5*sin(uT*1.4-length(vFW.xz)*1.3))*step(.5,vLn.y);`,
+totalEmissiveRadiance+=kc*vH*(.25+3.*smoothstep(.45,.9,cr))*(vLn.y>.5?1.:2.2)+rn*vG*(uRl+.5*uRl*sin(uT*1.4-length(vFW.xz)*1.3))*step(.5,vLn.y);`,
       )
       .replace(
         '#include <opaque_fragment>',
         `#include <opaque_fragment>
 if(vLn.y>.5&&uRf>.5){vec4 rp=uRM*vec4(vFW,1.);vec2 ru=rp.xy/rp.w+pert.xz*.012;vec3 rc=vec3(0.);
 for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)-.5)*mix(.018,.004,wet);rc+=min(sane(texture2D(tR,ru+o).rgb),vec3(6.));}
-float fz=pow(clamp(1.-dot(normalize(cameraPosition-vFW),vec3(0,1,0)),0.,1.),4.);gl_FragColor.rgb+=rc*.25*mix(.05,.8,fz)*mix(.3,1.,wet);}`,
+float fz=pow(clamp(1.-dot(normalize(cameraPosition-vFW),vec3(0,1,0)),0.,1.),4.);gl_FragColor.rgb+=rc*.2*mix(.05,.8,fz)*mix(.3,1.,wet);}`,
       );
   };
   floorMesh = new THREE.InstancedMesh(g, m, n);
   floorMesh.receiveShadow = true;
   floorMesh.frustumCulled = false;
-  const q = new THREE.Matrix4(),
-    c = new THREE.Color();
+  const q = new THREE.Matrix4();
   floorCells.forEach(([X, Z, r, x, z], i) => {
     floorIx.set(x * 1000 + z, i);
-    const a = atan2(Z, X),
-      ring = floor(r / 1.55),
-      seg = floor(((a + PI) / (2 * PI)) * max(6, floor(ring * 7)) + ring * 0.5),
-      sh = hash(ring, seg);
-    let y = (sh - 0.5) * 0.035,
-      l = 0.8 + sh * 0.35 + (hash(x, z) - 0.5) * 0.13;
-    const joint = abs(r / 1.55 - ring) < 0.09;
-    c.set(joint ? '#1c161d' : '#4b434d');
-    const band = (r > 4.6 && r < 5.35) || (r > 10.4 && r < 11.3) || r < 0.8;
-    if (band) {
-      c.set('#8d7a70');
-      y += 0.015;
-    }
-    const sp = (abs((((((a / (2 * PI)) * 12 + 0.5) % 1) + 1) % 1) - 0.5) * r * 2 * PI) / 12;
-    if (
-      (r > 5.6 && r < 9.8 && sp < 0.14 && hash(floor(r * 2), floor(a * 2 + 9)) > 0.28) ||
-      (r > 10.7 && r < 10.98 && hash(floor(a * 9), 3) > 0.3) ||
-      (r > 1.5 && r < 1.76)
-    ) {
-      glow[i] = 1;
-      c.set('#201820');
-    }
-    c.multiplyScalar(l);
-    floorMesh.setColorAt(i, c);
-    floorMesh.setMatrixAt(i, q.makeTranslation(X, y, Z));
+    const [seg, y, kind] = slab(X, Z, r, x, z);
+    if (kind == 'bed') glow[i] = 1;
+    floorMesh.setMatrixAt(i, q.makeTranslation(X, y + (seg - 0.5) * 0.035, Z));
   });
   g.setAttribute('aFx', new THREE.InstancedBufferAttribute(floorFx, 4).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('aG', new THREE.InstancedBufferAttribute(glow, 1));

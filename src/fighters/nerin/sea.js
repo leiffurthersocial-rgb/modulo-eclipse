@@ -35,7 +35,7 @@ import { SCORCH } from '../../fx/elements.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE, attractor, burst, puff } from '../../fx/particles.js';
 import { scene } from '../../render/renderer.js';
-import { impact, shake } from '../../render/screen.js';
+import { impact, screen, shake } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { Vox, mesh, voxMat } from '../../render/voxels.js';
 import { crater, floorUniforms, wave } from '../../world/floor.js';

@@ -15,7 +15,7 @@ import { lamp } from '../render/lights.js';
 import { recorder } from './replay.js';
 import { screen, shake, warp } from '../render/screen.js';
 import { sfx } from '../audio/sfx.js';
-import { sim, wait, waitUntil } from '../core/sim.js';
+import { sim, tween, wait, waitUntil } from '../core/sim.js';
 import { tmpQuat } from '../core/scratch.js';
 
 export const direction = (a, b) => {
@@ -42,9 +42,16 @@ export const charge = (f, n) => {
   f.en = min(100, f.en + n / (1 + f.ults * 0.6));
 };
 
+/** Footing lost. At 100 the next thing that happens to them is an execution. */
+export function stagger(f, n) {
+  // Each execution makes the next one harder to earn
+  if (f.hp > 0) f.stun = min(100, f.stun + n / f.mass / (1 + 0.8 * f.executed));
+}
+
 export function hit(a, d, o = {}) {
-  const { dmg = 40, pow = 1, fin = 0, vel, at = d.chest(), c = a.c, quiet, stop } = o,
+  const { dmg = 40, fin = 0, at = d.chest(), c = a.c, quiet, stop } = o,
     n = direction(a.pos, d.pos);
+  let { pow = 1, vel } = o;
   recorder.ev.push({ t: sim.time, at: at.clone(), c, pow, n });
   if (d.blocking && !fin) {
     sfx.block();
@@ -74,14 +81,20 @@ export function hit(a, d, o = {}) {
     d.chip(at.clone().add(vec3(0, rand(-1, -0.4), 0)), 2.4);
   }
   if (settings.endless && d.hp - q < 1) d.hp = 1000;
+  // Not every exchange ends in the greatest blow there is, or none of them would look great
+  if (sim.tame && fin && d.hp > q) {
+    pow = min(pow, 2);
+    vel &&= [vel[0] * 0.62, vel[1] * 0.75];
+  }
+  if (!o.mercy) stagger(d, 3 + pow * 7 + q * 0.09);
   // A late hit must not lift someone who is already beaten back to 1
   d.hp = max(fin || d.hp <= 0 ? 0 : 1, d.hp - q);
   charge(a, q * 0.085);
   charge(d, q * 0.06);
   countHit(a);
   const kc = TINT[c];
-  d.m.u.uFlash.value.setRGB(kc[0] + 0.2, kc[1] + 0.2, kc[2] + 0.2).multiplyScalar(0.45 + pow * 0.7);
-  sim.stop = max(sim.stop, stop ?? [0.07, 0.1, 0.15, 0.24][min(3, pow | 0)]);
+  d.m.u.uFlash.value.setRGB(...kc).multiplyScalar(0.6 + pow * 0.7);
+  sim.stop = max(sim.stop, stop ?? [0.05, 0.09, 0.15, 0.24][min(3, pow | 0)] * a.mass ** 0.6);
   d.shakeT = 0.13 + pow * 0.05;
   shake(0.16 + pow * 0.17);
   screen.kick = max(screen.kick, pow * 0.35);
@@ -100,14 +113,17 @@ export function hit(a, d, o = {}) {
   if (vel) {
     d.free = true;
     d.air = true;
-    d.v.set(n.x * vel[0], vel[1], n.z * vel[0]);
+    d.v.set((n.x * vel[0]) / d.mass, vel[1] / d.mass ** 0.5, (n.z * vel[0]) / d.mass);
     d.face(a.pos);
     d.pose('fly', 240);
   } else {
-    d.pose(pick(o.react || ['hit', 'hit2', 'gut', 'hitUp']), 900);
-    d.vel.fill(0);
+    // Someone heavy barely answers to a light blow
+    if (d.mass > 1.2 && pow < 1 && !o.react) d.shakeT = 0.06;
+    else {
+      d.pose(pick(o.react || ['hit', 'hit2', 'gut', 'hitUp']), 900);
+      d.vel.fill(0);
+    }
     if (!d.air) d.pos.addScaledVector(n, 0.16 + 0.12 * pow);
-    d.stagger = 0.3;
     const tw = n.x * cos(d.yaw) - n.z * sin(d.yaw) > 0 ? 1 : -1;
     d.vel[1] += tw * rand(200, 500) * (1 + pow);
     d.vel[2] -= rand(-200, 200) * pow;
@@ -180,7 +196,6 @@ export function* recover(d) {
   }
   d.air = false;
   d.pos.y = 0;
-  d.stagger = 0;
   d.pose('idle', 170);
 }
 
@@ -207,23 +222,34 @@ const STRIKES = {
 
 export function* strike(a, d, st, o = {}) {
   const [w, s, t] = STRIKES[st];
+  // A big blow is seen coming, steps in and swings on past the target. Quick ones stay quick
+  const big = (o.pow ?? 1) >= 2 && !o.stay && !o.miss;
   a.face(d.pos);
-  a.pose(w, 900);
-  yield* wait(t / a.K.speed);
+  a.pose(w, big ? 520 : 900);
+  if (big) {
+    const back = direction(d.pos, a.pos);
+    yield* tween(((t + 0.1) * a.mass ** 0.5) / a.K.speed, (_, e) => {
+      a.pos.addScaledVector(back, 0.9 * sim.dt);
+      glow(a.at(a.handR), 0.6 + e * 4, a.c, 0.5);
+    });
+  } else yield* wait(t / a.K.speed);
   if (!o.stay && !a.air) {
-    const p = strikeSpot(a, d);
-    a.pos.lerp(p.setY(a.pos.y), 0.85);
+    const p = strikeSpot(a, d).setY(a.pos.y),
+      p0 = a.pos.clone();
+    if (big) yield* tween(0.055, (t) => a.pos.lerpVectors(p0, p, t));
+    else a.pos.lerp(p, 0.85);
   }
-  a.pose(s, 2200);
+  a.pose(s, big ? 3400 : 2400);
   sfx.swing(a.c);
   if (st == 'sl') slash(a, [0.25, 0], a.K.reach > 1.8 ? 2.4 : 1.6);
   else if (st == 'sl2') slash(a, [PI - 0.2, 0], a.K.reach > 1.8 ? 2.3 : 1.6);
   else if (st == 'upper') slash(a, [PI / 2, 0, 0], 1.6);
   else if (st == 'slam') slash(a, [-PI / 2, 0, 0], 2);
   else if (!a.K.bareFists) slash(a, [0.1, 0], 1.1);
-  yield* wait(0.045);
+  yield* wait(big ? 0.06 : 0.045);
   if (o.miss) return;
   hit(a, d, { react: REACT[st], ...o });
+  a.follow(w, big ? 0.3 : 0.14);
   yield* wait(o.rest ?? 0.05);
 }
 
@@ -240,6 +266,7 @@ export function parried(f, o, big = 0) {
   lamp(p, f.c, 60 + big * 90, 0.18);
   plate(f, n);
   charge(f, 1 + big * 5);
+  stagger(o, 5 + big * 16);
   sim.stop = max(sim.stop, 0.045 + big * 0.12);
   shake(0.16 + big * 0.3);
   screen.kick = max(screen.kick, 0.3 + big * 0.7);

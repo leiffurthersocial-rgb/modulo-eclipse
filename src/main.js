@@ -1,6 +1,8 @@
 import { stepImages } from './fx/afterimage.js';
 import { stepWards } from './fx/ward.js';
 import { stepWeather } from './world/weather.js';
+import '@fontsource/pixelify-sans/400.css';
+import '@fontsource/pixelify-sans/700.css';
 import './styles.css';
 import * as THREE from 'three';
 import { $ } from './core/dom.js';
@@ -10,13 +12,13 @@ import { PARTICLE, puff, stepPuffs } from './fx/particles.js';
 import { ROSTER } from './fighters/roster.js';
 import { SD, fill, lamps, sun } from './render/lights.js';
 import { ageHalos, stepHalos } from './fx/halos.js';
-import { braziers, brokenRing, isles } from './world/ruins.js';
+import { ARENAS, arena, braziers, stepSet } from './world/arenas.js';
 import { cam, midpoint, stepCam } from './camera/director.js';
 import { camera, renderer, scene } from './render/renderer.js';
 import { uniforms } from './render/uniforms.js';
 import { cine, hud } from './ui/hud.js';
-import { clamp, exp, lerp, max, min, rand, random, sin } from './core/math.js';
-import { draw, resize } from './render/post.js';
+import { clamp, exp, lerp, max, min, rand, random } from './core/math.js';
+import { draw, resize, setQuality } from './render/post.js';
 import { ghosts, left, other, right } from './fight/bout.js';
 import { record } from './fight/replay.js';
 import { run, sim } from './core/sim.js';
@@ -53,6 +55,7 @@ function tick(real) {
     dt *= 0.03;
   }
   sim.time += dt;
+  sim.dt = dt;
   uniforms.uT.value += dt;
   ageHalos(dt);
   for (let i = 0; i < sim.co.length; i++) {
@@ -79,7 +82,7 @@ function tick(real) {
         0,
         rand(0.4, 0.9),
         rand(0.1, 0.22),
-        PARTICLE.fire,
+        PARTICLE[ARENAS[arena].flame],
         1.5,
       );
   }
@@ -116,7 +119,7 @@ function tick(real) {
   }
   uniforms.uFl.value *= exp(-7 * real);
   uniforms.uFlare.value *= exp(-1.6 * real);
-  screen.white *= exp(-5 * real);
+  screen.white *= exp(-9 * real);
   screen.ca *= exp(-6 * real);
   screen.impact = max(0, screen.impact - real);
   for (let i = screen.rings.length; i--;) {
@@ -125,8 +128,7 @@ function tick(real) {
   }
   stepMood(real);
   stepCam(real, dt);
-  brokenRing.rotateZ(real * 0.012);
-  isles.forEach((o, i) => (o.position.y = o.by + sin(sim.time * 0.3 + i * 2) * 0.5));
+  stepSet(real, sim.time);
   if (left && right) {
     lightRunes(left, 0);
     lightRunes(right, 1);
@@ -164,7 +166,7 @@ function frame(t) {
         resize();
         ms = 16;
       } else if (ms > 24 && settings.quality > 0) {
-        settings.quality--;
+        setQuality(settings.quality - 1);
         ms = 16;
       }
     }

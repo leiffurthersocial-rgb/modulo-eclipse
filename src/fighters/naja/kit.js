@@ -14,7 +14,7 @@ import { SCORCH } from '../../fx/elements.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE, puff } from '../../fx/particles.js';
 import { spike } from '../../fx/spikes.js';
-import { impact } from '../../render/screen.js';
+import { impact, screen } from '../../render/screen.js';
 import { call } from '../../ui/hud.js';
 import { crater } from '../../world/floor.js';
 import { build } from './body.js';

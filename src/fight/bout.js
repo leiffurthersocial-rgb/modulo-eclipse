@@ -1,3 +1,6 @@
+import { quarry } from '../fx/debris.js';
+import { ARENAS, arena, raise } from '../world/arenas.js';
+import { hideColossus } from '../world/colossus.js';
 import { setDome } from '../fx/dome.js';
 import { settings } from '../core/settings.js';
 import { EXCHANGES } from './exchanges.js';
@@ -10,16 +13,16 @@ import { beams } from '../fx/decals.js';
 import { call, callName, cine, endCombo, hud, tally } from '../ui/hud.js';
 import { cam } from '../camera/director.js';
 import { dash, direction, evade, recover } from './combat.js';
-import { healFloor } from '../world/floor.js';
+import { healFloor, pave } from '../world/floor.js';
 import { impact, screen } from '../render/screen.js';
 import { deal } from './deck.js';
-import { max, min, pick, rand, random, vec3 } from '../core/math.js';
+import { floor, max, min, pick, rand, random, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
 import { next, save, score } from './match.js';
 import { props } from './projectiles.js';
 import { rebuild } from '../world/destruction.js';
 import { recorder, replay } from './replay.js';
-import { setMood } from '../render/mood.js';
+import { setHome, setMood } from '../render/mood.js';
 import { sfx } from '../audio/sfx.js';
 import { shots } from '../camera/shots.js';
 import { sim, together, tween, wait, waitUntil } from '../core/sim.js';
@@ -50,6 +53,13 @@ export function* bout(ka, kb) {
   for (const k in KITS) KITS[k].reset?.();
   beams.forEach((b) => (b.visible = false));
   healFloor();
+  // The next place, unless the settings panel holds on to one
+  const place = Object.keys(ARENAS);
+  raise(ARENAS[settings.place] ? settings.place : place[deal('arena', place.length)]);
+  pave(ARENAS[arena].floor);
+  quarry(ARENAS[arena].floor);
+  setHome(arena);
+  hideColossus();
   rebuild();
   recorder.on = 0;
   recorder.f.length = recorder.ev.length = 0;
@@ -59,8 +69,9 @@ export function* bout(ka, kb) {
   Object.assign(sim, { slowTo: 1, slow: 1, stop: 0, world: 1 });
   Object.assign(screen, { split: 0, dof: 0, impact: 0, sat: 1 });
   uniforms.uDark.value = uniforms.uVor.value = uniforms.uFlare.value = 0;
-  setMood('dusk', 2);
+  setMood('home', 2);
   cine(false);
+  document.body.classList.remove('replay');
   document.body.classList.add('intro');
   left = new Fighter(ka, { en: rand(20) });
   right = new Fighter(kb, { alt: ka == kb, en: rand(20) });
@@ -72,7 +83,7 @@ export function* bout(ka, kb) {
   yield* enter(right, 1);
   shots.face();
   document.body.classList.remove('intro');
-  call('Fight', null);
+  call(ARENAS[arena].name, null);
   sfx.gong();
   music(1);
   yield* wait(1);
@@ -81,6 +92,9 @@ export function* bout(ka, kb) {
     lastA = null,
     streak = 0,
     n = 0;
+  // What this bout has in store, and when
+  const chest = 3 + floor(random() * 4),
+    giant = random() < 0.5 ? 7 + floor(random() * 4) : 0;
   while (left.hp > 0 && right.hp > 0) {
     // Momentum swings toward whoever is behind, so bouts stay close without being fixed
     const edge = (right.hp - left.hp) / 2600;
@@ -100,7 +114,9 @@ export function* bout(ka, kb) {
     const low = [a, d].find((f) => f.hp < 330 && !f.unb && f.hp > 0);
     recorder.on = 1;
     recorder.ult = !!full;
-    if (low && !full && !order) {
+    const down = !order && !full && [a, d].find((f) => f.stun >= 100 && f.hp > 0);
+    sim.tame = false;
+    if (low && !full && !order && !down) {
       apart(low);
       yield* unbind(low);
     }
@@ -122,25 +138,36 @@ export function* bout(ka, kb) {
       }
       yield* together(recover(left), recover(right));
       cine(false);
-      setMood('dusk', 0.8);
+      setMood('home', 0.8);
+    } else if (down) {
+      endCombo();
+      yield* EXCHANGES.execute(other(down), down);
+      yield* together(recover(left), recover(right));
     } else {
+      // Feeling each other out, then everything, then no more patience
+      const all = left.hp + right.hp,
+        early = all > 1450 ? 0 : 1,
+        late = all < 800 ? 1 : 0;
+      sim.tame = !late && random() < 0.6;
       let W = [
           ['rush', 3],
           ['juggle', 2.4],
           ['volley', 2],
           ['clash', 1.6],
-          ['beams', n > 3 ? 1.3 : 0],
+          ['beams', early * 1.3],
           ['vanish', 1.5],
           ['counter', 1.8],
-          ['special', n > 1 ? 4.6 : 0],
+          ['special', n > 1 ? 7 : 0],
           ['chase', 2.4],
           ['parry', 2.2],
           ['weave', 1.9],
           ['deflect', 1.8],
-          ['ward', n > 2 ? 1.6 : 0],
+          ['ward', early * 1.6],
           ['grapple', 2],
           ['barrage', 1.8],
-          ['cross', 1.6],
+          ['cross', 1.6 + late],
+          ['recall', a.scy ? 2.2 : 0],
+          ['wreck', a.mass > 1.2 ? 2.2 : 1.1],
         ].filter((q) => !recent.includes(q[0])),
         r = random() * W.reduce((s, q) => s + q[1], 0),
         b = W[0][0];
@@ -150,11 +177,14 @@ export function* bout(ka, kb) {
           break;
         }
       }
+      if (n === chest) b = 'relic';
+      if (n === giant) b = 'awaken';
       if (order) b = order.list == 'specials' ? 'special' : order.i;
       recent.push(b);
       if (recent.length > (b == 'special' ? 3 : 4)) recent.shift();
       endCombo();
-      if (!['beams', 'clash', 'vanish', 'ward', 'cross'].includes(b)) shots.auto(a, d);
+      if (!['beams', 'clash', 'vanish', 'ward', 'cross', 'relic', 'awaken'].includes(b)) shots.auto(a, d);
+      if (b == 'special' || order) sim.tame = false;
       if (order?.list == 'specials') {
         const list = KITS[a.c].specials;
         yield* list[order.i % list.length](a, d);
@@ -174,7 +204,9 @@ export function* bout(ka, kb) {
     a.pose('idle', 150);
     d.pose('idle', 150);
     if (random() < 0.3) yield* manners(a, d);
-    const w = rand(0.35, 1),
+    // A full bar stays full: that fighter is executed next
+    for (const f of [left, right]) if (f.stun < 100) f.stun = max(0, f.stun - 4);
+    const w = rand(0.35, 1) * (left.hp + right.hp < 800 ? 0.6 : 1),
       // Round each other, straight in, or a wary step back
       s = pick([-1, 1]),
       z = pick([0, 0, 0.9, -0.7]);
@@ -208,6 +240,7 @@ function* manners(a, d) {
 
 function* finish(w) {
   const l = other(w);
+  sim.tame = false;
   cine(true);
   sim.slowTo = 0.16;
   impact(0.12, w.K.color);
@@ -251,7 +284,7 @@ function* finish(w) {
   call(w.K.name + ' wins', w, 1);
   sfx.gong();
   save();
-  yield* tween(3.4, (t, e) => {
+  yield* tween(2.8, (t, e) => {
     KITS[w.c].victory?.(w);
   });
   call('');

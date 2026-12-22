@@ -1,3 +1,8 @@
+@property --k {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
 :root {
   color-scheme: dark;
   --bg: #170d15;
@@ -8,6 +13,9 @@
   --fire: #ff8a3c;
 }
 * {
+  /* This font joins "fi" and "fl" into shapes that read as an A */
+  font-variant-ligatures: none !important;
+  font-feature-settings: 'liga' 0 !important;
   box-sizing: border-box;
   min-width: 0;
 }
@@ -18,15 +26,14 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    500 16px/1.4 'Zen Kaku Gothic New',
-    system-ui,
-    sans-serif;
+    400 16px/1.4 'Pixelify Sans',
+    monospace;
   overflow: hidden;
 }
 h1,
 .d {
-  font-family: 'Dela Gothic One', Impact, sans-serif;
-  font-weight: 400;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 700;
   line-height: 1.05;
   margin: 0;
 }
@@ -50,6 +57,10 @@ button:focus-visible {
     animation: none !important;
     transition: none !important;
   }
+  #call:is(.on, .hold),
+  .side .tag:is(.word, .count) {
+    opacity: 1;
+  }
 }
 
 #view {
@@ -66,7 +77,7 @@ button:focus-visible {
   right: 0;
   height: 0;
   background: #000;
-  transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: height 0.45s steps(6);
   pointer-events: none;
   z-index: 1;
 }
@@ -89,19 +100,14 @@ body.cine .bar {
   text-align: center;
   padding: 24px;
   z-index: 9;
-  background: radial-gradient(
-    circle at 50% 42%,
-    #170d15 0 11vmin,
-    #ffd9b0 11.3vmin,
-    #b84a50 14vmin,
-    #4a1f3a 32vmin,
-    #170d15 75vmin
-  );
+  background: var(--bg);
   transition: opacity 0.8s;
+}
+#load svg {
+  width: min(36vmin, 256px);
 }
 #load h1 {
   font-size: clamp(34px, 8vw, 68px);
-  margin-top: 44vmin;
 }
 #load p {
   margin: 0;
@@ -138,78 +144,143 @@ body.bare #hud {
 .side .d {
   font-size: calc(clamp(14px, 1.6vw, 20px) * var(--text, 1));
   color: var(--ink);
-  text-shadow: 0 2px 12px #0008;
+  text-shadow: 2px 2px 0 #000a;
 }
 .side.r {
   text-align: right;
 }
-.hp {
-  height: 18px;
-  margin-top: 6px;
+/* Health, energy and stagger are rows of cubes: a front, a lit top and a dark side */
+.who {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.side.r .who {
+  flex-direction: row-reverse;
+}
+.crest {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: #1f121c;
+  box-shadow:
+    inset 2px 2px 0 #ffffff24,
+    inset -2px -2px 0 #0006;
+}
+.crest svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--c);
+  shape-rendering: crispEdges;
+}
+.hp,
+.en,
+.st {
+  --d: 5px;
+  --h: 18px;
+  display: flex;
+  gap: 3px;
+  margin-top: calc(var(--d) + 5px);
+  padding-right: var(--d);
+}
+.en,
+.st {
+  --d: 3px;
+  --h: 9px;
+}
+.side.r :is(.hp, .en, .st) {
+  flex-direction: row-reverse;
+}
+/* --b is the colour of a full cube; it goes dark in four steps before it falls */
+:is(.hp, .en, .st) i {
+  --b: var(--c);
+  --k: color-mix(in srgb, var(--b) calc(25% + var(--f) * 75%), #1c1119);
+  width: var(--h);
+  height: var(--h);
+  flex: none;
   position: relative;
-  background: #0a0509b3;
-  overflow: hidden;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-}
-.r .hp {
-  transform: scaleX(-1);
-}
-.hp i,
-.hp b {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 0;
-  background: #fff3e6;
-  transition: transform 0.7s 0.25s;
-}
-.hp b {
-  background: var(--c);
-  transition: transform 0.09s;
-}
-.hp::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(90deg, #0000 0 calc(5% - 3px), #0a0509 calc(5% - 3px) 5%),
-    linear-gradient(#fff6, #0000 45%, #0004);
-}
-.en {
-  height: 6px;
-  width: 55%;
-  margin-top: 4px;
-  background: #0a0509b3;
-}
-.r .en {
-  margin-left: auto;
-  transform: scaleX(-1);
+  background: var(--k);
+  box-shadow:
+    inset 0 calc(var(--h) * -0.2) 0 #0004,
+    inset 2px 0 0 #ffffff30;
 }
 .en i {
-  display: block;
-  height: 100%;
-  background: var(--ink);
+  --b: color-mix(in srgb, var(--c), #2a1824 35%);
+}
+.st i {
+  --b: #ffc24a;
+}
+:is(.hp, .en, .st) i::before,
+:is(.hp, .en, .st) i::after {
+  content: '';
+  position: absolute;
+}
+:is(.hp, .en, .st) i::before {
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--d);
+  background: color-mix(in srgb, var(--k), #fff 45%);
+  transform: skewX(-45deg);
+  transform-origin: 0 100%;
+}
+:is(.hp, .en, .st) i::after {
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--d);
+  background: color-mix(in srgb, var(--k), #000 50%);
+  transform: skewY(-45deg);
   transform-origin: 0 0;
 }
+:is(.hp, .en, .st) i.off {
+  box-shadow: none;
+  --k: #1c1119;
+}
+.st i.off {
+  opacity: 0;
+}
+i.pop {
+  animation: pop 0.45s steps(6);
+}
+@keyframes pop {
+  0% {
+    background: color-mix(in srgb, var(--c), #fff 50%);
+    transform: none;
+  }
+  20% {
+    background: var(--c);
+    transform: translateY(-9px) rotate(18deg);
+  }
+  99% {
+    background: var(--c);
+    transform: translateY(26px) rotate(80deg) scale(0.4);
+  }
+  100% {
+    transform: none;
+  }
+}
 .en.full i {
-  animation: pul 0.5s infinite alternate;
+  animation: pul 0.6s steps(2) infinite alternate;
 }
 @keyframes pul {
   to {
-    background: var(--c);
+    --k: var(--ink);
   }
 }
-.side.low .hp b {
-  animation: low 0.4s infinite alternate;
+.side.low .hp i:not(.off) {
+  animation: low 0.5s steps(2) infinite alternate;
 }
 @keyframes low {
   to {
-    background: #fff3e6;
+    filter: brightness(1.9);
   }
 }
 .side .tag {
   font-size: calc(clamp(12px, 1.1vw, 15px) * var(--text, 1));
   margin-top: 7px;
-  color: var(--c);
+  color: var(--ink);
   opacity: 0;
 }
 .tag.count {
@@ -242,8 +313,11 @@ body.bare #hud {
 }
 #tally {
   font-size: calc(clamp(15px, 1.6vw, 20px) * var(--text, 1));
-  padding-top: 2px;
-  text-shadow: 0 2px 12px #0008;
+  padding: 3px 9px;
+  background: #1f121c;
+  box-shadow:
+    inset 2px 2px 0 #ffffff24,
+    inset -2px -2px 0 #0006;
 }
 #call {
   position: fixed;
@@ -253,27 +327,27 @@ body.bare #hud {
   z-index: 2;
   pointer-events: none;
   font-size: calc(clamp(16px, 2.3vw, 30px) * var(--text, 1));
-  text-shadow: 0 2px 14px #000c;
+  text-shadow: 3px 3px 0 #000b;
   opacity: 0;
 }
 #call small {
   display: block;
   font:
-    700 calc(clamp(11px, 0.95vw, 13px) * var(--text, 1))/1.3 'Zen Kaku Gothic New',
-    sans-serif;
+    700 calc(clamp(11px, 0.95vw, 13px) * var(--text, 1))/1.3 'Pixelify Sans',
+    monospace;
   color: var(--c);
   margin-bottom: 4px;
 }
 #call.on {
-  animation: cin 2.4s both;
+  animation: cin 2.4s steps(5) both;
 }
 #call.hold {
-  animation: cin2 0.5s both;
+  animation: cin2 0.4s steps(4) both;
 }
 @keyframes cin {
   0% {
     opacity: 0;
-    transform: translateX(-28px) skewX(-10deg);
+    transform: translateX(-28px);
   }
   9% {
     opacity: 1;
@@ -334,7 +408,6 @@ body.idle #dock:not(:focus-within) {
   background: #1f121cd9;
   display: grid;
   place-items: center;
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   color: var(--c);
 }
 .pick button:hover {
@@ -365,7 +438,10 @@ body.idle #dock:not(:focus-within) {
   background: #3a2233;
 }
 .mid button[aria-pressed='true'] {
-  box-shadow: inset 0 -3px var(--ink);
+  background: #5a3a50;
+  box-shadow:
+    inset 3px 3px 0 #0006,
+    inset -3px -3px 0 #ffffff26;
 }
 #go {
   background: var(--ink);
@@ -380,10 +456,10 @@ body.idle #dock:not(:focus-within) {
   #call {
     bottom: max(200px, calc(9vh + 26px));
   }
-  .hp::after {
-    background:
-      repeating-linear-gradient(90deg, #0000 0 calc(10% - 2px), #0a0509 calc(10% - 2px) 10%),
-      linear-gradient(#fff6, #0000 45%, #0004);
+  .hp {
+    --h: 15px;
+    --d: 4px;
+    gap: 2px;
   }
   .mid {
     order: 3;
@@ -397,12 +473,40 @@ body.idle #dock:not(:focus-within) {
     font-size: 15px;
   }
 }
+@media (max-width: 900px) {
+  /* Two rows of ten; the lower one goes first */
+  .hp {
+    --h: 12px;
+    --d: 3px;
+    flex-wrap: wrap;
+    gap: 5px 2px;
+    width: calc(var(--h) * 10 + 18px + var(--d));
+  }
+  .side.r .hp {
+    margin-left: auto;
+  }
+  .en,
+  .st {
+    --h: 7px;
+    --d: 2px;
+    gap: 2px;
+  }
+}
 @media (max-width: 760px) {
   #call {
     bottom: max(300px, 32vh);
   }
   .pick {
-    flex: 0 1 188px;
+    flex: 1 1 0;
+    max-width: 188px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #p1 {
+    margin-left: auto;
+  }
+  .pick button {
+    width: 100%;
   }
 }
 @media (max-width: 400px) {
@@ -411,11 +515,7 @@ body.idle #dock:not(:focus-within) {
     gap: 8px;
   }
   .pick {
-    flex-basis: 172px;
     gap: 3px;
-  }
-  .pick button {
-    width: 40px;
   }
 }
 body.replay::after {
@@ -425,14 +525,16 @@ body.replay::after {
   left: clamp(14px, 4vw, 56px);
   z-index: 2;
   font:
-    400 clamp(13px, 1.3vw, 17px)/1 'Dela Gothic One',
-    Impact,
-    sans-serif;
+    700 clamp(13px, 1.3vw, 17px)/1 'Pixelify Sans',
+    monospace;
   color: #f6ebdf;
   border-left: 5px solid #ff4d4d;
   padding-left: 8px;
 }
 
+body.calm :is(.en, .hp) i:not(.pop) {
+  animation: none !important;
+}
 body.bare #call {
   display: none;
 }
@@ -469,8 +571,8 @@ body.bare #call {
 }
 #panel h2 {
   font:
-    700 13px/1.3 'Zen Kaku Gothic New',
-    sans-serif;
+    700 13px/1.3 'Pixelify Sans',
+    monospace;
   color: #ffd2a0;
   margin: 20px 0 4px;
 }
@@ -549,8 +651,66 @@ body.bare #call {
   padding: 8px 10px;
   background: #0a0509b3;
   font:
-    500 12px/1.5 'Zen Kaku Gothic New',
-    sans-serif;
+    400 13px/1.5 'Pixelify Sans',
+    monospace;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+/* Everything that can be pressed is a block, and goes in when it is */
+:where(.pick, .mid, #panel) button,
+#panel select {
+  box-shadow:
+    inset 3px 3px 0 #ffffff26,
+    inset -3px -3px 0 #0007;
+}
+:where(.pick, .mid, #panel) button:active,
+.pick button[aria-pressed='true'] {
+  box-shadow:
+    inset 3px 3px 0 #0005,
+    inset -3px -3px 0 #ffffff40;
+}
+#panel select {
+  appearance: none;
+  border-radius: 0;
+  padding-right: 30px;
+  background: #2a1824
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffb070' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E")
+    right 10px center / 14px 8px no-repeat;
+}
+#panel input[type='checkbox'] {
+  appearance: none;
+  background: #120a11;
+  box-shadow:
+    inset 2px 2px 0 #0008,
+    inset -2px -2px 0 #ffffff26;
+  cursor: pointer;
+}
+#panel input[type='checkbox']:checked {
+  background: linear-gradient(#ffb070 0 0) center / 10px 10px no-repeat #120a11;
+}
+#panel input[type='range'] {
+  appearance: none;
+  height: 28px;
+  background: linear-gradient(#0a0509 0 0) center / 100% 8px no-repeat;
+  cursor: pointer;
+}
+#panel input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 22px;
+  background: #ffb070;
+  box-shadow:
+    inset 3px 3px 0 #ffffff70,
+    inset -3px -3px 0 #0005;
+}
+#panel input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: #ffb070;
+  box-shadow:
+    inset 3px 3px 0 #ffffff70,
+    inset -3px -3px 0 #0005;
 }

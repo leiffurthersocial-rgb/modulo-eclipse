@@ -1,6 +1,18 @@
 import { min } from './math.js';
 
-export const sim = { time: 0, real: 0, force: null, stop: 0, slow: 1, slowTo: 1, co: [], speed: 1, world: 1 };
+export const sim = {
+  dt: 0,
+  tame: false,
+  time: 0,
+  real: 0,
+  force: null,
+  stop: 0,
+  slow: 1,
+  slowTo: 1,
+  co: [],
+  speed: 1,
+  world: 1,
+};
 export const run = (g) => (sim.co.push(g), g);
 
 export function* wait(t) {

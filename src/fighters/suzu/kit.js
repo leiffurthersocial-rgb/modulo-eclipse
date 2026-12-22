@@ -24,7 +24,7 @@ import { crater, wave } from '../../world/floor.js';
 import { direction, hit, strike } from '../../fight/combat.js';
 import { impact, screen, white } from '../../render/screen.js';
 import { noiseBurst } from '../../audio/synth.js';
-import { pillars } from '../../world/ruins.js';
+import { pillars } from '../../world/arenas.js';
 import { rubble } from '../../fx/debris.js';
 import { run, sim, tween, wait, waitUntil } from '../../core/sim.js';
 import { setMood } from '../../render/mood.js';

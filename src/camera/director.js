@@ -18,7 +18,7 @@ import {
 import { camera } from '../render/renderer.js';
 import { SUN } from '../render/uniforms.js';
 import { direction } from '../fight/combat.js';
-import { gate, pillars } from '../world/ruins.js';
+import { gate, pillars } from '../world/arenas.js';
 import { left, other, right } from '../fight/bout.js';
 import { screen } from '../render/screen.js';
 import { shots } from './shots.js';
@@ -73,7 +73,7 @@ function blocked(p, G) {
     if (G.length > 1 && o.root.visible) {
       const h = o.chest(),
         q = seg(p, c, h.x, h.y, h.z);
-      if (q[0] < 0.55 && q[1] < 0.93) n += 1.4;
+      if (q[0] < o.wide && q[1] < 0.93) n += 1.4;
     }
     for (const t of [...pillars, gate])
       if (t.up) {
@@ -100,7 +100,7 @@ function neededLens(p, l, G) {
     u = vec3().crossVectors(r, f);
   let m = 0;
   for (const g of G)
-    for (const h of [0.1, 2.2]) {
+    for (const h of [0.1, g.tall]) {
       const x = g.pos.x - p.x,
         y = g.pos.y + h - p.y,
         z = g.pos.z - p.z,
@@ -109,7 +109,7 @@ function neededLens(p, l, G) {
         m = max(m, 9);
         continue;
       }
-      const w = 0.55 / d;
+      const w = g.wide / d;
       m = max(
         m,
         abs(x * u.x + y * u.y + z * u.z) / d + 0.06,
@@ -132,11 +132,22 @@ export function chooseShot(C, G, k = 5, cut = true) {
       p.z *= 12.4 / r;
     }
     const w = (Math.atan(neededLens(p, l, G)) * 360) / PI;
+    // Nobody's back should fill the picture
+    // or be too small to follow
+    let near = 9,
+      far = 0;
+    for (const g of G) {
+      const q = p.distanceTo(g.chest()) / g.tall;
+      near = min(near, q);
+      far = max(far, q / portrait());
+    }
     let s =
       random() * 1.5 -
-      blocked(p, G) * 2.6 -
+      blocked(p, G) * 3.6 -
       max(0, w - 60) * 0.09 -
-      max(0, w - 78) * 0.2 +
+      max(0, w - 78) * 0.2 -
+      max(0, 2 - near) * 3 -
+      max(0, far - 6.2) * 1.2 +
       (l.clone().sub(p).normalize().dot(SUN) > 0.72 ? 0.8 : 0) -
       (cam.p.distanceTo(p) < 2.5 ? 1.6 : 0);
     if (s > bs) {
@@ -219,7 +230,7 @@ export function stepCam(dt, sdt) {
     }
   }
   screen.trauma = max(0, screen.trauma - dt * 1.5);
-  const s = screen.trauma ** 2 * settings.shake,
+  const s = screen.trauma ** 2 * settings.shake * (settings.calm ? 0.35 : 1),
     t = sim.real * 31;
   camera.position.copy(c.p);
   camera.lookAt(c.l);
@@ -232,5 +243,5 @@ export function stepCam(dt, sdt) {
   screen.kick *= exp(-dt * 9);
   camera.fov = max(c.fov, c.nf || 0) - screen.kick * 4;
   camera.updateProjectionMatrix();
-  screen.radial = lerp(screen.radial, screen.kick * 1.6, 0.5);
+  screen.radial = lerp(screen.radial, screen.kick, 0.5);
 }

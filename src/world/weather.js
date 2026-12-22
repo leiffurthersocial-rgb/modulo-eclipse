@@ -2,9 +2,10 @@ import { PI, cos, floor, rand, random, sin, sqrt } from '../core/math.js';
 import { ROSTER } from '../fighters/roster.js';
 import { PARTICLE, puff } from '../fx/particles.js';
 import { currentMood } from '../render/mood.js';
+import { ARENAS, arena } from './arenas.js';
 // What falls, drifts or rises through the arena follows whoever holds the sky
 export function stepWeather(dt) {
-  const w = ROSTER[currentMood()?.split(' ')[0]]?.weather;
+  const w = (ROSTER[currentMood().split(' ')[0]] || ARENAS[arena]).weather;
   if (!w) return;
   let n = w.rate * dt;
   n = floor(n) + (random() < n % 1 ? 1 : 0);

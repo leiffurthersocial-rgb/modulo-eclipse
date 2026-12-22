@@ -27,7 +27,7 @@ import { direction, hit } from '../../fight/combat.js';
 import { hole } from '../../fx/blackHole.js';
 import { impact, screen, shake, warp, white } from '../../render/screen.js';
 import { orbGeo, thing } from '../../fight/projectiles.js';
-import { pillars } from '../../world/ruins.js';
+import { pillars } from '../../world/arenas.js';
 import { ring } from '../../fx/decals.js';
 import { setMood } from '../../render/mood.js';
 import { sfx } from '../../audio/sfx.js';
@@ -283,7 +283,7 @@ export const kit = {
       yield* wait(0.42);
       sound.music = 1;
       uniforms.uDark.value = 0;
-      setMood('dusk', 3);
+      setMood('home', 3);
       d.root.scale.setScalar(1);
       d.vis(true);
       d.pos.set(c.x, c.y - 1, c.z);

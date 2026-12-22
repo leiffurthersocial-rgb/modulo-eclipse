@@ -12,7 +12,7 @@ import { blast } from '../../fx/blast.js';
 import { well } from '../../fx/decals.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { setMood } from '../../render/mood.js';
-import { impact } from '../../render/screen.js';
+import { impact, screen } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { call } from '../../ui/hud.js';
 // The opponent's own shadow stands up and turns on them
@@ -106,7 +106,7 @@ export function* ownShadow(a, d) {
   g.shed(200, PARTICLE.void, 3, 1, 1.4);
   g.vis(false);
   uniforms.uDark.value = 0;
-  setMood('dusk', 4);
+  setMood('home', 4);
   const p = d.pos.clone();
   shots.fall(a, d);
   ruin(a, d, p, 190, { frame: '#e9d6ff' });

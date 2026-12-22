@@ -53,6 +53,12 @@ function buildParts(k) {
   return G;
 }
 
+// Hips and trunk lead, arms come after, hands and head last: a blow travels through the body.
+// Order as in poseFormat.js: trunk, head, right arm and elbow, left arm and elbow, legs, hips
+const each = (...a) => a.flatMap(([n, v]) => Array(n).fill(v));
+const STIFF = each([3, 1.3], [3, 0.6], [3, 1], [1, 0.72], [3, 1], [1, 0.72], [6, 1.1], [6, 1.2]);
+const DAMP = each([3, 0.78], [3, 0.58], [3, 0.7], [1, 0.58], [3, 0.7], [1, 0.58], [6, 0.85], [6, 0.8]);
+
 export class Fighter {
   constructor(kind, o = {}) {
     Object.assign(this, {
@@ -94,6 +100,11 @@ export class Fighter {
       // Ultimates used this bout; each makes the next one slower to charge
       ults: 0,
       own: [],
+      // How close they are to losing their footing for good, see executions.js
+      stun: 0,
+      executed: 0,
+      still: 0,
+      fidget: 0,
     });
     const G = (parts[kind] ??= buildParts(kind)),
       s = this.K.scale,
@@ -197,6 +208,10 @@ export class Fighter {
     this.poseName = 'idle';
     this.bones = [b.pel, b.tor, b.hd, b.ra, b.re, b.la, b.le, b.rl, b.rk, b.ll, b.lk];
     scene.add(this.root);
+    // What the camera has to keep in the picture
+    this.wide = max(0.5, rig.shoulder * s + 0.2);
+    this.tall = max(2, (this.K.leg + 24) * s);
+    this.mass = this.K.mass ?? (this.K.heavy ? 1.3 : 1);
     this.trails = this.limbTrails();
     this.update(0.001);
   }
@@ -285,13 +300,13 @@ export class Fighter {
     const c = this.cur,
       q = this.vel,
       g = this.tgt,
-      n = dt > 0.012 ? 3 : 1,
+      n = max(1, Math.ceil(dt * 170)),
       h = dt / n,
-      zeta = 2 * sqrt(this.k) * 0.72;
+      zeta = 2 * sqrt(this.k);
     if (!this.rp)
       for (let s = 0; s < n; s++)
         for (let i = 0; i < 26; i++) {
-          q[i] += ((g[i] - c[i]) * this.k - q[i] * zeta) * h;
+          q[i] += ((g[i] - c[i]) * this.k * STIFF[i] - q[i] * zeta * DAMP[i]) * h;
           c[i] += q[i] * h;
         }
     if (this.rp) {
@@ -350,6 +365,8 @@ export class Fighter {
     R.re.rotation.x = c[9] * RAD;
     R.la.rotation.set(c[10] * RAD - br * 0.04, -c[11] * RAD, c[12] * RAD);
     R.le.rotation.x = c[13] * RAD;
+    if (this.poseName == 'idle' && !this.ghost && !this.run && !this.rp) this.restless(dt);
+    else this.still = 0;
     let a1 = c[14] * RAD,
       k1 = c[16] * RAD,
       a2 = c[17] * RAD,
@@ -454,6 +471,44 @@ export class Fighter {
       const e = ((this.en >= 100 ? 1.8 : 1) + (this.unb ? 1.6 : 0)) * dt * 60;
       KITS[this.kind].aura?.(this, e);
     }
+  }
+  // Nobody stands still for long: a roll of the shoulders, a turn of the weapon, a look at the damage
+  restless(dt) {
+    if ((this.still += dt) > 0.5 && this.still - dt <= 0.5) this.fidget = floor(random() * 4);
+    const t = (this.still - 0.5) / 1.1;
+    if (t < 0) return;
+    if (t > 1) {
+      if (t > 2.2) this.still = 0;
+      return;
+    }
+    const R = this.b,
+      e = sin(t * PI) ** 2;
+    if (this.fidget == 0) {
+      R.ra.rotation.x -= e * 0.5;
+      R.re.rotation.x -= e * 0.7;
+      R.ra.rotation.y += sin(t * PI * 4) * 0.5 * e;
+    } else if (this.fidget == 1) {
+      R.tor.rotation.y += sin(t * PI * 2) * 0.3;
+      R.hd.rotation.y -= sin(t * PI * 2) * 0.35;
+      R.ra.rotation.z -= e * 0.3;
+      R.la.rotation.z += e * 0.3;
+    } else if (this.fidget == 2) {
+      R.hd.rotation.z += sin(t * PI * 2) * 0.35;
+      R.hd.rotation.x += e * 0.2;
+    } else {
+      R.la.rotation.x -= e * 1.1;
+      R.le.rotation.x -= e * 1.2;
+      R.hd.rotation.x += e * 0.4;
+      R.hd.rotation.y += e * 0.3;
+    }
+  }
+  /** Lets the last pose run on past its end, the way a heavy thing keeps going. */
+  follow(from, much = 0.22) {
+    if (this.fallen) return;
+    const a = this.K.poses[from] || POSE[from],
+      b = this.tgt;
+    this.tgt = b.map((x, i) => (i < 14 ? x + (x - a[i]) * much : x));
+    this.k = 260;
   }
   land() {
     this.pos.y = 0;

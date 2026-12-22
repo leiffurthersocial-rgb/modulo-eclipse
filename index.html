@@ -5,7 +5,7 @@
     <title>Modulo Eclipse</title>
     <meta
       name="description"
-      content="A voxel fighting spectacle that runs itself. Pick two of ten elemental fighters and watch."
+      content="A voxel fighting spectacle that runs itself. Pick two of twelve elemental fighters and watch."
     />
     <meta name="theme-color" content="#170d15" />
     <link
@@ -13,10 +13,6 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffd2a0' d='M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z'/%3E%3Cpath fill='%23170d15' d='M6 3h4v1h2v2h1v4h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z'/%3E%3C/svg%3E"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
-    />
   </head>
   <body>
     <canvas
@@ -27,16 +23,18 @@
     <div class="bar b"></div>
     <div id="hud">
       <div class="side l" id="s0">
-        <div class="d"></div>
-        <div class="hp"><i></i><b></b></div>
-        <div class="en"><i></i></div>
+        <div class="who"><span class="crest"></span><span class="d"></span></div>
+        <div class="hp" role="meter" aria-valuemin="0" aria-valuemax="1000"></div>
+        <div class="en" role="meter" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="st" role="meter" aria-valuemin="0" aria-valuemax="100"></div>
         <div class="tag d"></div>
       </div>
       <div class="d" id="tally" aria-label="Bouts won">0 : 0</div>
       <div class="side r" id="s1">
-        <div class="d"></div>
-        <div class="hp"><i></i><b></b></div>
-        <div class="en"><i></i></div>
+        <div class="who"><span class="crest"></span><span class="d"></span></div>
+        <div class="hp" role="meter" aria-valuemin="0" aria-valuemax="1000"></div>
+        <div class="en" role="meter" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="st" role="meter" aria-valuemin="0" aria-valuemax="100"></div>
         <div class="tag d"></div>
       </div>
     </div>
@@ -58,6 +56,10 @@
     <pre id="numbers" hidden></pre>
     <aside id="panel" aria-label="Settings" hidden></aside>
     <div id="load">
+      <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#ffd2a0" d="M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z" />
+        <path fill="#170d15" d="M6 3h4v1h2v2h1v4h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z" />
+      </svg>
       <h1>Modulo Eclipse</h1>
       <p id="msg">Raising the arena</p>
     </div>

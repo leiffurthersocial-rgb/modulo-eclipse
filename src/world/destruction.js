@@ -4,7 +4,7 @@ import { PI, atan2, floor, hypot, max, noise, rand, random, vec3, clamp } from '
 import { SPIKES } from '../fx/spikes.js';
 import { Vox, mesh } from '../render/voxels.js';
 import { blast } from '../fx/blast.js';
-import { braziers, gate, pillars } from './ruins.js';
+import { braziers, gate, pillars } from './arenas.js';
 import { direction } from '../fight/combat.js';
 import { hole } from '../fx/blackHole.js';
 import { impact, screen, shake } from '../render/screen.js';
@@ -134,7 +134,7 @@ export function stepChunks(dt) {
   }
   for (const b of braziers) {
     const s = floorUniforms.uSec.value[b.s];
-    if (s > 0 && uniforms.uT.value - s > 0.5) {
+    if (s > 0 && b.o.position.y > -30 && uniforms.uT.value - s > 0.5) {
       b.vy = (b.vy || 0) - 9 * dt;
       b.o.position.y += b.vy * dt;
       b.o.rotation.x += dt * 0.7;
@@ -154,8 +154,9 @@ export function rebuild() {
   for (const b of braziers) {
     b.dead = false;
     b.vy = 0;
-    b.o.position.y = 0;
-    b.o.rotation.x = 0;
+    // One of them may have been thrown at someone
+    b.o.position.set(b.x, 0, b.z);
+    b.o.rotation.set(0, 0, 0);
   }
   floorUniforms.uPull.value.w = 0;
   hole(null, 0);

@@ -21,7 +21,8 @@ export function record() {
     d: f.m.u.uDis.value,
   });
   recorder.f.push({ t: sim.time, a: g(left), b: g(right) });
-  if (recorder.f.length > 220) recorder.f.shift();
+  // By time, not by count: a fast display records more frames a second
+  while (recorder.f.length && recorder.f[0].t < sim.time - 4) recorder.f.shift();
   while (recorder.ev.length && recorder.ev[0].t < sim.time - 4) recorder.ev.shift();
 }
 
@@ -45,7 +46,7 @@ export function* replay(w, l) {
   left.slide = right.slide = 0;
   setShot(
     (p, q, t) => {
-      const u = clamp(t / ((T1 - T0) * 3.2)),
+      const u = clamp(t / ((T1 - T0) * 2.4)),
         g = atan2(n.x, n.z) + PI * 0.62 + u * 1.1,
         r = lerp(5.4, 6.4, u) * portrait();
       q.copy(at).y = max(0.9, at.y);
@@ -56,7 +57,7 @@ export function* replay(w, l) {
     14,
     [left, right],
   );
-  yield* tween((T1 - T0) * 3.2, (t) => {
+  yield* tween((T1 - T0) * 2.4, (t) => {
     const T = T0 + (T1 - T0) * t;
     while (i < F.length - 1 && F[i].t < T) i++;
     for (const [f, q] of [
