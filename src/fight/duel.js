@@ -222,7 +222,8 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       tag(d, 'Parry');
       d.breath = min(100, d.breath + 14);
       won(D, 25);
-      stun(A, kind == 'light' ? 0.42 : 0.8, 'open');
+      D.brain.bluffed(false);
+      stun(A, kind == 'light' ? 0.6 : 0.85, 'open');
       D.act = null;
       D.parry = 0;
       D.think = 0.03;
@@ -374,7 +375,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       return true;
     }
     let list = fresh(SCENES[how], A);
-    if (place && edge(D.f) > 0.45 && random() < 0.5) list = ['terrain'];
+    if (place && edge(D.f) > 0.55 && random() < 0.3) list = ['terrain'];
     if (!list.length) return false;
     a.breath -= SCENE;
     end(A, D, pick(list));
@@ -418,14 +419,15 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     A.f.pose('idle', 260);
   }
 
-  function* parry(A) {
+  function* parry(A, time = 0.2) {
     spend(A, 'parry');
     begin(A, 'parry', 0).done = true;
     A.f.face(A.foe.f.pos);
     A.f.pose(pick(['parryR', 'parryL']), 2200);
-    A.parry = 0.24;
+    A.parry = time;
     while (A.parry > 0) A.parry -= yield;
     // Nothing came
+    A.brain.bluffed(true);
     A.doing.open = true;
     yield* wait(0.22);
     A.f.pose('idle', 260);
@@ -459,7 +461,8 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     const a = A.f;
     if (then) {
       spend(A, 'lunge');
-      begin(A, 'move', 0.4).done = true;
+      // Fast, but not a secret
+      begin(A, 'lunge', 0.2 + MOVES[then].start);
     }
     A.inv = 9;
     A.dashing = true;
@@ -475,7 +478,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     const a = A.f,
       D = A.foe;
     spend(A, 'shoot');
-    begin(A, 'shoot', 0.3 + gap() / 26);
+    begin(A, 'shoot', 0.3 + gap() / 17);
     const me = A.doing;
     a.face(D.f.pos);
     a.pose('castW', 500);
@@ -502,7 +505,8 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     run(
       shot(a, d, from, {
         to,
-        sp: 26,
+        // Slow enough to see coming
+        sp: 17,
         s: times,
         then(p) {
           blast(p, a.c, 0.5 * times);
@@ -539,7 +543,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     const a = A.f,
       D = A.foe,
       time = kind == 'ultimate' ? 0.62 : 0.5;
-    begin(A, 'special', time);
+    begin(A, kind, time);
     if (kind == 'special') spend(A, 'special');
     a.run = 0;
     a.pose(kind == 'ultimate' ? 'up' : 'castW', 260);
@@ -574,12 +578,13 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
 
   // ---- making up their mind
 
-  const start = (A, o) => {
+  /** `ready`: in answer to a blow already on its way, not on a hunch. */
+  const start = (A, o, ready) => {
     A.goal = null;
     if (ATTACKS.includes(o)) A.act = attack(A, o);
     else if (o == 'feint') A.act = feint(A);
     else if (o == 'block') A.act = guard(A, rand(0.3, 0.6));
-    else if (o == 'parry') A.act = parry(A);
+    else if (o == 'parry') A.act = parry(A, ready ? 0.2 : 0.4);
     else if (o == 'dodge') A.act = dodge(A);
     else if (o == 'lunge') A.act = lunge(A, pick(['light', 'light', 'heavy', 'launch', 'grab']));
     else if (o == 'shoot') A.act = shoot(A);
@@ -658,7 +663,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       lean.special = (lean.special || 0) + (near ? -0.4 : 0.25);
     }
     if (!near && g > 8) opts.splice(opts.indexOf('lunge'), 1);
-    const o = A.brain.choose(opts, situation(D), near, me, foe, lean);
+    const o = A.brain.choose(opts, situation(D), near, me, foe, lean, saw?.now);
     if (o) start(A, o);
     else A.goal = 'back';
   };
@@ -672,9 +677,15 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       lands: D.doing?.lands,
       done: D.doing?.done,
       open: !!D.doing?.open,
+      // A guard that is up
+      now: D.block ? 'block' : null,
       from: D.doing?.from,
     });
-    const v = A.brain.seen(clock);
+    const live = D.doing,
+      // Expected, so there is no need to wait for it to sink in
+      ready =
+        live && !live.done && ATTACKS.includes(live.kind) && A.brain.read(live.id, live.from, live.kind),
+      v = ready ? live : A.brain.seen(clock);
     if (!v?.id) return;
     if (v.id > A.known) {
       A.known = v.id;
@@ -682,14 +693,20 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     }
     if (v.done || v.lands < clock || A.busy || A.next) return;
     const g = gap(),
-      threat = v.kind == 'special' || v.kind == 'shoot' || g < D.f.K.reach + 1.8;
+      threat =
+        v.kind == 'special' ||
+        v.kind == 'ultimate' ||
+        v.kind == 'shoot' ||
+        v.kind == 'lunge' ||
+        g < D.f.K.reach + 1.8;
     if (!threat) return;
     const time = v.lands - clock,
       o = A.brain.answer(v.id, v.kind, time, state(A), g < A.f.K.reach + 0.6);
     if (!o) return;
     // Too early is as bad as too late
-    const wait = o == 'dodge' ? time - 0.14 : o == 'parry' ? time - 0.12 : 0;
-    A.next = { o, at: clock + max(0, wait + rand(-0.05, 0.05)) };
+    const wait = o == 'dodge' ? time - 0.14 : o == 'parry' ? time - 0.1 : 0,
+      shaky = 0.04 + (1 - A.brain.mind.nerve) * 0.08;
+    A.next = { o, at: clock + max(0, wait + rand(-shaky, shaky)) };
   };
 
   const move = (A, dt) => {
@@ -764,7 +781,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
         if (A.next && clock >= A.next.at) {
           const o = A.next.o;
           A.next = null;
-          if (f.breath >= (COST[o] || 0)) start(A, o);
+          if (f.breath >= (COST[o] || 0)) start(A, o, true);
         } else if ((A.think -= dt) <= 0 && !A.next) decide(A);
         if (!A.act) move(A, dt);
       }

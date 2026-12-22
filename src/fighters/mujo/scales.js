@@ -82,7 +82,7 @@ export function* weighed(a, d) {
     sit = () => {
       d.pos.copy(pans[0].position).y += 0.2;
     };
-  a.pos.set(0.5, 0, 2.6);
+  a.pos.set(3.6, 0, 1.4);
   a.face(c);
   shots.giant(vec3(0, 1, -2), 5.5, 0.2);
   sfx.crumble();
@@ -136,7 +136,7 @@ export function* weighed(a, d) {
     });
   }
   // so
-  shots.beyond(a, d);
+  shots.giant(vec3(0.6, 1.4, -2), 4.6, -0.15);
   uniforms.uDark.value = 0.55;
   sound.music = 0;
   yield* tween(0.7, () => {

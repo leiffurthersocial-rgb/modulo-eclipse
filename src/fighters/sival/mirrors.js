@@ -46,10 +46,12 @@ export function* coldMirrors(a, d) {
   d.pose('guard', 300);
   shots.giant(c, 4.5, 0.4);
   let up = 0;
+  // The ones nearest the camera stay low, or there is nothing else to see
+  const low = (o) => (o.position.z - c.z > 3 ? 2.6 : 0);
   yield* tween(0.95, (t) => {
     M.forEach((o, i) => {
       const k = clamp(t * 2 - i * 0.11);
-      o.position.y = -4 * (1 - easeOut(k));
+      o.position.y = -4 * (1 - easeOut(k)) - low(o);
       if (k >= 1 && i == up) {
         up++;
         sfx.glass(0.3);
@@ -92,7 +94,7 @@ export function* coldMirrors(a, d) {
     yield* wait(0.05);
   }
   // all nine step out
-  shots.giant(c, 7, 0.4);
+  shots.giant(c, 4.4, 0.4);
   sfx.chime(880);
   d.pose('open', 260);
 
@@ -114,7 +116,7 @@ export function* coldMirrors(a, d) {
     0.13,
     (t) => {
       a.pos.lerpVectors(seat(N - 1, 3.9), c, t * 0.8);
-      M.forEach((o, i) => o.position.copy(seat(i, 4.8 - 3 * t)));
+      M.forEach((o, i) => o.position.copy(seat(i, 4.8 - 3 * t)).setY(-low(o)));
     },
     easeIn,
   );

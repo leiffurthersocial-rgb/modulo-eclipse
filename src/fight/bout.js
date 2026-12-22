@@ -94,8 +94,10 @@ export function* bout(ka, kb) {
       ready: { special: rand(3, 6), shoot: rand(0, 2) },
     });
   const recent = [];
-  const giant = random() < 0.5 ? 6 + floor(random() * 4) : 0;
-  let joined = false,
+  // The arena is scenery. Only now and then does it take part, and then once
+  const guest = random(),
+    giant = guest < 0.12 ? 6 + floor(random() * 4) : 0;
+  let joined = guest < 0.7,
     n = 0;
   while (left.hp > 0 && right.hp > 0) {
     sim.tame = false;

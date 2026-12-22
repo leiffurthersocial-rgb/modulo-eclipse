@@ -1,6 +1,6 @@
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
-import { PI, cos, easeOut, floor, hash, rand, sin, smooth, vec3 } from '../../core/math.js';
+import { clamp, cos, easeOut, floor, hash, hypot, max, rand, sin, smooth, vec3 } from '../../core/math.js';
 import { sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, direction, hit, parried } from '../../fight/combat.js';
 import { launch, ruin, summon } from '../../fight/finale.js';
@@ -26,6 +26,26 @@ const plateGeo = (() => {
   return v.geo(0.07);
 })();
 
+/** The helmet closes last. */
+const helmGeo = (() => {
+  const v = new Vox();
+  for (let x = -7; x < 7; x++)
+    for (let y = -3; y < 8; y++)
+      for (let z = -7; z < 7; z++) {
+        const q = hypot((x + 0.5) / 7, y / 8, (z + 0.5) / 7);
+        // open at the front, so that somebody looks out
+        if (q < 1 && q > 0.8 && !(z > 1 && y < 3))
+          v.set(x, y, z, y == 3 ? '#ff5a30' : lacquer(x, y, z), y == 3 ? 1.2 : 0);
+      }
+  for (const s of [-1, 1])
+    for (let i = 0; i < 15; i++) {
+      const x = 3 + Math.round(sin(i / 7) * 6),
+        X = s > 0 ? x : -2 - x;
+      v.box(X, 6 + i, 3, X + 1, 7 + i, 4, i > 11 ? '#ffd0a0' : '#c8ccd8', i > 11 ? 1.4 : 0);
+    }
+  return v.geo(0.07);
+})();
+
 /** An empty armour is only looking for someone. */
 export function* yourSize(a, d) {
   yield* summon(a, 'A Suit in Your Size', {
@@ -33,18 +53,13 @@ export function* yourSize(a, d) {
     step: () => filings(a.pos, 3, 5, 1, 'metal', 0.3),
   });
   const c = clampToArena(d.pos.clone().setY(0), 4),
+    row = (i, t) => vec3(c.x - 6 + i * 1.1, 0.7 + max(0, sin(t * 3 - i * 0.5)) * 0.6, c.z - 2.6),
     N = 12,
     P = [...Array(N)].map((_, i) => {
-      const o = thing(plateGeo, plateMat);
-      o.s = 0.9 + hash(i) * 0.4;
+      const o = thing(i == 11 ? helmGeo : plateGeo, plateMat);
+      o.s = i == 11 ? 1.25 : 0.9 + hash(i) * 0.3;
       return o;
     }),
-    seat = (i, t) =>
-      vec3(
-        c.x + cos((i / N) * PI * 2 + t) * 4,
-        1.4 + sin(i * 2.1 + t * 2) * 1.1,
-        c.z + sin((i / N) * PI * 2 + t) * 4,
-      ),
     part = ['rk', 'lk', 'ra', 'la', 're', 'le', 'rl', 'll', 'tor', 'tor', 'tor', 'hd'],
     from = vec3(),
     at = vec3(),
@@ -58,18 +73,23 @@ export function* yourSize(a, d) {
     P.forEach((o, i) => {
       if (!on[i]) return;
       d.at(d.b[part[i]], at);
-      const g = i * 2.4 + d.yaw;
-      if (i > 7) at.y += i == 11 ? 0.2 : 0.25;
-      o.position.set(at.x + sin(g) * 0.42 * tight, at.y, at.z + cos(g) * 0.42 * tight);
+      const chest = i > 7 && i < 11,
+        helm = i == 11,
+        g = helm ? d.yaw : chest ? d.yaw + (i - 9) * 1.7 : d.yaw + (i % 2 ? -0.5 : 0.5),
+        r = helm ? 0 : (chest ? 0.42 : 0.2) * tight;
+      if (chest) at.y += 0.3;
+      if (helm) at.y += 0.24;
+      o.position.set(at.x + sin(g) * r, at.y, at.z + cos(g) * r);
       o.rotation.set(0, g, 0);
-      o.scale.setScalar(o.s * (0.55 + 0.45 * tight));
+      o.scale.setScalar(o.s * (helm ? 0.75 : chest ? 0.62 : 0.4) * (0.7 + 0.3 * tight));
     });
   sfx.hum(1, 70, 380);
   yield* tween(0.8, (t) => {
     e += sim.dt;
     P.forEach((o, i) => {
-      o.position.copy(seat(i, e * 2)).y -= (1 - easeOut(t)) * 4;
-      o.lookAt(c.x, 1.4, c.z);
+      // out of the floor in a row, like something on display
+      o.position.copy(row(i, e)).y -= (1 - easeOut(clamp(t * 2 - i * 0.07))) * 3;
+      o.rotation.set(0, 0, 0);
       o.scale.setScalar(o.s);
     });
     d.pose('guard', 200);
@@ -83,8 +103,7 @@ export function* yourSize(a, d) {
     yield* tween(0.13 - i * 0.004, (t) => {
       e += sim.dt;
       for (let k = i + 1; k < N; k++) {
-        P[k].position.copy(seat(k, e * 2));
-        P[k].lookAt(c.x, 1.4, c.z);
+        P[k].position.copy(row(k, e));
       }
       d.at(d.b[part[i]], at);
       o.position.lerpVectors(from, at, t * t);
@@ -107,7 +126,7 @@ export function* yourSize(a, d) {
   }
   // it fits. It keeps getting smaller
   d.air = true;
-  shots.close(d, 0.5, 4);
+  shots.close(d, 0.5, 6.6);
   sfx.charge(0.9);
   a.pose('grab', 200);
   yield* tween(1, (t) => {

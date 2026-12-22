@@ -1,12 +1,15 @@
+import { run, sim, tween } from '../core/sim.js';
+import { afterimage } from '../fx/afterimage.js';
+import { tag } from '../ui/hud.js';
 import { LIGHT, SCORCH } from '../fx/elements.js';
 import { PARTICLE, puff } from '../fx/particles.js';
-import { PI, abs, cos, floor, hash, hypot, max, min, rand, sin, vec3 } from '../core/math.js';
+import { PI, abs, cos, floor, hash, hypot, max, min, rand, random, sin, smooth, vec3 } from '../core/math.js';
 import { ROSTER } from '../fighters/roster.js';
 import { Vox, mesh, voxMat } from '../render/voxels.js';
 import { blast } from '../fx/blast.js';
 import { crater } from '../world/floor.js';
 import { glow } from '../fx/halos.js';
-import { hit } from './combat.js';
+import { clampToArena, hit } from './combat.js';
 import { rubble } from '../fx/debris.js';
 import { scene } from '../render/renderer.js';
 import { sfx } from '../audio/sfx.js';
@@ -59,7 +62,32 @@ export const projectileMaterial = Object.fromEntries(
   Object.values(ROSTER).map((f) => [f.id, fxMat(f.id, f.projectile.glow)]),
 );
 
+/** Out of the way of something flying: a slip, a duck, a hop or a step, whatever is quickest. */
+function* sidestep(d, dir) {
+  const s = random() < 0.5 ? 1 : -1,
+    how = random(),
+    hop = how < 0.3 && !d.K.heavy,
+    slip = how > 0.6,
+    p = d.pos.clone(),
+    q = clampToArena(
+      p.clone().add(vec3(-dir.z * s, 0, dir.x * s).multiplyScalar(slip ? 0.75 : hop ? 0.5 : 1.7)),
+    );
+  afterimage(d, 0.35);
+  d.pose(hop ? 'tuck' : slip ? (random() < 0.4 ? 'duck' : s > 0 ? 'leanL' : 'leanR') : 'dash', 1700);
+  sfx.whoosh(0.4);
+  yield* tween(hop ? 0.42 : 0.26, (t) => {
+    if (d.free || d.hp <= 0) return;
+    d.pos.x = p.x + (q.x - p.x) * smooth(t);
+    d.pos.z = p.z + (q.z - p.z) * smooth(t);
+    if (hop) d.pos.y = sin(t * PI) * 1.7;
+  });
+  if (d.free || d.hp <= 0) return;
+  if (hop) d.pos.y = 0;
+  d.pose('guard', 420);
+}
+
 export function* shot(a, d, from, o = {}) {
+  // o.dodge is the chance that they get out of its way. Returns true if they did.
   // a projectile; o.miss sends it past, o.skin gives it someone else's look, o.then replaces the hit
   const K = (o.skin || a).K,
     s = o.s || 1,
@@ -75,11 +103,27 @@ export function* shot(a, d, from, o = {}) {
   const sp = o.sp || K.projectile.speed;
   sfx.shot(K.id);
   let q = 0;
-  const end = o.miss ? L + 7 : L,
-    side = vec3(-dir.z, 0, dir.x).multiplyScalar(o.curve || 0);
+  let end = o.miss ? L + 7 : L,
+    gone = false,
+    asked = false;
+  const side = vec3(-dir.z, 0, dir.x).multiplyScalar(o.curve || 0);
   while (q < end) {
     const dt = yield;
     q += sp * dt;
+    if (o.dodge && !asked && !o.miss && (L - q) / sp < 0.17) {
+      asked = true;
+      // One movement is good for everything that arrives during it
+      const still = sim.time - (d.slipped ?? -9) < 0.3;
+      if (still || (random() < o.dodge && !d.free && !d.air && !d.blocking && d.hp > 0 && d.stun < 100)) {
+        gone = true;
+        end = L + 8;
+        if (!still) {
+          d.slipped = sim.time;
+          tag(d, 'Dodged');
+          run(sidestep(d, dir));
+        }
+      }
+    }
     obj.position
       .copy(p)
       .addScaledVector(dir, q)
@@ -105,7 +149,7 @@ export function* shot(a, d, from, o = {}) {
   }
   scene.remove(obj);
   if (o.then) return o.then(obj.position);
-  if (o.miss) {
+  if (o.miss || gone) {
     const e = obj.position;
     if (hypot(e.x, e.z) < 12) {
       blast(e.clone().setY(max(0.1, e.y)), K.id, 0.6);
@@ -116,6 +160,7 @@ export function* shot(a, d, from, o = {}) {
       sfx.boom(0.4);
       shake(0.15);
     }
+    return gone;
   } else {
     blast(obj.position, K.id, 0.55 * s);
     hit(a, d, { dmg: 26, pow: 1, c: K.id, ...o.hit });

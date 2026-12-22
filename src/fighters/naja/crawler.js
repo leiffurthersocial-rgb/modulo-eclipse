@@ -10,6 +10,7 @@ import {
   hypot,
   max,
   min,
+  pick,
   rand,
   random,
   sin,
@@ -123,7 +124,8 @@ export function* underTheFloor(a, d) {
     if (random() < 0.4) puff(head.x, head.y, head.z, 0, 0.6, 0, 0.9, 0.2, PARTICLE.venom, 0);
   };
   const c = clampToArena(d.pos.clone().setY(0), 2.5),
-    g0 = rand(PI * 2),
+    // across the picture, never out of the lens
+    g0 = pick([0, PI]) + rand(-0.35, 0.35),
     breach = (p) => {
       crater(p.x, p.z, 1.7, 0.5, 0.6, SCORCH.venom);
       rubble(p, 22, 6, 9);
@@ -135,7 +137,7 @@ export function* underTheFloor(a, d) {
   a.pose('up', 300);
   // up, over, and down again, three times, and somebody is in the way every time
   for (let i = 0; i < 3; i++) {
-    const g = g0 + i * 2.2,
+    const g = g0 + (i == 1 ? PI : i * 0.3),
       p = vec3(c.x + cos(g) * 6, 0, c.z + sin(g) * 6),
       q = vec3(c.x - cos(g) * 6, 0, c.z - sin(g) * 6);
     breach(p);

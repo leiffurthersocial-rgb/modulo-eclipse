@@ -41,16 +41,16 @@ export function* fourHarvests(a, d) {
   a.face(c);
   d.face(a.pos);
   // one pass over the whole floor: angle, height, and whether they get out of the way
-  const pass = function* (g, y, tilt, away, time = 0.36) {
+  const pass = function* (g, y, tilt, away, time = 0.48) {
     const n = vec3(sin(g), 0, cos(g)),
-      p = c.clone().addScaledVector(n, -17).setY(y),
+      p = c.clone().addScaledVector(n, -12).setY(y),
       q = c.clone().addScaledVector(n, 15).setY(y);
     o.rotation.set(0, g, tilt);
     o.visible = true;
-    a.pose(tilt ? 'slamW' : 'slW', 500);
+    a.pose(tilt > 0.5 ? 'slamW' : 'slW', 500);
     o.position.copy(p);
     yield* wait(0.24);
-    a.pose(tilt ? 'slam' : 'sl', 2400);
+    a.pose(tilt > 0.5 ? 'slam' : 'sl', 2400);
     sfx.whoosh(1.4);
     let met = false;
     yield* tween(time, (t) => {
@@ -89,11 +89,11 @@ export function* fourHarvests(a, d) {
     o.visible = false;
   };
   shots.wide(a, d);
-  yield* pass(1.2, 0.5, 0, 'over');
-  yield* pass(-1.3, 1.9, 0, 'under');
+  yield* pass(1.2, 0.7, 0.3, 'over');
+  yield* pass(-1.3, 2, -0.35, 'under');
   shots.giant(c, 4, -0.4);
-  yield* pass(0.4, 1.1, 0, null);
-  yield* pass(2.4, 1.1, 0.7, null, 0.3);
+  yield* pass(0.9, 1.2, -0.4, null);
+  yield* pass(-0.8, 1.2, 0.9, null, 0.36);
   // and once from where it belongs
   d.pose('kneel', 260);
   shots.sky(a, d);

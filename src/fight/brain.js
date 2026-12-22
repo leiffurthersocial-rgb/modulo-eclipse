@@ -5,36 +5,51 @@
 // situation, and older habits fade. Then it picks what pays best against that, a little unpredictably on purpose.
 
 /** What somebody can be seen choosing. */
-export const CHOICES = ['light', 'heavy', 'grab', 'block', 'parry', 'dodge', 'shoot', 'special', 'move'];
+export const CHOICES = [
+  'light',
+  'heavy',
+  'grab',
+  'block',
+  'parry',
+  'dodge',
+  'shoot',
+  'special',
+  'move',
+  'launch',
+];
 
-/** What each option is worth against each choice, near enough to touch. Order as in CHOICES. */
+/**
+ * What each option is worth against each choice, near enough to touch. Order as in CHOICES.
+ * Measured, not guessed: the health won or lost in the next second or so of thousands of exchanges.
+ * Change the timing of a blow in duel.js and these are out of date.
+ */
 const NEAR = {
-  light: [0.05, 0.8, 0.8, -0.15, -0.9, -0.4, 0.8, 0.9, 0.45],
-  heavy: [-0.4, 0.4, 0.7, 0.65, -0.8, -0.6, 0.8, 0.8, 0.75],
-  launch: [-0.13, 0.72, 1.12, -0.38, -0.68, -0.48, 1.02, 1.12, 0.82],
-  grab: [-0.72, -0.52, 0.08, 1.08, 1.08, -0.62, 0.58, 0.68, 0.53],
-  feint: [-0.35, -0.15, -0.15, 0.45, 1.15, 1.05, 0.25, 0.25, 0.3],
-  block: [0.55, 0.3, -1, -0.1, 0, 0, 0.2, -0.5, 0],
-  parry: [0.8, 1.1, -1, -0.25, 0, -0.2, 0.4, -0.5, -0.3],
-  dodge: [0.17, 0.92, 0.82, -0.18, -0.08, -0.08, 0.52, 0.82, -0.23],
-  back: [0.4, 0.55, 0.8, 0, 0.1, 0, -0.3, -0.2, 0],
+  light: [0.24, 0.69, 0.9, -0.02, -0.7, -0.38, 0.8, 0.8, 0.48, 0.16],
+  heavy: [-0.33, 0.56, 0.52, 0.5, -0.91, -0.43, 0.8, 0.8, 0.75, -0.25],
+  launch: [-0.04, 0.74, 0.95, -0.2, -0.68, -0.33, 1.02, 1.09, 0.61, -0.04],
+  grab: [-0.28, 0.09, 0.19, 0.98, 1, -0.55, 0.58, 0.68, 0.57, -0.4],
+  feint: [-0.48, -0.16, -0.29, 0.44, 0.97, 0.9, 0.21, 0.18, 0.34, -0.35],
+  block: [0.27, 0.12, -0.96, 0.03, -0.02, 0.07, 0.2, -0.49, -0.04, 0.22],
+  parry: [0.65, 0.77, -0.87, -0.21, 0.06, -0.12, 0.38, -0.58, -0.09, 0.56],
+  dodge: [0.17, 0.62, 0.71, -0.17, -0.07, 0.02, 0.5, 0.74, -0.02, 0.75],
+  back: [0.28, 0.33, 0.67, 0.01, 0.08, -0.03, -0.2, -0.37, 0.09, 0.48],
 };
 
 /** The same from further away, where getting there is part of the question. */
 const FAR = {
-  lunge: [0.15, -0.15, 0.75, 0, -0.75, -0.35, 0.85, 1.15, 0.55],
-  shoot: [0.4, 0.5, 0.5, 0, -0.5, -0.4, 0.1, 0.7, 0.35],
-  special: [0.4, 0.5, 0.6, 0.45, 0.5, -1, 0.6, 0.2, 0.4],
-  close: [0.05, -0.05, 0.35, 0.45, 0.45, 0.35, -0.15, -0.05, 0.3],
-  back: [0.3, 0.4, 0.3, 0, 0, 0, -0.2, -0.3, 0],
-  circle: [-0.05, 0.05, -0.05, -0.05, -0.05, -0.05, 0.3, 0.05, -0.1],
-  dodge: [0.1, 0.4, 0.3, -0.2, -0.2, -0.1, 0.7, 1, -0.3],
-  block: [0.1, 0, -0.5, -0.2, -0.2, 0, 0.35, -0.3, -0.15],
+  lunge: [0, 0.29, 0.39, 0.18, -0.35, -0.01, 0.03, 0.49, 0.2, 0.22],
+  shoot: [0.19, 0.49, 0.49, 0.01, -0.56, -0.07, 0.01, 0.13, 0.11, 0.49],
+  special: [0.49, 0.5, 0.56, 1, 0.79, -0.37, 0.77, 0.82, 0.88, 0.43],
+  close: [-0.12, -0.03, 0.27, 0.2, 0.27, 0.12, -0.06, -0.85, 0.16, -0.06],
+  back: [0.01, 0.36, 0.3, 0.05, 0.01, 0.05, -0, -0.83, 0.08, 0.4],
+  circle: [-0.12, -0.01, -0.22, 0.05, -0.05, 0.05, 0.07, -0.74, 0.06, 0.02],
+  dodge: [-0.04, 0.38, 0.3, -0.05, -0.2, -0.07, 0.17, -0.32, 0.03, 0.4],
+  block: [-0.1, -0.02, -0.51, -0.02, -0.19, -0.01, 0.1, -0.82, -0.02, -0.02],
 };
 
 /** Breath each option takes. Someone out of breath has fewer ideas. */
 export const COST = {
-  light: 5,
+  light: 7,
   heavy: 11,
   launch: 13,
   grab: 12,
@@ -128,6 +143,8 @@ export class Brain {
     this.score = 0;
     this.expects = null;
     this.answered = 0;
+    /** How often they stood ready for a blow that never came. Feints feed on this. */
+    this.fooled = 0;
   }
 
   /** Everything visible right now. It will be understood a moment later. */
@@ -142,10 +159,17 @@ export class Brain {
     return first && first[0] <= t - this.mind.reflex ? first[1] : null;
   }
 
+  /** Stood ready, and something came (false) or nothing did (true). */
+  bluffed(yes) {
+    this.fooled = clamp(this.fooled * 0.7 + (yes ? 1 : -0.3), 0, 3);
+  }
+
   /** The other one was seen making a choice. */
   learn(situation, choice) {
     const h = (this.habits[situation] ??= {});
     for (const k in h) h[k] *= 0.88;
+    if (choice == 'ultimate') choice = 'special';
+    if (choice == 'lunge') choice = 'light';
     h[choice] = (h[choice] || 0) + 1;
   }
 
@@ -153,10 +177,21 @@ export class Brain {
   predict(situation) {
     const h = this.habits[situation] || {},
       // A cunning fighter needs less evidence to believe in a habit
-      doubt = 0.75 - this.mind.cunning * 0.5,
+      doubt = 0.5 - this.mind.cunning * 0.35,
       P = CHOICES.map((c) => (h[c] || 0) + doubt),
       sum = P.reduce((a, b) => a + b);
     return P.map((p) => p / sum);
+  }
+
+  /** A blow has begun. Did they see it coming, because it is what always comes? Asked once per blow. */
+  read(id, situation, kind) {
+    if (this.asked !== id) {
+      this.asked = id;
+      if (kind == 'lunge') kind = 'light';
+      const p = this.predict(situation)[CHOICES.indexOf(kind)] || 0;
+      this.saw = this.random() < (p - 0.18) * (1 + this.mind.cunning);
+    }
+    return this.saw;
   }
 
   /** What they think is coming, and how sure they are. */
@@ -204,9 +239,11 @@ export class Brain {
    * Choose from `options`. `me` and `foe` hold hp, breath (0 to 100), stun and edge (0 centre, 1 the rim);
    * `lean` adds to single options whatever the engine knows, such as a shot that is ready.
    */
-  choose(options, situation, near, me, foe, lean = {}) {
+  choose(options, situation, near, me, foe, lean = {}, now = null) {
     const table = near ? NEAR : FAR,
-      P = this.predict(situation),
+      habit = this.predict(situation),
+      // What they are plainly doing at this moment counts for more than what they usually do
+      P = now && CHOICES.includes(now) ? habit.map((p, i) => p * 0.3 + (CHOICES[i] == now ? 0.7 : 0)) : habit,
       plan = PLANS[this.plan],
       mine = this.own[situation] || {},
       total = Object.values(mine).reduce((a, b) => a + b, 0) || 1,
@@ -257,21 +294,35 @@ export class Brain {
     const m = this.mind,
       // Seeing it is not the same as believing it
       calm = 0.62 + m.nerve * 0.2 + m.cunning * 0.12 - (me.hp < 250 ? 0.12 : 0) - (me.breath < 25 ? 0.15 : 0);
-    if (left < 0.03 || this.random() > calm) return null;
-    const V = {
-      block: kind == 'grab' ? -1 : kind == 'special' ? -1 : 0.45 + m.patience * 0.2,
-      parry:
-        kind == 'grab' || kind == 'special' || kind == 'shoot'
-          ? kind == 'shoot'
-            ? 0.4
-            : -1
-          : left < 0.3
-            ? 0.35 + m.cunning * 0.35
-            : 0.1,
-      dodge: kind == 'special' ? 1.1 : kind == 'grab' ? 0.8 : 0.35 + (1 - m.attack) * 0.25,
-      light:
-        canHit && left > 0.16 ? 0.4 + m.attack * 0.45 + (kind == 'special' || kind == 'grab' ? 0.5 : 0) : -1,
-    };
+    // Anyone can see an orb coming
+    if (left < 0.03 || this.random() > calm + (kind == 'shoot' ? 0.2 : 0)) return null;
+    const slow = kind == 'heavy' || kind == 'launch',
+      wary = this.fooled * 0.25,
+      V = {
+        block:
+          kind == 'grab' || kind == 'special'
+            ? -1
+            : 0.25 + m.patience * 0.25 + wary * 0.5 + (kind == 'lunge' ? 0.25 : 0),
+        // Pays best, unless there is nothing there to parry
+        parry:
+          kind == 'grab' || kind == 'special'
+            ? -1
+            : (slow ? 0.75 : kind == 'shoot' ? 0.2 : 0.4) + m.cunning * 0.3 - wary,
+        dodge:
+          kind == 'special'
+            ? 1.1
+            : kind == 'grab'
+              ? 0.9
+              : kind == 'shoot'
+                ? 0.85
+                : 0.25 + (1 - m.attack) * 0.25,
+        // Only a slow opening can be beaten to it
+        light: canHit && left > 0.3 ? 0.2 + m.attack * 0.35 + (kind == 'special' ? 0.9 : 0) : -1,
+        // The great ones cannot be dodged. They can be interrupted
+        lunge: kind == 'ultimate' && left > 0.3 ? 1.2 : -1,
+      };
+    if (kind == 'ultimate') V.block = V.parry = V.dodge = -1;
+    if (kind == 'ultimate' && canHit) V.light = 1.5;
     let best = null,
       top = 0;
     for (const o in V) {

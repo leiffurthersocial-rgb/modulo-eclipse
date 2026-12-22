@@ -33,7 +33,7 @@ import { SCORCH } from '../fx/elements.js';
 import { beam, beams, ring, well } from '../fx/decals.js';
 import { blast } from '../fx/blast.js';
 import { bolt } from '../fx/lightning.js';
-import { clampToArena, dash, direction, evade, hit, parried, slip, strike, strikeSpot } from './combat.js';
+import { clampToArena, dash, direction, hit, parried, slip, strike, strikeSpot } from './combat.js';
 import { crater, wave } from '../world/floor.js';
 import { glow } from '../fx/halos.js';
 import { impact, screen, shake, white } from '../render/screen.js';
@@ -168,9 +168,15 @@ export const EXCHANGES = {
       const l = i % 2;
       a.pose(l ? 'jab' : 'cross', 1300);
       yield* wait(0.07);
-      const miss = i < n - 1 && (random() < 0.45 || q.block);
-      run(shot(a, d, a.at(l ? a.handL : a.handR), { miss, curve: rand(-2, 2), hit: { dmg: 20, pow: 0 } }));
-      if (miss && i == 1 && !d.free) run(dash(d, evade(d, a), { look: a.pos }));
+      const miss = i < n - 1 && (random() < 0.2 || q.block);
+      run(
+        shot(a, d, a.at(l ? a.handL : a.handR), {
+          miss,
+          curve: rand(-2, 2),
+          dodge: 0.5,
+          hit: { dmg: 20, pow: 0 },
+        }),
+      );
       yield* wait(0.12);
     }
     yield* wait(0.3);
@@ -184,7 +190,9 @@ export const EXCHANGES = {
     a.pose('cast2', 1600);
     const p = a.chest().addScaledVector(a.fwd(), 0.9);
     shake(0.2);
-    yield* shot(a, d, p, { s: 2.4, sp: 17, hit: { dmg: 62, pow: 2, fin: 1, vel: [9, 6] } });
+    // The big one can be avoided too, by whoever has the nerve
+    if (yield* shot(a, d, p, { s: 2.4, sp: 17, dodge: 0.45, hit: { dmg: 62, pow: 2, fin: 1, vel: [9, 6] } }))
+      return;
     crater(d.pos.x, d.pos.z, 1.5, 0.2, 1, SCORCH[a.c]);
     rubble(d.pos, 18);
     sfx.boom(0.7);

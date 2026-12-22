@@ -23,7 +23,7 @@ const discGeo = (() => {
       const r = hypot(x + 0.5, y + 0.5);
       if (r > 11.8) continue;
       v.set(x, y, 0, ...(r > 9.6 ? ['#c89a4a', 0.5] : r > 8.6 ? ['#fff0c0', 2.2] : ['#f0dca8', 0.9]));
-      v.set(x, y, -1, '#5a4424');
+      v.set(x, y, -1, r > 5 && r < 7 ? '#d8a860' : '#8a6a38');
     }
   return v.geo(0.09);
 })();
@@ -33,11 +33,14 @@ export function* longWayRound(a, d) {
   yield* summon(a, 'The Long Way Round', { pose: 'up1' });
   const c = clampToArena(d.pos.clone().setY(0), 3),
     N = 5,
+    // No two the same distance away, and none between the camera and the middle
+    RAD = [5.4, 7, 6, 6.6, 5],
+    RISE = [0.2, 2.4, 1, 3.2, 0.6],
     seat = (i, k = 1) =>
       vec3(
-        c.x + cos((i * PI * 2) / N + 0.3) * 6 * k,
-        1.5 + (i % 2) * 1.2,
-        c.z + sin((i * PI * 2) / N + 0.3) * 6 * k,
+        c.x + cos((i * PI * 2) / N - 0.94) * RAD[i] * k,
+        0.9 + RISE[i],
+        c.z + sin((i * PI * 2) / N - 0.94) * RAD[i] * k,
       ),
     M = [...Array(N)].map((_, i) => {
       const o = thing(discGeo, mirrorMat);
@@ -58,7 +61,8 @@ export function* longWayRound(a, d) {
     });
     d.pose('guard', 200);
   });
-  shots.above(a, d);
+  // low and from the side, so that it is a road and not a star
+  shots.giant(c, 3.6, 0.75);
   // from the sword to the first, to the third, to the fifth...
   a.pose('cast', 700);
   sfx.beam(1.6);
@@ -83,11 +87,11 @@ export function* longWayRound(a, d) {
   });
   // they turn, all of them, and look at the same thing
   d.pose('open', 260);
-  shots.giant(c, 8, -0.3);
+  shots.giant(c, 4.5, -0.3);
   sfx.charge(0.9);
   yield* tween(0.95, (t) => {
     M.forEach((o, i) => {
-      o.position.copy(seat(i, 1 - 0.25 * t)).y += t * 2.5;
+      o.position.copy(seat(i, 1 - 0.25 * t)).y += t * 1.3;
       o.lookAt(c.x, 1.2, c.z);
       beam(beams[i], o.position, vec3(c.x, 0.9, c.z), 0.03 + t * t * 0.17, 'sun', 0.8);
     });

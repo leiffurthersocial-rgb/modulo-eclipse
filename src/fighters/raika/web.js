@@ -5,7 +5,7 @@ import { sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, hit } from '../../fight/combat.js';
 import { launch, ruin, summon } from '../../fight/finale.js';
 import { afterimage } from '../../fx/afterimage.js';
-import { bolt, strikeBolt } from '../../fx/lightning.js';
+import { bolt, strikeBolt, thread } from '../../fx/lightning.js';
 import { screen } from '../../render/screen.js';
 
 /** Every place he has been in the last three seconds, all at once. */
@@ -18,7 +18,10 @@ export function* whereIHaveBeen(a, d) {
     P = [],
     // lines that stay where they were drawn
     draw = (w = 0.05) => {
-      for (let i = 1; i < P.length; i++) bolt(P[i - 1], P[i], { w, life: 0.05, j: 0.05, fork: 0 });
+      for (let i = 1; i < P.length; i++)
+        i > P.length - 3 || random() < 0.22
+          ? bolt(P[i - 1], P[i], { w: i > P.length - 3 ? w * 1.4 : w * 0.7, life: 0.09, j: 0.04, fork: 0 })
+          : thread(P[i - 1], P[i], 0.03, 0.035, 'volt');
     };
   d.pos.copy(c);
   d.pose('guard', 300);
@@ -28,6 +31,7 @@ export function* whereIHaveBeen(a, d) {
     const g = i * 2.51,
       p = vec3(c.x + cos(g) * 5.4, 0.5 + (i % 4) * 1.1, c.z + sin(g) * 5.4),
       through = i % 3 == 2;
+    if (i == 5) shots.above(a, d);
     a.vis(false);
     P.push(p);
     sfx.zap(0.5 + i * 0.03);
@@ -41,7 +45,7 @@ export function* whereIHaveBeen(a, d) {
     if (through) hit(a, d, { dmg: 11, pow: 1, react: ['hit', 'hit2', 'gut'] });
   }
   // the last corner of the net
-  shots.above(a, d);
+  shots.giant(c, 5, -0.4);
   const top = c.clone().setY(8);
   P.push(top);
   a.pos.copy(top);
@@ -70,7 +74,7 @@ export function* whereIHaveBeen(a, d) {
   a.pose('slam', 2600);
   a.pos.y = 0;
   a.air = false;
-  for (let i = 0; i < 5; i++) strikeBolt(vec3(c.x + rand(-2, 2), 0, c.z + rand(-2, 2)), 0.2);
+  for (let i = 0; i < 2; i++) strikeBolt(vec3(c.x + rand(-2, 2), 0, c.z + rand(-2, 2)), 0.2);
   ruin(a, d, c, 176, { frame: '#e0f8ff', size: 3.2, r: 4.2 });
   sfx.thunder(1.2);
   launch(d, rand(-6, 6), 11, rand(-6, 2));

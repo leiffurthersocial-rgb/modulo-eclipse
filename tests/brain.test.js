@@ -38,7 +38,7 @@ describe('a fighter thinks for themselves', () => {
     expect(b.guess('near').sure).toBeGreaterThan(0.5);
     for (let i = 0; i < 12; i++) b.learn('near', 'heavy');
     expect(b.guess('near').choice).toBe('heavy');
-    expect(b.predict('far')).toEqual(CHOICES.map(() => 1 / CHOICES.length));
+    for (const p of b.predict('far')) expect(p).toBeCloseTo(1 / CHOICES.length);
   });
 
   test('throws whoever only blocks, and answers whoever only swings', () => {
@@ -49,8 +49,37 @@ describe('a fighter thinks for themselves', () => {
     const brute = new Brain({}, dice());
     for (let i = 0; i < 9; i++) brute.learn('near', 'heavy');
     const c = picks(brute);
-    expect((c.parry || 0) + (c.dodge || 0) + (c.light || 0)).toBeGreaterThan(200);
+    // Avoid it, or be quicker
+    const quick = (c.parry || 0) + (c.dodge || 0) + (c.light || 0) + (c.launch || 0);
+    expect(quick).toBeGreaterThan(200);
     expect(c.grab || 0).toBeLessThan(30);
+  });
+
+  test('reads whoever only jabs, and nobody who mixes it up', () => {
+    const reads = (b) => {
+      let n = 0;
+      for (let i = 1; i < 300; i++) if (b.read(i, 'near', 'light')) n++;
+      return n;
+    };
+    const masher = new Brain({}, dice()),
+      fox = new Brain({}, dice());
+    for (let i = 0; i < 20; i++) {
+      masher.learn('near', 'light');
+      fox.learn('near', CHOICES[i % CHOICES.length]);
+    }
+    expect(reads(masher)).toBeGreaterThan(150);
+    expect(reads(fox)).toBeLessThan(30);
+  });
+
+  test('stops parrying shadows', () => {
+    const answers = (fooled) => {
+      const b = new Brain({}, dice());
+      b.fooled = fooled;
+      let n = 0;
+      for (let i = 1; i < 300; i++) if (b.answer(i, 'heavy', 0.3, me, false) == 'parry') n++;
+      return n;
+    };
+    expect(answers(3)).toBeLessThan(answers(0) / 2);
   });
 
   test('is never entirely predictable', () => {

@@ -1,6 +1,19 @@
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
-import { PI, easeIn, easeOut, hash, hypot, max, rand, random, sin, smooth, vec3 } from '../../core/math.js';
+import {
+  PI,
+  clamp,
+  easeIn,
+  easeOut,
+  hash,
+  hypot,
+  max,
+  rand,
+  random,
+  sin,
+  smooth,
+  vec3,
+} from '../../core/math.js';
 import { run, sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, hit } from '../../fight/combat.js';
 import { launch, ruin, summon } from '../../fight/finale.js';
@@ -25,7 +38,7 @@ const handGeo = (() => {
             : '#7f8a7a';
   v.cb(22, 0, 20, 9, rock).round(22, 0, 20, 9);
   for (let i = 0; i < 4; i++) {
-    const x = -11 + i * 6,
+    const x = -13 + i * 7,
       h = [12, 16, 15, 10][i];
     v.box(x, 21, -4, x + 3, 21 + h, 2, rock);
     v.box(x, 22 + (h >> 1), -5, x + 3, 22 + (h >> 1), 3, '#4a5248');
@@ -62,14 +75,16 @@ export function* hillHasHands(a, d) {
       o.rotation.y = (-s * PI) / 2;
       return o;
     }),
+    // Open hands show their palms; closing, they turn to each other
     put = (r, y, lean = 0) =>
       H.forEach((o) => {
+        o.rotation.y = (-o.s * PI) / 2 + o.s * 0.75 * clamp((r - 1.8) / 3);
         o.position.copy(c).addScaledVector(side, o.s * r).y = y;
         o.rotation.x = lean;
       });
   d.pos.copy(c);
   d.pose('guard', 300);
-  a.pos.copy(clampToArena(c.clone().add(vec3(0, 0, -6)), 10));
+  a.pos.copy(clampToArena(c.clone().add(vec3(-5.4, 0, -4)), 10));
   a.face(c);
   shots.giant(c, 5.5, 0.3);
   sfx.crumble();
@@ -122,7 +137,7 @@ export function* hillHasHands(a, d) {
   );
   yield* clap(1, 0);
   yield* wait(0.3);
-  yield* clap(1.15, 40, ['bear']);
+  yield* clap(1.7, 40, ['bear']);
   // held, lifted, considered
   d.air = true;
   shots.giant(c, 4, -0.5);
@@ -130,8 +145,8 @@ export function* hillHasHands(a, d) {
   sfx.charge(0.8);
   yield* tween(1, (t) => {
     const y = smooth(t) * 4.2;
-    put(1.15 - t * 0.12, 0.8 + y, 0);
-    d.pos.copy(c).y = y + 1;
+    put(1.7 - t * 0.12, 0.8 + y, 0);
+    d.pos.copy(c).y = y + 1.7;
     d.pose('bear', 200);
     d.shakeT = 0.06;
     if (random() < 0.4) rubble(d.chest(), 2, 3, 2, 0.18);
@@ -144,8 +159,8 @@ export function* hillHasHands(a, d) {
   yield* tween(
     0.2,
     (t) => {
-      put(1.05, 5 - 6.4 * t, 0);
-      d.pos.y = 5.2 * (1 - t);
+      put(1.58, 5 - 6.4 * t, 0);
+      d.pos.y = 5.9 * (1 - t);
     },
     easeIn,
   );
