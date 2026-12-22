@@ -2,13 +2,21 @@
 
 A voxel fighting spectacle that runs itself in the browser. Pick two of sixteen elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
 
-![Kiln's First Kiln Dragon circling the arena](docs/media/dragon.jpg)
+![Mujo weighs Raika's life against a candle](docs/media/scales.jpg)
 
-| ![Sival's Absolute Winter](docs/media/winter.jpg) | ![Ovo's Collapse](docs/media/collapse.jpg) | ![Morrow's Harvest of the Red Moon](docs/media/red-moon.jpg) |
-| ------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| ![Kanna's The Hungry One climbs out of the floor](docs/media/hungry-one.jpg) | ![Aurel's Endless Noon](docs/media/endless-noon.jpg) | ![Nerin's Everything Runs Down](docs/media/whirlpool.jpg) |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
 
-| ![Naja's Eight Heads, One Hunger](docs/media/eight-heads.jpg) | ![Hagane's Ten Thousand Swords](docs/media/ten-thousand-swords.jpg) | ![Aurel's The Sun Comes Down](docs/media/sun.jpg) |
-| ------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------- |
+| ![Dolmen's The Hill Has Hands](docs/media/hands.jpg) | ![Kiln's First Kiln Dragon](docs/media/dragon.jpg) | ![Sival's Absolute Winter](docs/media/winter.jpg) |
+| ---------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+
+| ![Vesper's The Moon Is Only a Blade](docs/media/crescent.jpg) | ![Naja's Eight Heads, One Hunger](docs/media/eight-heads.jpg) | ![Hagane's Ten Thousand Swords](docs/media/ten-thousand-swords.jpg) |
+| ------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
+
+In between, nobody holds back:
+
+| ![Kiln and Hagane up close in the forge](docs/media/kiln-hagane.jpg) | ![Raika gets inside the reach of Aurel](docs/media/raika-aurel.jpg) |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------- |
 
 ## Nobody writes the script
 
