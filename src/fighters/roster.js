@@ -16,9 +16,14 @@ import ovo from './ovo/data.js';
 
 import nerin from './nerin/data.js';
 
-import yarrow from './yarrow/data.js';
+import aurel from './aurel/data.js';
+
+import hagane from './hagane/data.js';
+
+import naja from './naja/data.js';
 
 import orrin from './orrin/data.js';
 
 export const ROSTER = {};
-for (const f of [raika, vesper, kiln, sival, suzu, morrow, ovo, nerin, yarrow, orrin]) ROSTER[f.id] = f;
+for (const f of [raika, vesper, kiln, sival, suzu, morrow, ovo, nerin, orrin, aurel, hagane, naja])
+  ROSTER[f.id] = f;

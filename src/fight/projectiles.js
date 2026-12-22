@@ -140,4 +140,28 @@ const crescent = (() => {
   return g;
 })();
 
-const PROJECTILE_SHAPE = { orb: orbGeo, javelin: javelinGeo, crescent };
+// A bare sword blade, point first
+export const bladeGeo = (() => {
+  const v = new Vox();
+  for (let z = -10; z < 26; z++) {
+    const w = z < -6 ? 1 : z > 20 ? (26 - z) / 2.4 : 2.4;
+    for (let x = -3; x < 3; x++)
+      if (abs(x + 0.5) < w) v.set(x, 0, z, abs(x + 0.5) > w - 1 ? '#fff' : '#889', 0.35);
+  }
+  v.box(-3, -1, -6, 2, 1, -6, '#99a');
+  return v.geo(0.05);
+})();
+
+// The hand of a clock, with the hollow moon near its tip
+const hand = (() => {
+  const v = new Vox();
+  for (let z = -16; z < 22; z++)
+    for (let x = -5; x < 5; x++) {
+      const m = hypot(x + 0.5, z - 9.5);
+      if (m < 4.8 ? hypot(x + 0.5, z - 10.3) > 2.9 : abs(x + 0.5) < (z > 13 ? (22 - z) / 4 : 1))
+        v.box(x, -1, z, x, 0, z, '#fff', 0.5);
+    }
+  return v.geo(0.05);
+})();
+
+const PROJECTILE_SHAPE = { orb: orbGeo, javelin: javelinGeo, crescent, blade: bladeGeo, hand };

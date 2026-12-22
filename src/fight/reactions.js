@@ -95,9 +95,17 @@ export function react(a, b, p) {
       for (let i = 0; i < 16; i++) {
         const g = i * 2.4,
           r = 0.5 + i * 0.17,
-          k = has('ice') ? 'ice' : has('bloom') ? 'root' : has('blood') ? 'blood' : null,
+          k = has('ice')
+            ? 'ice'
+            : has('metal')
+              ? 'sword'
+              : has('venom')
+                ? 'venom'
+                : has('sun')
+                  ? 'sun'
+                  : 'blood',
           q = vec3(c.x + cos(g) * r, 0, c.z + sin(g) * r);
-        if (k) spike(k, q, 1.5 - i * 0.04, { a: g, tilt: 0.4, life: 1.8 });
+        spike(k, q, 1.5 - i * 0.04, { a: g, tilt: 0.4, life: 1.8 });
         for (let j = 0; j < 8; j++)
           puff(
             q.x,

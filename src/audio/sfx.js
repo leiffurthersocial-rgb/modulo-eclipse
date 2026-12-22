@@ -130,6 +130,26 @@ export const sfx = {
     tone(140, 44, 0.4, 1);
     noiseBurst(500, 90, 0.12, 0.4, { type: 'lowpass' });
   },
+  // A temple bell: the blow, the voice, then two hums a hair apart that beat against each other
+  bell(p = 1, f = 130) {
+    noiseBurst(2400, 500, 0.06, 0.4 * p, { q: 0.8 });
+    for (const [k, v, d] of [
+      [0.5, 0.3, 4.2],
+      [0.508, 0.24, 4.2],
+      [1, 0.26, 2.4],
+      [1.19, 0.14, 1.5],
+      [1.5, 0.08, 1.1],
+      [2, 0.12, 0.9],
+      [2.74, 0.07, 0.5],
+      [4.1, 0.04, 0.3],
+    ])
+      tone(f * k, f * k * 0.996, d * (0.4 + p * 0.6), v * p, { a: 0.004 });
+  },
+  hum(d, f0 = 110, f1 = 440) {
+    tone(f0, f1, d, 0.2, { a: d * 0.7 });
+    tone(f0 * 1.01, f1 * 1.01, d, 0.2, { a: d * 0.7 });
+    tone(f0 * 3, f1 * 3, d, 0.05, { type: 'triangle', a: d * 0.8 });
+  },
   gong() {
     for (const [f, v] of [
       [98, 0.34],

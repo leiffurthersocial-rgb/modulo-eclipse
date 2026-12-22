@@ -21,12 +21,11 @@ export default {
   rig: {
     shoulder: 7.5,
     weapon: 1,
-    // Tendrils under the bell, and a sash
+    // Water running off the crest, and a sash
     cloth: [
-      { on: 'hd', x: -4, y: 5, z: -4, links: 5, length: 5.6 },
-      { on: 'hd', x: 0, y: 4, z: -5, links: 6, length: 5.6 },
-      { on: 'hd', x: 4, y: 5, z: -4, links: 5, length: 5.6 },
-      { on: 'pel', x: 3, y: 1, z: -3, links: 4, length: 5.6 },
+      { on: 'hd', x: -3, y: 1, z: -8, links: 4, length: 5.6 },
+      { on: 'hd', x: 3, y: 1, z: -8, links: 4, length: 5.6 },
+      { on: 'pel', x: 0, y: 1, z: -4, links: 3, length: 5.6 },
     ],
   },
   rough: 0.35,
@@ -51,5 +50,5 @@ export default {
     idle: pose([8, -34, 0], [-4, 32, 0], [-52, 0, 20], -46, [-20, 20, 24], -60, [16, 9], 24, [-28, 9], 34),
     win: pose([-6, 10, 0], [-10, -8, 0], [-96, 0, 30], -40, [14, 0, 30], -80, [6, 7], 6, [-8, 8], 12),
   },
-  glyph: ['...##...', '...##...', '..####..', '..####..', '.##.###.', '.#.####.', '.######.', '..####..'],
+  glyph: ['..####..', '.#....#.', '#..##..#', '#.#....#', '#..####.', '##......', '.#######', '........'],
 };

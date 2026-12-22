@@ -34,7 +34,11 @@ const MOODS = {
   ),
 };
 
-for (const k in ROSTER) MOODS[k] = makeMood(...ROSTER[k].mood);
+for (const k in ROSTER) {
+  MOODS[k] = makeMood(...ROSTER[k].mood);
+  // Inside a domain the world has other colours
+  if (ROSTER[k].domain) MOODS[k + ' domain'] = makeMood(...ROSTER[k].domain);
+}
 
 const mood = {};
 

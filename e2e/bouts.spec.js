@@ -1,6 +1,19 @@
 import { expect, test } from '@playwright/test';
 
-const IDS = ['volt', 'shade', 'fire', 'ice', 'wind', 'blood', 'grav', 'tide', 'bloom', 'time'];
+const IDS = [
+  'volt',
+  'shade',
+  'fire',
+  'ice',
+  'wind',
+  'blood',
+  'grav',
+  'tide',
+  'time',
+  'sun',
+  'metal',
+  'venom',
+];
 
 async function open(page, query = '?manual') {
   const errors = [];

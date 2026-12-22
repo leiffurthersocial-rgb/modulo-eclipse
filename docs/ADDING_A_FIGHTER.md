@@ -7,7 +7,7 @@ A fighter is one folder. The engine, the picker, the particles, the floor glow a
 3. **Build the body in `body.js`.** Call `g(part, vox)` for each of `pel`, `tor`, `hd`, `ua`, `fa`, `th`, `sh`, plus `cl` for cloth, `wpn` for a weapon and `drum` for halo pieces if the rig uses them. Arms and legs hang down from y = 0. A colour can carry a glow: `['#ff8a30', 3]`.
 4. **Write `kit.js`.**
 5. **Register it** in `roster.js` and `kits.js`. The order in `roster.js` is the order in the picker.
-6. **Name its reactions** with every other element in `src/fight/pairs.js`; a unit test lists any that are missing. An effect of their own goes in `src/fight/reactions.js`. Then add the id to `IDS` in `e2e/bouts.spec.js`.
+6. **Name its reactions** with every other element in `src/fight/pairs.js`; a unit test lists any that are missing. An effect of their own goes in `src/fight/reactions.js`. Then add the id to `IDS` in `e2e/bouts.spec.js` and `e2e/pixels.spec.js`.
 7. Run `npm run check`, then `npm run build && npm run e2e`, and look at the pictures in `e2e/artifacts/`.
 
 ## The kit
@@ -30,6 +30,6 @@ A fighter is one folder. The engine, the picker, the particles, the floor glow a
 
 ## Ultimates
 
-`fight/finale.js` has the parts most of them share: `summon` (close-up, sky, name), `ruin` (the finishing hit and everything around it), `launch` and `descend`. Large props are their own file in the fighter's folder; create them with `thing()`, or push them to `props`, so a new bout clears them away.
+`fight/finale.js` has the parts most of them share: `summon` (close-up, sky, name), `ruin` (the finishing hit and everything around it), `launch` and `descend`. `domain` and `undomain` close a wall around the arena and break it again; the sky inside comes from the `domain` colours in `data.js`. Large props are their own file in the fighter's folder; create them with `thing()`, or push them to `props`, so a new bout clears them away.
 
 Give each ultimate a different shape: something that falls, something that grows, something that takes hold. Two that both circle and explode feel like the same one.

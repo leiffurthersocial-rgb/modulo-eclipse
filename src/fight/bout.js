@@ -1,3 +1,4 @@
+import { setDome } from '../fx/dome.js';
 import { settings } from '../core/settings.js';
 import { EXCHANGES } from './exchanges.js';
 import { Fighter } from './Fighter.js';
@@ -52,6 +53,7 @@ export function* bout(ka, kb) {
   rebuild();
   recorder.on = 0;
   recorder.f.length = recorder.ev.length = 0;
+  setDome(0);
   attractor.on = 0;
   screen.hole = null;
   Object.assign(sim, { slowTo: 1, slow: 1, stop: 0, world: 1 });

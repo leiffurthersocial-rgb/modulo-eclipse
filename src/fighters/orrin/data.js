@@ -5,8 +5,8 @@ export default {
   name: 'Orrin',
   element: 'Time',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
-  color: '#dfe3ff',
-  light: [0.6, 0.66, 1],
+  color: '#c3ccff',
+  light: [0.46, 0.55, 1],
   scorch: '#aab4ff',
   // Stats
   reach: 2,
@@ -14,24 +14,34 @@ export default {
   power: 1,
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.054,
-  leg: 20,
-  rim: '#4a4c7a',
-  gut: ['#ffd68a', 2.6],
+  leg: 21,
+  rim: '#2c3670',
+  gut: ['#c6d2ff', 2.6],
   alt: '#c88a6a',
   rig: {
-    shoulder: 7,
+    shoulder: 7.5,
+    shoulderY: 10,
+    neck: 14,
+    hipWidth: 2.2,
     weapon: 1,
-    halo: { count: 12, radius: 0.78, y: 12, z: -7, scale: [1.3, 0.8, 0.8], lossEvery: 90 },
+    // Twelve hours, one lost for every twelfth of his health
+    halo: { count: 12, radius: 0.98, y: 15, z: -7.6, scale: [1.5, 1, 1], lossEvery: 83 },
+    // After the great dial in Prague: hours that stay, sun and moon on their arms
+    turning: [
+      { part: 'dial', on: 'tor', at: [0, 15, -9], rate: 0 },
+      { part: 'sun', on: 'tor', at: [0, 15, -7], rate: -0.35, tilt: [0, 0, 0.7] },
+      { part: 'moon', on: 'tor', at: [0, 15, -10], rate: -1.1, tilt: [0, 0, -1.6] },
+    ],
     cloth: [
-      { on: 'pel', x: -3, y: 2, z: -4, links: 4, length: 5.6 },
-      { on: 'pel', x: 3, y: 2, z: -4, links: 4, length: 5.6 },
+      { on: 'pel', x: -4, y: 0, z: -4, links: 4, length: 6 },
+      { on: 'pel', x: 4, y: 0, z: -4, links: 4, length: 6 },
     ],
   },
-  rough: 0.4,
+  rough: 0.42,
   // He moves the way a second hand does
   bounce: { rate: 3.14, depth: 0.02 },
   combo: ['sl', 'sl2', 'kick', 'sl', 'slam'],
-  projectile: { shape: 'javelin', size: 0.55, speed: 24, glow: 1 },
+  projectile: { shape: 'hand', size: 0.8, speed: 24, glow: 1 },
   // Colour over life, bright to spent, in HDR
   particle: {
     ramp: [
@@ -42,10 +52,10 @@ export default {
     ],
   },
   // Shield pattern, and what fills the air while the sky is theirs
-  ward: 'rings',
+  ward: 'dial',
   weather: { kind: 'time', rate: 34, from: 3, fall: 0.15, life: 4, size: 0.06 },
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
-  mood: ['#14141f', '#7d7a92', '#2c2b3c', '#c8c4cc', '#fff0cc', '#f0f0ff', 3.0, '#a8a8c4', '#3c3630', 1.3],
+  mood: ['#060a26', '#7a74b4', '#1a2050', '#f0cf98', '#ffdc94', '#ffe9c4', 3.6, '#8a94d8', '#4a3a34', 1.35],
   poses: {
     idle: pose([0, -40, 0], [0, 38, 0], [-34, 0, 12], -30, [36, 0, 26], -90, [10, 6], 10, [-16, 7], 18),
     win: pose([-4, 6, 0], [16, -6, 0], [10, 0, 18], -10, [-70, -40, 4], -84, [4, 5], 4, [-4, 5], 6),

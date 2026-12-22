@@ -1,7 +1,10 @@
+import { sound } from '../audio/synth.js';
+import { setDome } from '../fx/dome.js';
+import { uniforms } from '../render/uniforms.js';
 import { sfx } from '../audio/sfx.js';
 import { shots } from '../camera/shots.js';
-import { max, random, smooth } from '../core/math.js';
-import { sim, tween } from '../core/sim.js';
+import { max, random, smooth, vec3 } from '../core/math.js';
+import { sim, tween, wait } from '../core/sim.js';
 import { hit } from './combat.js';
 import { blast } from '../fx/blast.js';
 import { rubble } from '../fx/debris.js';
@@ -58,4 +61,45 @@ export function* descend(a, time = 0.5) {
   a.air = false;
   a.pos.y = a.hov = a.spin = 0;
   a.pose('idle', 150);
+}
+
+/** A hand sign, a name, and the world shut out: the start of a domain. */
+export function* domain(a, name) {
+  cine(true);
+  setMood(a.c, 3);
+  shots.hero(a);
+  a.pose('seal', 260);
+  sound.music = 0;
+  sfx.drone();
+  yield* tween(0.95, (t) => {
+    glow(a.at(a.handR), 0.5 + t * 1.6, a.c, 0.9);
+    if (random() < 0.6) a.shed(2, PARTICLE[a.c], 0.6, 1.4, 0.8);
+    uniforms.uDark.value = t * 0.5;
+  });
+  call(name, a, 1);
+  impact(0.1, a.K.color);
+  wave(a.pos, 0.5, 16);
+  shots.giant(vec3(0, 0, 0), 5, 0.3);
+  sfx.charge(0.8);
+  yield* tween(0.85, (t) => {
+    setDome(t);
+    screen.trauma = max(screen.trauma, 0.2 + t * 0.2);
+  });
+  // shut: what is inside is not the same place
+  sfx.thud(1.2);
+  setDome(0);
+  uniforms.uDark.value = 0;
+  setMood(a.c + ' domain', 40);
+  white(0.9, a.K.color);
+  sound.music = 1;
+  yield* wait(0.12);
+}
+
+/** The wall comes down and the old sky is behind it. Run it next to the last blow. */
+export function* undomain(a) {
+  setMood(a.c, 30);
+  sfx.glass(1.4);
+  sfx.crumble();
+  yield* tween(1.3, (t) => setDome(1, t));
+  setDome(0);
 }

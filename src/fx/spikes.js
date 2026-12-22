@@ -10,6 +10,15 @@ import { tmpMatrix, tmpQuat, tmpScale } from '../core/scratch.js';
 export const SPIKES = {};
 
 {
+  const add = (geo, mat, dust) => {
+    const m = new THREE.InstancedMesh(geo, mat, 110);
+    m.count = 0;
+    m.frustumCulled = false;
+    m.castShadow = m.receiveShadow = true;
+    m.layers.enable(1);
+    scene.add(m);
+    return { m, dust, L: [] };
+  };
   const mk = (A, B2, C, gl, dust) => {
     const v = new Vox();
     for (let y = 0; y < 18; y++) {
@@ -24,22 +33,20 @@ export const SPIKES = {};
               ...(hash(x, y, z) > 0.6 ? [A, gl] : hash(x, y, z) > 0.25 ? [B2, gl * 0.35] : [C, 0]),
             );
     }
-    const m = new THREE.InstancedMesh(
-      v.geo(0.075),
-      voxMat(0.075, { bev: 0, rough: 0.18, metal: 0.1, rim: A }),
-      110,
-    );
-    m.count = 0;
-    m.frustumCulled = false;
-    m.castShadow = m.receiveShadow = true;
-    m.layers.enable(1);
-    scene.add(m);
-    return { m, dust, L: [] };
+    return add(v.geo(0.075), voxMat(0.075, { bev: 0, rough: 0.18, metal: 0.1, rim: A }), dust);
   };
   SPIKES.ice = mk('#d8fffa', '#7fe0e0', '#3f9cae', 0.9, 'ice');
   SPIKES.blood = mk('#ff5068', '#c01030', '#5c0416', 1.1, 'blood');
   SPIKES.grav = mk('#ffcf60', '#5a5048', '#2a2430', 1.2, 'dust');
-  SPIKES.root = mk('#ff9ad4', '#6a4030', '#3a2420', 1.3, 'bloom');
+  const sword = new Vox();
+  for (let y = 0; y < 13; y++) sword.box(-1, y, 0, 0, y, 0, (x) => (x ? '#e8eef2' : '#6a7078'));
+  sword
+    .box(-2, 13, -1, 1, 13, 1, '#2a2c34')
+    .box(-1, 14, 0, 0, 18, 0, (x, y) => (y % 2 ? '#7a1c22' : '#1a1a20'));
+  SPIKES.sword = add(sword.geo(0.075), voxMat(0.075, { bev: 0, rough: 0.25, metal: 0.6 }), 'metal');
+  SPIKES.iron = mk('#e8eef2', '#4a4e58', '#16171c', 0.25, 'metal');
+  SPIKES.venom = mk('#ff9ae6', '#a02a90', '#2a1030', 1.1, 'venom');
+  SPIKES.sun = mk('#fff4d0', '#ffd890', '#d89a4a', 1.6, 'sun');
   SPIKES.brass = mk('#fff6e0', '#a08a60', '#4a4450', 1, 'time');
 }
 

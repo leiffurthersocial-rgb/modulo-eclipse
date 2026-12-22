@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { scene } from '../render/renderer.js';
 import { GLSL_NOISE, GLSL_SANE, uniforms } from '../render/uniforms.js';
-import { PI, abs, atan2, clamp, color, exp, floor, hash, hypot, max, min } from '../core/math.js';
+import { PI, abs, atan2, clamp, color, cos, exp, floor, hash, hypot, max, min } from '../core/math.js';
 import { ROSTER } from '../fighters/roster.js';
 
 // Floor: 7,800 separate stone columns, so waves run through it and blows leave craters.
@@ -19,6 +19,10 @@ export const floorUniforms = {
   uK: { value: Object.values(ROSTER).map((f) => color(f.scorch)) },
   uSec: { value: [0, 0, 0, 0, 0, 0] },
   uPull: { value: new THREE.Vector4(0, 0, 3, 0) },
+  // A Chladni pattern: centre x, z, strength; wave numbers n, m; colour
+  uCy: { value: new THREE.Vector3() },
+  uCyN: { value: new THREE.Vector2(1, 3) },
+  uCyC: { value: new THREE.Vector3() },
   // Where the fighters stand (x, z, strength) and the colour they lend the runes
   uFp: { value: [new THREE.Vector3(), new THREE.Vector3()] },
   uFc: { value: [new THREE.Vector3(), new THREE.Vector3()] },
@@ -45,7 +49,7 @@ let floorFx;
     sh.vertexShader = sh.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nattribute vec4 aFx;attribute float aG;varying float vH,vK,vG;varying vec3 vLp,vLn;uniform vec4 uW[6],uPull;uniform float uT,uSec[6];',
+        '#include <common>\nattribute vec4 aFx;attribute float aG;varying float vH,vK,vG,vC;varying vec3 vLp,vLn;uniform vec4 uW[6],uPull;uniform vec3 uCy;uniform vec2 uCyN;uniform float uT,uSec[6];',
       )
       .replace(
         '#include <begin_vertex>',
@@ -55,13 +59,15 @@ for(int i=0;i<6;i++){float d=distance(o,uW[i].xy)-uW[i].z;yy+=uW[i].w*exp(-d*d*2
 float hr=fract(sin(dot(o,vec2(12.9898,78.233)))*43758.5453);float ss=uSec[int(mod(floor((atan(o.y,o.x)/6.28318+.5)*6.),6.))];
 if(ss>0.&&length(o)>11.+hr*.45){float q=max(uT-ss-hr*1.1,0.);yy-=min(q*q*9.,40.);}
 yy+=uPull.w*exp(-dot(o-uPull.xy,o-uPull.xy)/(uPull.z*uPull.z))*(.35+1.3*hr*hr);
+vC=0.;if(uCy.z>.002){vec2 q=(o-uCy.xy)*.2493;float f=cos(uCyN.x*q.x)*cos(uCyN.y*q.y)-cos(uCyN.y*q.x)*cos(uCyN.x*q.y);
+float on=uCy.z*smoothstep(13.,9.,length(o));vC=smoothstep(.24,.05,abs(f))*on;yy+=vC*.24+f*sin(uT*21.)*.05*on;}
 transformed.y+=yy;vH=aFx.y*exp(-max(uT-aFx.z,0.)*.33);vK=aFx.w;vG=aG;vLp=position/${CELL}+.5;vLn=normal;`,
       );
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-varying float vH,vK,vG;varying vec3 vLp,vLn;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune,uFp[2],uFc[2];uniform float uT,uRf;vec3 pert;${GLSL_NOISE}${GLSL_SANE}`,
+varying float vH,vK,vG,vC;varying vec3 vLp,vLn;uniform vec3 uCyC;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune,uFp[2],uFc[2];uniform float uT,uRf;vec3 pert;${GLSL_NOISE}${GLSL_SANE}`,
       )
       .replace(
         '#include <normal_fragment_begin>',
@@ -76,7 +82,7 @@ vec3 fr=fract(vLp)-.5;float bf=1.-smoothstep(.1,.45,max(fwidth(vLp.x),fwidth(vLp
         '#include <emissivemap_fragment>',
         `vec3 kc=uK[int(vK+.5)],rn=uRune;vec3 sp=vec3(0.);
 for(int i=0;i<2;i++){float fd=distance(vFW.xz,uFp[i].xy);float q=uFp[i].z*exp(-fd*fd*.22);rn=mix(rn,uFc[i]*5.,min(q*1.4,.92));sp+=uFc[i]*q*exp(-fd*1.1)*(.5+.5*step(.55,n2(vFW.xz*4.-uT*.8)));}
-totalEmissiveRadiance+=sp*.2*step(.5,vLn.y);float cr=n2(vFW.xz*5.+vFW.y*3.);
+totalEmissiveRadiance+=sp*.2*step(.5,vLn.y)+uCyC*vC*(vLn.y>.5?1.5:.5);float cr=n2(vFW.xz*5.+vFW.y*3.);
 totalEmissiveRadiance+=kc*vH*(.25+3.*smoothstep(.45,.9,cr))*(vLn.y>.5?1.:2.2)+rn*vG*(1.1+.5*sin(uT*1.4-length(vFW.xz)*1.3))*step(.5,vLn.y);`,
       )
       .replace(
@@ -140,7 +146,21 @@ export const wave = (p, amp = 0.4, sp = 11, far = 13) => {
   waves.push({ x: p.x, z: p.z, r: 0.2, amp, sp, far });
 };
 
+const plate = { amp: 0, to: 0, hold: 0 };
+
+/** Iron filings on a humming plate: ridges and light gather in a pattern across the arena. */
+export function filings(p, n, m, amp = 1, c = 'metal', hold = 0.5) {
+  floorUniforms.uCy.value.set(p.x, p.z, plate.amp);
+  floorUniforms.uCyN.value.set(n, m);
+  floorUniforms.uCyC.value.set(...ROSTER[c].light);
+  plate.to = amp;
+  plate.hold = hold;
+}
+
 export function stepWaves(dt) {
+  if ((plate.hold -= dt) < 0) plate.to = 0;
+  plate.amp += (plate.to - plate.amp) * (1 - exp(-dt * (plate.to ? 14 : 2.6)));
+  floorUniforms.uCy.value.z = plate.amp;
   for (let i = waves.length; i--;) {
     const w = waves[i];
     w.r += w.sp * dt;
@@ -192,3 +212,7 @@ export function stepHeal(dt) {
   }
   floorMesh.geometry.attributes.aFx.needsUpdate = true;
 }
+
+/** How far the plate swings at (x, z) from the middle of the pattern; 0 on its lines. */
+export const plateAt = (x, z, n, m) =>
+  cos(n * x * 0.2493) * cos(m * z * 0.2493) - cos(m * x * 0.2493) * cos(n * z * 0.2493);

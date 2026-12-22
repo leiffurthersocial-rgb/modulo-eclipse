@@ -4,7 +4,7 @@ import { PARTICLE, puff } from '../fx/particles.js';
 import { currentMood } from '../render/mood.js';
 // What falls, drifts or rises through the arena follows whoever holds the sky
 export function stepWeather(dt) {
-  const w = ROSTER[currentMood()]?.weather;
+  const w = ROSTER[currentMood()?.split(' ')[0]]?.weather;
   if (!w) return;
   let n = w.rate * dt;
   n = floor(n) + (random() < n % 1 ? 1 : 0);

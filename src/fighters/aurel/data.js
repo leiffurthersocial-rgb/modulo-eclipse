@@ -1,0 +1,55 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'sun',
+  name: 'Aurel',
+  element: 'Sun',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#fff0c4',
+  light: [1, 0.76, 0.42],
+  scorch: '#ffe0a0',
+  // Stats
+  reach: 1.95,
+  speed: 1.1,
+  power: 1.07,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.053,
+  leg: 20,
+  rim: '#7a5a30',
+  gut: ['#ffe9b0', 2.4],
+  alt: '#ff9aa8',
+  rig: {
+    weapon: 1,
+    // A small eclipse that never leaves the back of the head
+    turning: [{ part: 'corona', on: 'hd', at: [0, 6, -7], rate: 0.25 }],
+    cloth: [
+      { on: 'tor', x: -3.5, y: 6, z: -5, links: 4, length: 5.6 },
+      { on: 'tor', x: 3.5, y: 6, z: -5, links: 4, length: 5.6, parts: ['cl', 'cl', 'cl', 'hem'] },
+    ],
+  },
+  rough: 0.6,
+  bounce: { rate: 2.4, depth: 0.035 },
+  combo: ['sl', 'sl2', 'kick', 'sl', 'slam'],
+  projectile: { shape: 'crescent', size: 0.95, speed: 26, glow: 1.2 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [9, 7.6, 4.6],
+      [7, 4.4, 1.5],
+      [3, 1.3, 0.3],
+      [0.5, 0.16, 0.04],
+    ],
+  },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'facets',
+  weather: { kind: 'sun', rate: 34, from: 0.4, fall: 1.6, life: 2.4, size: 0.05 },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#3a6aa8', '#ffe2a8', '#8a6a5c', '#fff0d0', '#fff6dc', '#fff0d0', 4.6, '#b8c8e0', '#8a6a48', 1.5],
+  // The same, for the inside of their domain
+  domain: ['#ffdf9a', '#fff4d8', '#d8a860', '#fffaf0', '#ffffff', '#fff6e0', 5.2, '#fff0d0', '#c89a60', 2],
+  poses: {
+    idle: pose([4, -36, 0], [-2, 32, 0], [-28, 0, 14], -26, [-36, 30, 8], -96, [14, 8], 18, [-24, 8], 28),
+    win: pose([-6, 14, 0], [-14, -10, 0], [-168, 0, 8], -6, [10, 0, 22], -40, [6, 7], 6, [-8, 8], 12),
+  },
+  glyph: ['...##...', '.#.##.#.', '..####..', '########', '########', '..####..', '.#.##.#.', '...##...'],
+};

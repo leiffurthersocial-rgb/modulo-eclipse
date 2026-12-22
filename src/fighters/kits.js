@@ -16,7 +16,11 @@ import { kit as ovo } from './ovo/kit.js';
 
 import { kit as nerin } from './nerin/kit.js';
 
-import { kit as yarrow } from './yarrow/kit.js';
+import { kit as aurel } from './aurel/kit.js';
+
+import { kit as hagane } from './hagane/kit.js';
+
+import { kit as naja } from './naja/kit.js';
 
 import { kit as orrin } from './orrin/kit.js';
 
@@ -29,6 +33,8 @@ export const KITS = {
   blood: morrow,
   grav: ovo,
   tide: nerin,
-  bloom: yarrow,
   time: orrin,
+  sun: aurel,
+  metal: hagane,
+  venom: naja,
 };

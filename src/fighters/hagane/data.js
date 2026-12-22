@@ -1,0 +1,56 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'metal',
+  name: 'Hagane',
+  element: 'Metal',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#dfe5ea',
+  light: [0.72, 0.8, 0.86],
+  scorch: '#cfd8e0',
+  // Stats
+  reach: 2.05,
+  speed: 0.93,
+  power: 1.12,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.061,
+  leg: 18,
+  rim: '#59626e',
+  gut: ['#ff9a5a', 2.4],
+  alt: '#d8a070',
+  heavy: true,
+  rig: {
+    shoulder: 8.5,
+    neck: 12,
+    hipWidth: 3,
+    weapon: 1,
+    // A wheel of swords, held up by nothing
+    halo: { count: 8, radius: 1.12, y: 9, z: -9, scale: [1, 0.86], lossEvery: 125 },
+    cloth: [{ on: 'pel', x: 0, y: 2, z: -5, links: 3, length: 5 }],
+  },
+  rough: 0.3,
+  bounce: { rate: 1.8, depth: 0.035 },
+  combo: ['sl', 'slam', 'cross', 'sl2', 'slam'],
+  projectile: { shape: 'blade', size: 1, speed: 25, glow: 0.7 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [6, 6.4, 7],
+      [2.2, 2.3, 2.5],
+      [0.5, 0.52, 0.58],
+      [0.1, 0.1, 0.12],
+    ],
+  },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'cells',
+  weather: { kind: 'metal', rate: 30, from: 0.3, fall: 2.4, life: 2, size: 0.045 },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#14181e', '#8a8f96', '#22262c', '#b8bcc2', '#f4f8ff', '#eef4ff', 3.6, '#8f9aa8', '#3a3030', 1.3],
+  // The same, for the inside of their domain
+  domain: ['#0c0e12', '#a8432e', '#181a20', '#c86a48', '#ffd0a8', '#ffc8a0', 4, '#8a8088', '#50261e', 1.3],
+  poses: {
+    idle: pose([6, -26, 0], [-4, 24, 0], [-22, 0, 24], -34, [-16, 0, 30], -56, [18, 11], 26, [-26, 11], 34),
+    win: pose([-8, 0, 0], [6, 0, 0], [-60, -30, 0], -40, [-60, -30, 0], -40, [8, 10], 8, [-8, 10], 12),
+  },
+  glyph: ['#......#', '#......#', '##....##', '.##..##.', '..####..', '..#..#..', '..####..', '...##...'],
+};

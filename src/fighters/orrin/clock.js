@@ -41,24 +41,41 @@ const rim = new Vox();
 for (let x = -25; x < 25; x++)
   for (let y = -25; y < 25; y++) {
     const q = hypot(x + 0.5, y + 0.5);
+    // Blue enamel, brass edges, and an off-centre ring for the sky that turns inside the day
+    const sky = hypot(x + 0.5, y - 4.5);
+    if (sky > 8.6 && sky < 10.2) rim.box(x, y, -1, x, y, 0, hash(x, y) > 0.8 ? '#8a6a38' : '#b08a4a', 0.2);
     if (q > 24.6 || q < 15) continue;
     const g = atan2(x + 0.5, y + 0.5),
       h = (g / PI) * 6,
       off = abs(h - Math.round(h)) * q * 0.52;
-    if (q > 22.8 || (q > 16 && q < 16.9))
-      rim.box(x, y, -1, x, y, 0, hash(x, y) > 0.7 ? '#8a6a38' : '#c8a05a', 0.25);
-    else if (q > 18 && q < 22 && off < (Math.round(h) % 3 ? 0.7 : 1.5))
-      rim.box(x, y, 0, x, y, 1, '#e8ecff', 1.7);
+    if (q > 23.2 || q < 16) rim.box(x, y, -1, x, y, 0, hash(x, y) > 0.7 ? '#8a6a38' : '#c8a05a', 0.25);
+    else {
+      rim
+        .box(x, y, -1, x, y, -1, y > 6 ? '#26305e' : '#141a38')
+        .set(
+          x,
+          y,
+          0,
+          hash(x, y) > 0.97 ? '#dfe6ff' : y > 6 ? '#26305e' : '#141a38',
+          hash(x, y) > 0.97 ? 1.4 : 0.1,
+        );
+      if (q > 17.4 && q < 22 && off < (Math.round(h) % 3 ? 0.7 : 1.5))
+        rim.box(x, y, 0, x, y, 1, '#e8ecff', 1.7);
+    }
   }
 const rimGeo = rim.geo(V);
+// A thin hand with a hollow moon near its tip
 const hand = (L, w) => {
-  const v = new Vox();
-  for (let y = -4; y < L; y++) {
-    const q = y > L - 7 ? ((L - y) / 7) * (w + 1.5) : y > L - 10 ? w + 1.5 : w * 0.6;
-    for (let x = -4; x < 4; x++)
-      if (abs(x + 0.5) < max(0.6, q))
-        v.box(x, y, 0, x, y, 1, abs(x + 0.5) > q - 1 ? '#fff' : '#c8a05a', abs(x + 0.5) > q - 1 ? 1.4 : 0.3);
-  }
+  const v = new Vox(),
+    m = L - 6 - w;
+  for (let y = -4; y < L; y++)
+    for (let x = -6; x < 6; x++) {
+      const o = hypot(x + 0.5, y - m + 0.5),
+        i = hypot(x + 0.5, y - m - 0.6),
+        tip = y > m ? max(0.6, ((L - y) / 6) * 1.6) : w * 0.45;
+      if (o < 2.6 + w * 0.8 ? i > 1.2 + w * 0.7 : abs(x + 0.5) < max(0.6, tip))
+        v.box(x, y, 0, x, y, 1, '#f4f6ff', 1.3);
+    }
   return v.geo(V);
 };
 const longGeo = hand(20, 1.8);

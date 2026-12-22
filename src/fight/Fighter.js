@@ -180,6 +180,14 @@ export class Fighter {
         return d;
       });
     }
+    // Pieces that keep turning on their own: rings, hands, anything on an axle
+    this.turning = (rig.turning || []).map((q) => {
+      const g = j(b[q.on], ...q.at, q.part);
+      g.rotation.set(...(q.tilt || [0, 0, 0]));
+      g.axis = q.axis || 'z';
+      g.rate = q.rate;
+      return g;
+    });
     b.rl.rotation.order = b.ll.rotation.order = 'ZYX';
     this.cur = new Float32Array(26);
     this.vel = new Float32Array(26);
@@ -429,6 +437,7 @@ export class Fighter {
         });
     }
     if (this.dr) this.dr.rotation.z += dt * (this.sway || 0.5);
+    for (const g of this.turning) g.rotation[g.axis] += dt * g.rate * (this.sway || 1);
     const u = this.m.u;
     u.uFlash.value.multiplyScalar(exp(-dt * 16));
     if (dt > 0) {

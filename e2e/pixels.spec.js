@@ -1,7 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { strictMaths } from './strict-maths.js';
 
-const IDS = ['volt', 'shade', 'fire', 'ice', 'wind', 'blood', 'grav', 'tide', 'bloom', 'time'];
+const IDS = [
+  'volt',
+  'shade',
+  'fire',
+  'ice',
+  'wind',
+  'blood',
+  'grav',
+  'tide',
+  'time',
+  'sun',
+  'metal',
+  'venom',
+];
 
 /** Watches every render target, so that `bad()` can count the invalid colour values in them. */
 async function open(page) {

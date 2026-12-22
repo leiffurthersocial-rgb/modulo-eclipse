@@ -5,7 +5,7 @@ import { TINT } from './elements.js';
 import { scene } from '../render/renderer.js';
 import { GLSL_NOISE, uniforms } from '../render/uniforms.js';
 // Shields: a full shell held round a fighter, or a plate that lights up where a blow was stopped.
-const PATTERN = { cells: 0, flow: 1, rings: 2, facets: 3, strands: 4 };
+const PATTERN = { cells: 0, flow: 1, rings: 2, facets: 3, strands: 4, dial: 5 };
 const shell = new THREE.IcosahedronGeometry(1, 5);
 
 export const wards = [...Array(6)].map(() => {
@@ -35,6 +35,8 @@ void main(){vec3 q=normalize(floor(n*13.)+.5);float d=dot(q,uD);if(d<uCut)discar
  else if(uK<1.5)k=smoothstep(.55,.75,fb(vec2(an*2.+uT*2.6,q.y*5.-uT*1.4)));
  else if(uK<2.5)k=smoothstep(.75,.95,sin(acos(clamp(d,-1.,1.))*16.-uT*9.)*.5+.5);
  else if(uK<3.5)k=.8*h2(floor(vec2(an*3.,q.y*4.+floor(an*3.)*.5)));
+ else if(uK>4.5){vec3 X=normalize(cross(uD,vec3(.02,1.,.01))),Y=cross(X,uD);float g=atan(dot(q,Y),dot(q,X))/6.28318,r=acos(clamp(d,-1.,1.));
+  k=step(.5,r)*step(r,.72)*step(.36,abs(fract(g*12.)-.5))+step(abs(r-.86),.05)+step(r,.8)*step(abs(fract(g-uT*.6)-.5),.012);}
  else k=smoothstep(.62,.8,n2(vec2(an*9.+sin(q.y*5.+uT*3.)*.6,q.y*1.4-uT*1.8)));
  float a=acos(clamp(d,-1.,1.)),rd=(a-uHit*5.)*3.2,r=exp(-rd*rd)*max(0.,1.-uHit*1.6);
  float c=step(1.-uCrack*.45,n2(q.xy*7.+q.z*5.));

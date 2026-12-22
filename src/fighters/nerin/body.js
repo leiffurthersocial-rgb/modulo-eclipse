@@ -1,101 +1,155 @@
-import { abs, hash, hypot, sin } from '../../core/math.js';
+import { abs, hash, hypot } from '../../core/math.js';
 
-// A diver under a jellyfish bell, in oilskin and brass, with a three-pronged spear
+const DEEP = '#111a3c';
+const NAVY = '#1a2752';
+const SEA = '#2f58b8';
+const FOAM = '#dcebff';
+const LIGHT = '#6fb0ff';
+
+// The line a breaking wave follows from the nape over the brow: z, y, thickness
+const CURL = [
+  [-5, 0, 3],
+  [-6, 4, 3.4],
+  [-6.4, 8, 3.8],
+  [-5.4, 12, 4],
+  [-3, 15, 3.8],
+  [0.5, 17, 3.2],
+  [4, 17, 2.6],
+  [6.8, 15.2, 2],
+  [8, 12.8, 1.5],
+];
+
+// Which part of the curl a voxel belongs to, and how far out of it
+function curl(z, y) {
+  let best = 99,
+    at = 0,
+    side = 0,
+    w = 0;
+  for (let i = 0; i < CURL.length - 1; i++) {
+    const [a, b, r] = CURL[i],
+      [c, d, s] = CURL[i + 1],
+      X = c - a,
+      Y = d - b,
+      t = Math.min(1, Math.max(0, ((z - a) * X + (y - b) * Y) / (X * X + Y * Y))),
+      q = hypot(z - a - X * t, y - b - Y * t);
+    if (q < best) {
+      best = q;
+      at = (i + t) / (CURL.length - 1);
+      side = X * (y - b) - Y * (z - a);
+      w = r + (s - r) * t;
+    }
+  }
+  return { q: best, at, out: side > 0, w };
+}
+
+// The great wave, wearing armour
 export function build(g, B) {
-  const n = '#1b2a5c',
-    n2 = '#121c40',
-    w = '#dfe8f2',
-    co = '#ff8a70',
-    go = '#c9a25a',
-    sk = '#b98a78',
-    L = '#6fb0ff',
-    sc = (x, y, z) => ((x + (y >> 1)) % 3 == 0 ? '#2f4a96' : n);
-  g('pel', B().cb(8, -2, 3, 6, n2).cb(10, 1, 3, 7, co).round(10, 1, 3, 7).box(-1, 1, 3, 0, 3, 4, L, 2));
+  const plateOf = (x, y, z) => (hash(x, y, z) > 0.75 ? NAVY : DEEP),
+    // rows of overlapping ripples, as on old cloth
+    scale = (x, y) => ((x + (y >> 1) * 2 + 40) % 4 < 1 || y % 2 == 0 ? NAVY : DEEP);
+
   g(
-    'tor',
+    'pel',
     B()
-      .cb(8, 0, 3, 6, sc)
-      .cb(10, 4, 8, 6, sc)
-      .cb(12, 8, 10, 6, n)
-      .round(12, 8, 10, 6)
-      .box(-1, 0, 3, 0, 9, 3, w)
-      .cb(6, 11, 12, 4, sk)
-      .cb(10, 9, 11, 8, (x, y, z) => (hypot(x + 0.5, z + 0.5) > 3.4 ? go : undefined))
-      .box(-4, 5, 3, -3, 6, 3, L, 2.4)
-      .box(2, 5, 3, 3, 6, 3, L, 2.4),
+      .cb(8, -2, 3, 6, DEEP)
+      .cb(10, 1, 3, 7, SEA)
+      .round(10, 1, 3, 7)
+      .box(-2, -5, 4, 1, 1, 4, scale)
+      .box(-2, -6, 4, 1, -6, 4, LIGHT, 1.2),
   );
+  const t = B()
+    .cb(8, 0, 3, 6, DEEP)
+    .cb(10, 4, 11, 7, plateOf)
+    .round(10, 4, 11, 7)
+    .cb(6, 12, 12, 5, '#0a0f24');
+  // a wave, curling, the way a child draws one
+  ['..####..', '.#....#.', '#..##..#', '#.#....#', '#..####.', '##......', '.#######'].forEach((r, j) =>
+    [...r].forEach((c, i) => c == '#' && t.set(i - 4, 10 - j, 4, LIGHT, 3)),
+  );
+  g('tor', t);
+
   const h = B()
-    .cb(8, 0, 8, 8, sk)
-    .round(8, 0, 8, 8)
-    .box(-3, 4, 3, -2, 4, 3, '#e4f2ff', 6)
-    .box(1, 4, 3, 2, 4, 3, '#e4f2ff', 6)
-    .box(-3, 3, 3, -2, 3, 3, co, 1)
-    .box(1, 3, 3, 2, 3, 3, co, 1)
-    .box(-1, 1, 3, 0, 1, 3, '#7a4a4a');
-  // the bell: a dome with a frilled, glowing hem
-  for (let y = 5; y < 15; y++) {
-    const r = 8.4 * Math.cos(((y - 5) / 10.5) * 1.35);
-    for (let x = -9; x < 9; x++)
-      for (let z = -9; z < 9; z++) {
-        const q = hypot(x + 0.5, z + 0.5);
-        if (q > r || (q < r - 1.7 && y < 12)) continue;
-        const a = Math.atan2(z + 0.5, x + 0.5);
-        if (y == 5 && sin(a * 9) < 0) continue;
-        if (z > 1 && y < 7 && abs(x + 0.5) < 5) continue;
-        const rib = abs(sin(a * 4)) < 0.28;
+    .cb(8, 0, 9, 8, plateOf)
+    .round(8, 0, 9, 8)
+    .box(-3, 1, 4, 2, 3, 4, NAVY)
+    .box(-3, 5, 3, -2, 5, 4, '#e4f2ff', 6)
+    .box(1, 5, 3, 2, 5, 4, '#e4f2ff', 6)
+    .box(-3, 7, 4, 2, 7, 4, SEA);
+  for (let z = -12; z < 12; z++)
+    for (let y = -4; y < 23; y++) {
+      const c = curl(z + 0.5, y + 0.5);
+      if (c.q > c.w) continue;
+      const wide = c.at < 0.6 ? 5.5 : 5.5 + (c.at - 0.6) * 4;
+      for (let x = -8; x < 8; x++) {
+        const X = abs(x + 0.5);
+        if (X > wide) continue;
+        // the lip breaks up into claws
+        const claw = c.at > 0.78 && (x + 8) % 4 > 1;
+        if (claw && c.at > 0.86) continue;
+        if (!c.out && c.at < 0.55 && z > -5 && y < 10) continue;
+        const lip = c.at > 0.8 || (c.out && c.q > c.w - 1.2 && c.at > 0.45 && hash(x, y, z) > 0.45);
+        const vein = (x + 8) % 5 == 0;
         h.set(
           x,
           y,
           z,
-          ...(y < 7
-            ? [L, 1.7]
-            : rib
-              ? ['#a8d0ff', 1.1]
-              : [hash(x, y, z) > 0.5 ? '#3f6ad0' : '#3058b8', 0.25]),
+          lip ? FOAM : !c.out && c.at > 0.5 ? LIGHT : vein ? SEA : c.at > 0.55 ? '#24469a' : NAVY,
+          lip ? 0.55 : !c.out && c.at > 0.5 ? 1.5 : vein && c.at > 0.3 ? 0.5 : 0,
         );
       }
-  }
+    }
   g('hd', h);
-  g(
-    'ua',
-    B()
-      .cb(4, -8, 1, 4, n)
-      .cb(8, -2, 3, 8, (x, y, z) =>
-        hypot(x + 0.5, y - 0.5, z + 0.5) < 4.6 ? ((x + z) % 2 ? co : '#ffb8a0') : undefined,
-      )
-      .cb(4, -4, -3, 5, L, 1.2),
-  );
+
+  // shoulders like water going over a stone
+  const u = B().cb(4, -8, 1, 4, '#0a0f24');
+  for (let y = -4; y < 4; y++) {
+    const r = 3.2 + (3 - y) * 0.28;
+    for (let x = -5; x < 5; x++)
+      for (let z = -5; z < 5; z++)
+        if (hypot(x + 0.5, z + 0.5) < r)
+          u.set(x, y, z, y == -4 ? LIGHT : y % 3 == 0 ? SEA : NAVY, y == -4 ? 1.3 : 0);
+  }
+  g('ua', u);
   g(
     'fa',
     B()
-      .cb(4, -7, 0, 4, n)
-      .cb(6, -7, -3, 6, n2)
-      .round(6, -7, -3, 6)
-      .cb(6, -4, -4, 6, go)
-      .cb(4, -10, -8, 4, sk),
+      .cb(4, -7, 0, 4, '#0a0f24')
+      .cb(6, -7, -2, 6, plateOf)
+      .round(6, -7, -2, 6)
+      .cb(6, -3, -3, 6, LIGHT, 1.2)
+      .cb(4, -10, -8, 4, NAVY),
   );
-  g('th', B().cb(4, -9, 1, 4, n).cb(6, -4, 0, 6, sc).round(6, -4, 0, 6));
+  g(
+    'th',
+    B()
+      .cb(4, -9, 1, 4, '#0a0f24')
+      .cb(8, -5, 1, 8, (x, y, z) => scale(x + z, y))
+      .round(8, -5, 1, 8)
+      .cb(8, -6, -6, 8, SEA)
+      .round(8, -6, -6, 8),
+  );
   g(
     'sh',
     B()
-      .cb(4, -9, 0, 4, n2)
-      .cb(6, -4, -1, 6, n)
-      .round(6, -4, -1, 6)
-      .cb(6, -1, -1, 6, co)
-      .box(-3, -9, -2, 2, -8, 6, n2)
-      .box(-3, -9, 5, 2, -9, 6, L, 1.2),
+      .cb(4, -9, 0, 4, '#0a0f24')
+      .cb(6, -8, -1, 6, plateOf)
+      .round(6, -8, -1, 6)
+      .box(-1, -6, 3, 0, -2, 3, LIGHT, 1.6)
+      .box(-3, -9, -3, 2, -8, 5, NAVY),
   );
+  // water running off the back of the crest
   g(
     'cl',
-    B().box(-1, -5, 0, 0, 0, 0, (x, y) => (y % 3 == 0 ? [L, 2.2] : ['#4a78d8', 0.5])),
+    B().box(-2, -5, 0, 1, 0, 0, (x, y) => (y == -5 ? [FOAM, 0.5] : abs(x + 0.5) < 1 ? [LIGHT, 1] : SEA)),
   );
-  const s = B().box(-1, -1, -14, 0, 0, 22, (x, y, z) => (z % 5 == 0 ? go : n2));
-  s.box(-4, -1, 21, 3, 0, 22, go).box(-1, -1, 23, 0, 0, 24, L, 3);
-  for (const x of [-4, -1, 2])
-    for (let z = 23; z < (x == -1 ? 35 : 31); z++) {
-      const e = (x == -1 ? 35 : 31) - z;
-      s.box(x, -1, z, x + (e < 3 ? 0 : 1), 0, z, e < 5 ? '#d8ecff' : '#8fb4f0', e < 5 ? 2 : 0.7);
-      if (e == 5) s.set(x - 1, 0, z, w).set(x + 2, 0, z, w);
+  const s = B()
+    .box(-1, -1, -14, 0, 0, 22, (x, y, z) => ((z + 20) % 6 == 0 ? SEA : DEEP))
+    .box(-5, -1, 20, 4, 0, 21, SEA);
+  for (const x of [-5, -1, 3])
+    for (let z = 22; z < (x == -1 ? 36 : 32); z++) {
+      const e = (x == -1 ? 36 : 32) - z;
+      s.box(x, -1, z, x + (e < 3 ? 0 : 1), 0, z, e < 6 ? FOAM : LIGHT, e < 6 ? 1.2 : 1);
+      if (e == 6) s.set(x - 1, 0, z, FOAM).set(x + 2, 0, z, FOAM);
     }
   g('wpn', s);
 }

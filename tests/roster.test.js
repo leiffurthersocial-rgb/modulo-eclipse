@@ -19,9 +19,9 @@ describe('roster', () => {
     expect(f.mood).toHaveLength(10);
     expect(f.particle.ramp).toHaveLength(4);
     for (const stop of f.particle.ramp) expect(stop).toHaveLength(3);
-    expect(['orb', 'javelin', 'crescent']).toContain(f.projectile.shape);
+    expect(['orb', 'javelin', 'crescent', 'blade', 'hand']).toContain(f.projectile.shape);
     expect(f.combo).toHaveLength(5);
-    expect(['cells', 'flow', 'rings', 'facets', 'strands']).toContain(f.ward);
+    expect(['cells', 'flow', 'rings', 'facets', 'strands', 'dial']).toContain(f.ward);
     expect(f.weather.rate).toBeGreaterThan(0);
     // 8 rows of 8, drawn as the picker icon
     expect(f.glyph).toHaveLength(8);
