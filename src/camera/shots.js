@@ -1,7 +1,25 @@
+import { SUN } from '../render/uniforms.js';
 import { cam, chooseShot, midpoint, portrait, setShot, sideOn } from './director.js';
-import { atan2, clamp, cos, hypot, lerp, max, min, rand, sin, smooth, vec3 } from '../core/math.js';
+import {
+  atan2,
+  clamp,
+  cos,
+  floor,
+  hypot,
+  lerp,
+  max,
+  min,
+  rand,
+  random,
+  sin,
+  smooth,
+  vec3,
+} from '../core/math.js';
 import { direction } from '../fight/combat.js';
 import { left, right } from '../fight/bout.js';
+
+// How the last ultimate opened
+let vow = 0;
 
 export const shots = {
   auto(a, d, f) {
@@ -84,6 +102,50 @@ export const shots = {
       true,
       6,
       [a, d],
+    );
+  },
+  /** The start of something great. Never the same way twice in a row. */
+  vow(f) {
+    vow = (vow + 1 + floor(random() * 2)) % 4;
+    if (vow == 0) return shots.hero(f);
+    const q = f.K.scale / 0.053,
+      s = random() < 0.5 ? -1 : 1,
+      o = f == left ? right : left,
+      at = vec3();
+    setShot(
+      vow == 1
+        ? // small and black in front of the eclipse
+          (p, l, t) => {
+            const r = (7.6 - t * 1.1) * portrait();
+            l.set(f.pos.x, f.pos.y + 2.5 * q + f.hov, f.pos.z);
+            p.set(f.pos.x - SUN.x * r + s * 1.2, 0.4, f.pos.z - SUN.z * r);
+            return 42;
+          }
+        : vow == 2
+          ? // from the hand up to the face
+            (p, l, t) => {
+              const y = f.yaw + s * (0.75 - t * 0.35),
+                k = smooth(min(1, t * 1.3)),
+                r = (1.9 + k * 1.7) * q * portrait();
+              f.at(f.handR, at);
+              l.copy(f.pos).y += 1.9 * q + f.hov;
+              l.lerp(at, 0.85 * (1 - k));
+              p.set(f.pos.x + sin(y) * r, max(0.35, l.y - 0.25), f.pos.z + cos(y) * r);
+              return 40;
+            }
+          : // over the shoulder, at the one it is meant for
+            (p, l, t) => {
+              const n = direction(o.pos, f.pos),
+                r = (3 - t * 0.35) * q * portrait();
+              l.copy(f.pos).lerp(o.pos, 0.35).y = f.pos.y + 1.7 * q + f.hov;
+              p.copy(f.pos).addScaledVector(n, r);
+              p.x += -n.z * 1.5 * s * q;
+              p.z += n.x * 1.5 * s * q;
+              p.y = f.pos.y + 1.1 + t * 0.5;
+              return 44;
+            },
+      true,
+      8,
     );
   },
   hero(f) {

@@ -56,7 +56,9 @@ function tick(real) {
   sim.time += dt;
   sim.dt = dt;
   uniforms.uT.value += dt;
-  ageHalos(dt);
+  // Light goes on fading while a hit holds the picture, so what is held is a pose and not a white flash
+  sim.fade = sim.stop > 0 ? real * sim.speed : dt;
+  ageHalos(sim.fade);
   for (let i = 0; i < sim.co.length; i++) {
     const g = sim.co[i];
     if (g.next(dt).done) {

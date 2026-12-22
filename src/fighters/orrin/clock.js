@@ -13,6 +13,7 @@ import {
   hypot,
   lerp,
   max,
+  min,
   rand,
   random,
   sin,
@@ -224,10 +225,34 @@ export function* onceMore(a, d) {
   const F = [],
     marks = [];
   let rec = true,
-    T = 0;
+    T = 0,
+    now = 0;
   a.pos.copy(clampToArena(d.pos.clone().addScaledVector(direction(d.pos, a.pos), 5), 9.5));
   a.face(d.pos);
-  shots.wide(a, d);
+  // A clock over all of it, whose hands go wherever time goes
+  const C = new THREE.Group(),
+    H = mesh(shortGeo, clockMat),
+    M = mesh(longGeo, clockMat);
+  C.add(mesh(rimGeo, clockMat), H, M);
+  H.position.z = 0.25;
+  M.position.z = 0.5;
+  C.position.set(0, 6, -8.5);
+  scene.add(C);
+  props.push(C);
+  clockMat.u.uDis.value = 0;
+  let seen = 0;
+  run(
+    (function* () {
+      while (C.parent) {
+        // forwards while they fight, the other way when he takes it back
+        seen += ((a.rp ? now : T) * 1.6 - seen) * min(1, 12 * sim.dt);
+        M.rotation.z = -seen * PI * 2;
+        H.rotation.z = (-seen * PI * 2) / 12;
+        yield;
+      }
+    })(),
+  );
+  shots.giant(vec3(0, 0, -2), 4, 0.2);
   yield* wait(0.2);
   run(
     (function* () {
@@ -254,6 +279,7 @@ export function* onceMore(a, d) {
   });
   rec = false;
   const play = (u) => {
+    now = u * T;
     let i = F.length - 1;
     while (i > 0 && F[i][2] > u * T) i--;
     const f = F[i];
@@ -335,7 +361,12 @@ export function* onceMore(a, d) {
   ruin(a, d, d.pos.clone(), 176, { frame: '#f4f4ff' });
   launch(d, m.x * 5, 10, m.z * 5);
   a.pose('win', 160);
-  yield* tween(0.5, (t) => (screen.split = 0.9 * (1 - t)));
+  yield* tween(0.5, (t) => {
+    screen.split = 0.9 * (1 - t);
+    clockMat.u.uDis.value = t;
+  });
+  C.removeFromParent();
+  clockMat.u.uDis.value = 0;
   a.sway = 0;
   yield* wait(0.4);
   a.pose('idle', 150);

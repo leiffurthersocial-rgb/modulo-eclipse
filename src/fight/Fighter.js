@@ -59,6 +59,9 @@ const each = (...a) => a.flatMap(([n, v]) => Array(n).fill(v));
 const STIFF = each([3, 1.3], [3, 0.6], [3, 1], [1, 0.72], [3, 1], [1, 0.72], [6, 1.1], [6, 1.2]);
 const DAMP = each([3, 0.78], [3, 0.58], [3, 0.7], [1, 0.58], [3, 0.7], [1, 0.58], [6, 0.85], [6, 0.8]);
 
+// How far the wrist turns a weapon into the blow, so that the blade points where the arm goes
+const WRIST = { sl: 65 * RAD, sl2: 65 * RAD, cross: 60 * RAD, slam: 35 * RAD };
+
 export class Fighter {
   constructor(kind, o = {}) {
     Object.assign(this, {
@@ -109,6 +112,10 @@ export class Fighter {
       age: 0,
       ready: { special: 0, shoot: 0 },
       still: 0,
+      // How far the run has taken over from the pose, and how far the wrist is bent
+      ran: 0,
+      stride: 0,
+      wrist: 0,
       fidget: 0,
     });
     const G = (parts[kind] ??= buildParts(kind)),
@@ -377,16 +384,29 @@ export class Fighter {
       k1 = c[16] * RAD,
       a2 = c[17] * RAD,
       k2 = c[19] * RAD;
-    if (this.run > 0) {
-      const w = this.run;
-      const s = sin(w);
-      a1 = -0.35 - s * 0.95;
-      a2 = -0.35 + s * 0.95;
-      k1 = 0.5 + max(0, sin(w - 1.2)) * 1.3;
-      k2 = 0.5 + max(0, -sin(w - 1.2)) * 1.3;
-      R.ra.rotation.x = s * 1.1;
-      R.la.rotation.x = -s * 1.1;
-      R.re.rotation.x = R.le.rotation.x = -1.5;
+    if (this.run > 0) this.stride = this.run;
+    this.ran = clamp(this.ran + (this.run > 0 ? dt : -dt) / 0.12);
+    if (this.ran > 0) {
+      const w = this.stride,
+        s = sin(w),
+        r = this.ran,
+        mix = (o, k, to) => (o[k] = lerp(o[k], to, r));
+      a1 = lerp(a1, -0.35 - s * 0.95, r);
+      a2 = lerp(a2, -0.35 + s * 0.95, r);
+      k1 = lerp(k1, 0.5 + max(0, sin(w - 1.2)) * 1.3, r);
+      k2 = lerp(k2, 0.5 + max(0, -sin(w - 1.2)) * 1.3, r);
+      // A weapon trails behind, a bare arm swings
+      mix(R.ra.rotation, 'x', this.scy ? 0.7 + s * 0.15 : s * 1.1);
+      mix(R.re.rotation, 'x', this.scy ? -0.35 : -1.5);
+      mix(R.la.rotation, 'x', -s * 1.1);
+      mix(R.le.rotation, 'x', -1.5);
+      R.tor.rotation.x += 0.28 * r;
+      R.tor.rotation.y += s * 0.18 * r;
+      R.hd.rotation.x -= 0.2 * r;
+    }
+    if (this.scy) {
+      this.wrist += ((WRIST[this.poseName] || 0) - this.wrist) * (1 - exp(-25 * dt));
+      this.handR.rotation.x = this.wrist;
     }
     const S = this.K.scale,
       ex = (a, k) => (cos(a) * this.tl + cos(a + k) * this.sl) * S,
@@ -462,7 +482,7 @@ export class Fighter {
     if (this.dr) this.dr.rotation.z += dt * (this.sway || 0.5);
     for (const g of this.turning) g.rotation[g.axis] += dt * g.rate * (this.sway || 1);
     const u = this.m.u;
-    u.uFlash.value.multiplyScalar(exp(-dt * 16));
+    u.uFlash.value.multiplyScalar(exp(-(sim.fade || dt) * 20));
     if (dt > 0) {
       this.root.updateMatrixWorld();
       const shown = this.root.visible && u.uDis.value < 0.5;

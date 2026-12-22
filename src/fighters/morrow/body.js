@@ -15,12 +15,18 @@ export function build(g, B) {
       .cb(10, 4, 8, 6, r)
       .cb(12, 8, 10, 6, r)
       .round(12, 8, 10, 6)
-      .box(-2, 1, 3, 1, 10, 3, (x, y) => (y > 7 ? sk : y % 3 == 0 && (x == 0 || x == -1) ? go : k))
+      .box(-2, 1, 3, 1, 10, 3, (x, y) => (y > 8 ? sk : k))
       .cb(6, 11, 12, 4, sk)
-      .box(-6, 10, -4, -3, 17, -3, (x, y) => (y < 17 + x * 0.4 ? r : undefined))
-      .box(2, 10, -4, 5, 17, -3, (x, y) => (y < 16.6 - x * 0.4 ? r : undefined))
+      // a collar like two wings
+      .box(-9, 10, -4, -3, 20, -3, (x, y) =>
+        y < 13 - (x + 3) * 1.25 && y > 9 - (x + 3) * 0.8 ? (x + y < 5.5 ? r : r2) : undefined,
+      )
+      .box(2, 10, -4, 8, 20, -3, (x, y) =>
+        y < 13 + (x - 2) * 1.25 && y > 9 + (x - 2) * 0.8 ? (y - x < 6.5 ? r : r2) : undefined,
+      )
       .cb(10, 10, 14, 1, r2, 0, -4)
-      .box(-2, 10, 3, 1, 11, 4, L, 1.6),
+      // one drop, over the heart
+      .box(-2, 3, 3, 1, 8, 4, (x, y) => (abs(x + 0.5) < [1, 2, 2, 2, 1, 1][y - 3] ? [L, 3] : undefined)),
   );
   const h = B()
     .cb(8, 0, 8, 8, sk)
@@ -34,7 +40,7 @@ export function build(g, B) {
     for (let z = -7; z < 4; z++) {
       const q = hypot(x + 0.5, (z + 1) * 0.85);
       if (q > 5) continue;
-      const lo = z < -2 ? -7 - floor(hash(x, z) * 3) : abs(x + 0.5) > 3.8 && z < 2 ? -1 : 8;
+      const lo = z < -2 ? 0 - floor(hash(x, z) * 2) : abs(x + 0.5) > 3.8 && z < 2 ? -1 : 8;
       for (let y = lo; y <= 9 + (hash(x, z, 4) > 0.6 ? 1 : 0); y++)
         if (q > 3.7 || y > 7) h.set(x, y, z, hash(x, y >> 2, z) > 0.5 ? '#e6e0e6' : '#bdb4c0');
     }
@@ -66,6 +72,11 @@ export function build(g, B) {
   g(
     'cl',
     B().box(-3, -5, 0, 2, 0, 0, (x, y) => (x == -3 || x == 2 ? L : r), 0),
+  );
+  // one long tail of hair
+  g(
+    'tail',
+    B().box(-2, -5, -1, 0, 0, 0, (x, y) => (hash(x, y >> 1) > 0.5 ? '#e6e0e6' : '#bdb4c0')),
   );
   const s = B().box(-1, -1, -5, 0, 0, 1, k).box(-2, -2, 1, 1, 1, 2, go);
   for (let z = 3; z < 36; z++) {

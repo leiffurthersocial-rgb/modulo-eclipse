@@ -13,11 +13,11 @@ import { apart, unbind } from './unbound.js';
 import { beams } from '../fx/decals.js';
 import { call, callName, cine, endCombo, hud, tally } from '../ui/hud.js';
 import { cam } from '../camera/director.js';
-import { recover } from './combat.js';
+import { clampToArena, direction, recover } from './combat.js';
 import { healFloor, pave } from '../world/floor.js';
 import { impact, screen } from '../render/screen.js';
 import { deal } from './deck.js';
-import { min, rand, random, vec3 } from '../core/math.js';
+import { PI, min, rand, random, sin, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
 import { next, save, score } from './match.js';
 import { props } from './projectiles.js';
@@ -153,11 +153,38 @@ export function* bout(ka, kb) {
     }
     // The last step towards an execution has to be earned in the open
     for (const f of [a, d]) f.stun = min(f.stun, 80);
-    yield* together(recover(d), recover(a));
+    yield* together(recover(d), own(a, d));
     cine(false);
     if (play == 'ultimate' || play == 'both') setMood('home', 0.8);
   }
   yield* finish(left.hp > 0 ? left : right);
+}
+
+/** It worked. What they do while the other one gets up says who they are. */
+function* own(a, d) {
+  yield* recover(a);
+  if (a.hp <= 0 || d.hp <= 0 || !(d.free || d.poseName == 'down')) return;
+  const m = a.K.mind,
+    n = direction(a.pos, d.pos),
+    k = random();
+  if (k < m.attack * 0.6) {
+    // After them
+    a.pose('idle', 160);
+    yield* tween(0.6, (t) => {
+      a.face(d.pos);
+      if (a.pos.distanceTo(d.pos) > 2.4) a.pos.addScaledVector(n, 3 * sin(t * PI) * sim.dt);
+    });
+  } else if (k < 0.45 + m.nerve * 0.35) {
+    a.pose('win', 130);
+    yield* wait(0.7);
+  } else {
+    // Out of reach, before they are up
+    a.pose('guard', 260);
+    yield* tween(0.5, (t) =>
+      a.pos.copy(clampToArena(a.pos.clone().addScaledVector(n, -4 * (1 - t) * sim.dt), 10)),
+    );
+  }
+  a.pose('idle', 160);
 }
 
 /** Feet on the floor before a set piece takes over. */

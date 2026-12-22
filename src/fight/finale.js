@@ -21,7 +21,7 @@ import { crater, wave } from '../world/floor.js';
 export function* summon(a, name, { pose = 'up', time = 1, sky = 2.6, k = 150, step } = {}) {
   cine(true);
   setMood(a.c, sky);
-  shots.hero(a);
+  shots.vow(a);
   a.pose(pose, k);
   yield* tween(time, (t, e) => {
     glow(a.chest(), 1.5 + t * 2.5, a.c, 0.35);

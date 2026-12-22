@@ -32,14 +32,20 @@ import { Vox, voxMat } from '../../render/voxels.js';
 import { call } from '../../ui/hud.js';
 import { crater } from '../../world/floor.js';
 // A flock of paper sparrows that moves as one animal
-const N = 170;
+const N = 120;
 const bird = new Vox()
-  .box(-1, 0, -3, 0, 1, 2, (x, y, z) => (z == 2 ? ['#ffb050', 1] : ['#f4ffd8', 0.7]))
-  .box(-1, 1, 1, 0, 2, 2, '#f4ffd8', 0.8);
+  .box(-1, 0, -3, 0, 1, 2, (x, y, z) => (z == 2 ? ['#ffb050', 1] : ['#2f5a34', 0]))
+  .box(-1, 1, 1, 0, 2, 2, '#3c6e40');
 for (const s of [-1, 1])
   for (let i = 1; i < 6; i++)
     for (let z = -2 + (i >> 1); z < 1; z++)
-      bird.set(s < 0 ? -1 - i : i, 1 + (i >> 1), z, i > 3 ? '#c8ff6a' : '#eaffc0', i > 3 ? 1.8 : 0.6);
+      bird.set(
+        s < 0 ? -1 - i : i,
+        1 + (i >> 1),
+        z,
+        i > 3 ? '#c8ff6a' : i > 2 ? '#7fb552' : '#3c6e40',
+        i > 3 ? 1.9 : 0,
+      );
 
 export const flock = new THREE.InstancedMesh(bird.geo(0.055), voxMat(0.055, { bev: 0, rough: 0.7 }), N);
 flock.visible = false;
@@ -121,7 +127,7 @@ export function* sparrowParade(a, d) {
     step(
       () => (b, i, o) => {
         const g = i * 0.7 + e * (4 + b.k * 5),
-          r = 0.9 + b.h * 1.9;
+          r = 1.7 + b.h * 1.6;
         o.set(d.pos.x + cos(g) * r, d.pos.y + 1 + b.u * 1.7, d.pos.z + sin(g) * r);
       },
       9,
@@ -140,7 +146,7 @@ export function* sparrowParade(a, d) {
   });
   // one great bird: it rears up with its wings open, then folds them and dives
   t0 = 0;
-  const from = vec3(0.5, 6.4, -7),
+  const from = vec3(0.5, 6.2, -4.6),
     m = vec3(0, 2, 0).sub(from).normalize(),
     axis = vec3(),
     rear = vec3(0, 0.96, 0.28);
@@ -156,7 +162,7 @@ export function* sparrowParade(a, d) {
     const w = abs(b.u);
     o.copy(c)
       .addScaledVector(axis, 1 + sin(w * 2.6) * 1.1 - w * 1.2 - b.h * (2.3 - w * 1.5))
-      .add(vec3(b.u * 7.6 * spread, 0, w ** 1.4 * flap));
+      .add(vec3(b.u * 9 * spread, w * 3.2 * spread + (b.h - 0.5) * 1.9 * (1 - w * 0.6), w ** 1.4 * flap));
   };
   shots.giant(vec3(0, 0, -2), 4.4, 0.15);
   a.pose('up1', 300);
@@ -167,7 +173,7 @@ export function* sparrowParade(a, d) {
   yield* tween(1.35, (t, e) => {
     d.pos.set(0, lerp(5, 1.4, smooth(t)), 0);
     axis.copy(rear);
-    step(() => great(from, 0.75 + 0.25 * sin(e * 7), sin(e * 7) * 1.6), 8, 1.9)(t, e);
+    step(() => great(from, 0.75 + 0.25 * sin(e * 7), sin(e * 7) * 1.6), 8, 2.9)(t, e);
   });
   sound.music = 1;
   a.pose('sl', 1800);
@@ -178,7 +184,7 @@ export function* sparrowParade(a, d) {
   yield* tween(0.42, (t, e) => {
     c.lerpVectors(from, vec3(0, 1.6, 0), easeIn(t));
     axis.copy(rear).lerp(m, min(1, t * 2));
-    step(() => great(c, 1 - t * 0.5, -1.5 * t), 26, 1.9)(t, e);
+    step(() => great(c, 1 - t * 0.5, -1.5 * t), 26, 2.9)(t, e);
   });
   shots.fall(a, d);
   const p = d.pos.clone();

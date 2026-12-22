@@ -110,7 +110,7 @@ export function* endlessNoon(a, d) {
   yield* strike(d, a, d.K.combo[0], { miss: true, stay: true });
   slip(a, d, 0);
   yield* wait(0.12);
-  shots.above(a, d);
+  shots.flurry(d);
   // light falls like something with weight
   const b = beams[4];
   for (let i = 0; i < 6; i++) {
@@ -126,7 +126,7 @@ export function* endlessNoon(a, d) {
   }
   b.visible = false;
   d.pose('kneel', 200);
-  shots.beyond(a, d);
+  shots.giant(d.pos.clone().lerp(a.pos, 0.4), 5.6, 0.45);
   a.pose('up1', 400);
   sfx.charge(1);
   // he lifts one finger and the sun leans in to listen

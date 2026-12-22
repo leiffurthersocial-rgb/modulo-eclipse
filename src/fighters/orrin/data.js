@@ -26,14 +26,10 @@ export default {
     neck: 14,
     hipWidth: 2.2,
     weapon: 1,
-    // Six bells of the watch, one lost for every sixth of his health
-    halo: { count: 6, radius: 0.82, y: 15, z: -7.6, scale: [1.5, 1, 1], lossEvery: 166 },
-    // After the great dial in Prague: hours that stay, sun and moon on their arms
-    turning: [
-      { part: 'dial', on: 'tor', at: [0, 15, -9], rate: 0 },
-      { part: 'sun', on: 'tor', at: [0, 15, -7], rate: -0.35, tilt: [0, 0, 0.7] },
-      { part: 'moon', on: 'tor', at: [0, 15, -10], rate: -1.1, tilt: [0, 0, -1.6] },
-    ],
+    // Four bells of the watch, one lost for every quarter of his health
+    halo: { count: 4, radius: 0.82, y: 15, z: -7.6, scale: [1.5, 1, 1], lossEvery: 250 },
+    // After the great dial in Prague
+    turning: [{ part: 'dial', on: 'tor', at: [0, 15, -9], rate: 0 }],
     cloth: [
       { on: 'pel', x: -4, y: 0, z: -4, links: 4, length: 6 },
       { on: 'pel', x: 4, y: 0, z: -4, links: 4, length: 6 },

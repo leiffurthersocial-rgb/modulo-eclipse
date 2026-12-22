@@ -2,12 +2,12 @@ import { PI, abs, atan2, hash, hypot, sin } from '../../core/math.js';
 
 const COAL = '#1b1722';
 const COAL2 = '#262030';
-const WHITE = '#e6ddd0';
+const WHITE = '#8f8678';
 const HOT = '#ffe2a0';
-const HAIR = '#f2d9a0';
+const HAIR = '#2a2028';
 const SKIN = '#b98468';
 
-// White cloth whose hem is on fire
+// Ash-coloured cloth whose hem is on fire
 const flame = (x, y, low) => {
   const tongue = 3 + ((x + 60) % 4 < 2 ? 1 : 0) + ((x + 60) % 6 == 0 ? 2 : 0);
   return y < low + tongue - 2
@@ -15,7 +15,7 @@ const flame = (x, y, low) => {
     : y < low + tongue
       ? ['#e8883c', 0.7]
       : hash(x, y) > 0.9
-        ? '#d2c6b8'
+        ? '#7d7468'
         : WHITE;
 };
 
@@ -58,8 +58,8 @@ export function build(g, B) {
   // hair: a cap, then long locks thrown up and back like flames in wind
   for (let x = -5; x < 5; x++)
     for (let z = -5; z < 4; z++)
-      if (hypot((x + 0.5) / 5.2, (z + 0.5) / 5.2) < 1) h.box(x, 7, z, x, 8, z, HAIR, 0.1);
-  h.box(-5, 3, -5, -5, 7, -1, HAIR, 0.1).box(4, 3, -5, 4, 7, -1, HAIR, 0.1);
+      if (hypot((x + 0.5) / 5.2, (z + 0.5) / 5.2) < 1) h.box(x, 7, z, x, 8, z, HAIR);
+  h.box(-5, 3, -5, -5, 7, -1, HAIR).box(4, 3, -5, 4, 7, -1, HAIR);
   for (const [x, z, n, lx, lz] of [
     [-4, 3, 5, -0.7, 0.1],
     [-1, 3, 7, -0.3, 0.25],
@@ -74,7 +74,7 @@ export function build(g, B) {
       const X = Math.round(x + lx * i),
         Z = Math.round(z + lz * i * 0.8),
         w = i < n * 0.55 ? 1 : 0;
-      h.box(X - w, 9 + i, Z - w, X, 9 + i, Z, i > n - 3 ? HOT : HAIR, i > n - 3 ? 1.6 : 0.12);
+      h.box(X - w, 9 + i, Z - w, X, 9 + i, Z, i > n - 3 ? HOT : HAIR, i > n - 3 ? 1.6 : 0);
     }
   g('hd', h);
 
@@ -124,7 +124,7 @@ export function build(g, B) {
   );
   g(
     'cl',
-    B().box(-4, -5, 0, 3, 0, 0, (x, y) => (hash(x, y) > 0.9 ? '#d2c6b8' : WHITE)),
+    B().box(-4, -5, 0, 3, 0, 0, (x, y) => (hash(x, y) > 0.9 ? '#7d7468' : WHITE)),
   );
   g(
     'hem',

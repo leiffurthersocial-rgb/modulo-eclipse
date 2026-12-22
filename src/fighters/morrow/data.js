@@ -23,6 +23,7 @@ export default {
   rig: {
     weapon: 1,
     cloth: [
+      { on: 'hd', x: 0.5, y: 4, z: -6, links: 3, length: 5, parts: ['tail'] },
       { on: 'pel', x: -2.6, y: 1, z: -3, links: 4, length: 5.6 },
       { on: 'pel', x: 2.6, y: 1, z: -3, links: 4, length: 5.6 },
     ],

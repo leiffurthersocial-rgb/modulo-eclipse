@@ -1,3 +1,4 @@
+import { lamp } from '../../render/lights.js';
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfx.js';
 import { sound } from '../../audio/synth.js';
@@ -212,7 +213,27 @@ export function* theJar(a, d) {
     fill(deep, (e += sim.dt));
     // something goes round under it
     const g = t * 7;
-    ring(d.pos.clone().add(vec3(cos(g) * 2, deep + 0.05, sin(g) * 2)), 0.8, 'venom', 0.4);
+    const w = d.pos.clone().add(vec3(cos(g) * 2, deep + 0.05, sin(g) * 2));
+    ring(w, 0.8, 'venom', 0.4);
+    // two eyes and a wake, just under the surface
+    for (const s of [-0.16, 0.16])
+      glow(vec3(w.x + cos(g) * s, deep + 0.12, w.z + sin(g) * s), 0.5, 'venom', 1);
+    for (let i = 0; i < 4; i++) {
+      const b = g - rand(0.1, 1.1);
+      puff(
+        d.pos.x + cos(b) * rand(1.7, 2.3),
+        deep + 0.05,
+        d.pos.z + sin(b) * rand(1.7, 2.3),
+        0,
+        rand(0.3, 1),
+        0,
+        0.5,
+        rand(0.08, 0.2),
+        PARTICLE.venom,
+        -1,
+      );
+    }
+    lamp(d.pos.clone().add(vec3(0, 3, -2.2)), 'venom', 60, 0.1);
     d.yawTo += 1.8 * sim.dt;
   });
   sound.music = 1;
@@ -241,7 +262,8 @@ export function* theJar(a, d) {
       hit(a, d, { dmg: 15, pow: 1 });
       arc(d.chest(), 2, 'venom', [rand(-1, 1), rand(6), 0], 0.25);
     }
-    yield* tween(0.13, () => fill(deep, (e += sim.dt)));
+    lamp(d.pos.clone().add(vec3(0, 3, -2.2)), 'venom', 70, 0.35);
+    yield* tween(0.27, () => fill(deep, (e += sim.dt)));
     yield* tween(0.1, (t) => {
       a.hov = -2.4 * t;
       fill(deep, (e += sim.dt));

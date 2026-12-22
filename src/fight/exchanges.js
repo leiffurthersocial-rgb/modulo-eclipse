@@ -293,6 +293,19 @@ export const EXCHANGES = {
     impact(0.06, '#ffffff');
     yield* tween(2.3 + over * 0.9, (t, e) => {
       uniforms.uVor.value = over * t;
+      // Whoever is losing it is pushed back and has to hold on with their whole body
+      for (const [f, s, v] of [
+        [a, 1 - m, -1],
+        [d, m, 1],
+      ]) {
+        const hard = s > 0.53;
+        if (hard != (f.poseName == 'brace')) f.pose(hard ? 'brace' : 'cast2', 160);
+        f.shakeT = 0.05;
+        if (!hard) continue;
+        f.pos.addScaledVector(n, v * (s - 0.5) * 2.4 * sim.dt);
+        if (random() < 0.6)
+          puff(f.pos.x, 0.1, f.pos.z, rand(-1, 1), rand(1, 2), rand(-1, 1), 0.6, 0.2, PARTICLE.dust, -2);
+      }
       m = t < 0.72 ? 0.5 + sin(e * 3.1) * 0.13 + noise(e * 5, 1) * 0.1 - 0.05 : lerp(m, 1, (t - 0.72) * 0.35);
       const x = pa.clone().lerp(pd, m),
         k = (0.24 + 0.05 * sin(e * 50)) * (1 + over * (0.6 + t));

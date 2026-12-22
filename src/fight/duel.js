@@ -1,7 +1,7 @@
 import { sfx } from '../audio/sfx.js';
 import { cam } from '../camera/director.js';
 import { shots } from '../camera/shots.js';
-import { PI, abs, clamp, hypot, max, min, pick, rand, random, vec3 } from '../core/math.js';
+import { PI, abs, clamp, hypot, max, min, pick, rand, random, smooth, vec3 } from '../core/math.js';
 import { settings } from '../core/settings.js';
 import { run, sim, tween, wait } from '../core/sim.js';
 import { COST, PLANS } from './brain.js';
@@ -22,7 +22,7 @@ import { afterimage } from '../fx/afterimage.js';
 import { blast } from '../fx/blast.js';
 import { ring } from '../fx/decals.js';
 import { glow } from '../fx/halos.js';
-import { PARTICLE } from '../fx/particles.js';
+import { PARTICLE, burst } from '../fx/particles.js';
 import { tag } from '../ui/hud.js';
 import { wave } from '../world/floor.js';
 // The fight itself. Two minds (brain.js) act at the same time, on their own clocks, and nothing here knows who will
@@ -125,7 +125,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     A.parry = A.stunned = 0;
     A.dazed = false;
     A.string = 0;
-    A.f.run = A.f.flip = 0;
+    A.f.run = A.f.flip = A.f.spin = 0;
     A.f.vis(true);
     A.vel.set(0, 0, 0);
   };
@@ -306,6 +306,8 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     });
     // Parried or answered: this generator has been replaced by then
     if (r == 'parry') return;
+    if (r == 'block') a.pose(w, 500);
+    else if (r != 'clash') a.follow(w, kind == 'light' ? 0.14 : 0.3);
     if (r == 'miss') {
       A.string = 0;
       A.doing.open = true;
@@ -520,8 +522,18 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     const me = A.doing;
     a.face(D.f.pos);
     a.pose('castW', 500);
-    yield* tween(0.26, (t) => glow(a.at(a.handR), 0.6 + t * 1.8, a.c, 0.7));
-    a.pose('cast', 2600);
+    const push = direction(a.pos, D.f.pos),
+      // In, then out: the whole body throws it
+      give = (d) => a.pos.copy(clampToArena(a.pos.clone().addScaledVector(push, d), 10)),
+      both = random() < 0.4;
+    yield* tween(0.26, (t) => {
+      glow(a.at(a.handR), 0.6 + t * 1.8, a.c, 0.7);
+      give(-1.6 * (1 - t) * sim.dt);
+      a.spin = (both ? 0 : -0.5) * smooth(t);
+    });
+    a.spin = 0;
+    a.pose(both ? 'cast2' : 'cast', 2600);
+    give(0.3);
     const other = D.doing;
     if (other?.kind == 'shoot' && !other.done && abs(other.lands - me.lands) < 0.3) {
       const list = fresh(SCENES.shots, A);
@@ -532,8 +544,11 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     }
     launchShot(A, a.at(a.handR), 1);
     a.ready.shoot = clockOf(a) + 1.6;
-    yield* wait(0.3);
-    a.pose('idle', 300);
+    a.follow('castW', 0.12);
+    burst(a.at(a.handR), 10, PARTICLE[a.c], 4, { size: 0.09, life: 0.35 });
+    // and it kicks
+    yield* tween(0.3, (t) => give(-3.4 * (1 - t) ** 2 * sim.dt));
+    a.pose('idle', 180);
   }
   const launchShot = (A, from, times) => {
     const a = A.f,
@@ -619,6 +634,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
   /** `ready`: in answer to a blow already on its way, not on a hunch. */
   const start = (A, o, ready) => {
     A.goal = null;
+    A.f.run = 0;
     if (ATTACKS.includes(o)) A.act = attack(A, o);
     else if (o == 'feint') A.act = feint(A);
     else if (o == 'block') A.act = guard(A, rand(0.3, 0.6));

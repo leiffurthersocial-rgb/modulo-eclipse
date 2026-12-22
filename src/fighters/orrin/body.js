@@ -4,7 +4,7 @@ const NIGHT = '#222c66';
 const NIGHT2 = '#303c86';
 const GOLD = '#b8893c';
 const GOLD2 = '#6e4e26';
-const IVORY = '#f4ecdc';
+const IVORY = '#d8cfbe';
 const MOON = '#c6d2ff';
 const SAND = MOON;
 
@@ -34,7 +34,7 @@ const ring = (v, r0, r1, z, c) => {
   return v;
 };
 
-// An astronomical clock that learned to fence: an hourglass for a waist, the heavens on its back
+// An astronomical clock that learned to fence: an hourglass for a waist, the hours on its back
 export function build(g, B) {
   // the lower bulb, and the skirt of the coat
   const p = disc(B(), 3, 3, 5.2, GOLD);
@@ -81,13 +81,15 @@ export function build(g, B) {
   };
   for (let y = 0; y < 11; y++) front(0, y, GOLD);
   // the day eye is a slit, the night eye a crescent
-  for (const x of [-3, -2]) front(x, 6, '#2a2030');
+  for (const x of [-3, -2]) front(x, 6, '#ffe2b0', 4);
   for (const [x, y] of [
-    [2, 7],
+    [2, 8],
+    [3, 8],
     [1, 7],
     [1, 6],
     [1, 5],
-    [2, 5],
+    [2, 4],
+    [3, 4],
   ])
     front(x, y, MOON, 5);
   // a sundial's blade in place of a hat
@@ -105,7 +107,7 @@ export function build(g, B) {
   );
   g(
     'fa',
-    disc(disc(B(), -2, 0, 3.2, cloth), -3, -3, 3.6, GOLD)
+    disc(disc(B(), -2, 0, 2.7, cloth), -3, -3, 3.1, GOLD)
       .cb(4, -7, -4, 4, IVORY)
       .cb(4, -10, -8, 4, IVORY)
       .box(-2, -8, -2, 1, -8, 1, GOLD2),
@@ -124,29 +126,13 @@ export function build(g, B) {
     B().box(-3, -6, 0, 2, 0, 0, (x, y, z) => (y == -6 ? GOLD : cloth(x, y + 40, z))),
   );
 
-  // On his back: the fixed dial of hours, a small eclipse for a sun, and the moon
+  // On his back: the fixed dial of hours, one bright ring round the head
   g(
     'dial',
-    ring(B(), 10.8, 14.8, 0, (q, a) =>
-      q > 14 ? GOLD : q < 11.7 ? GOLD2 : abs(((a * 24 + 0.5) % 1) - 0.5) < 0.09 ? MOON : NIGHT,
+    ring(B(), 11.6, 14.4, 0, (q, a) =>
+      q > 13.4 ? [MOON, 1.7] : abs(((a * 12 + 0.5) % 1) - 0.5) < 0.1 ? [MOON, 1.2] : undefined,
     ),
   );
-  const arm = (L) => B().box(-1, -3, 0, 0, L, 0, GOLD);
-  const sun = arm(9);
-  // black, with the light getting out round the edge
-  for (let x = -6; x < 6; x++)
-    for (let y = -6; y < 6; y++) {
-      const q = hypot(x + 0.5, y + 0.5);
-      if (q < 5.6) sun.box(x, y + 12, 0, x, y + 12, 1, q < 4 ? '#07070c' : MOON, q < 4 ? 0 : 2.4);
-    }
-  g('sun', sun);
-  const moon = arm(8);
-  for (let x = -3; x < 3; x++)
-    for (let y = -3; y < 3; y++)
-      for (let z = -2; z < 3; z++)
-        if (hypot(x + 0.5, y + 0.5, z) < 3)
-          x + y * 0.4 > 0.3 ? moon.set(x, y + 10, z, '#20243c') : moon.set(x, y + 10, z, MOON, 1.3);
-  g('moon', moon);
   // the twelve hours he has left
   g('drum', B().box(-1, -1, 0, 0, 0, 1, MOON, 2.6));
 

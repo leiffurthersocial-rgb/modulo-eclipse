@@ -91,7 +91,7 @@ export function hit(a, d, o = {}) {
   charge(d, q * 0.06);
   countHit(a);
   const kc = TINT[c];
-  d.m.u.uFlash.value.setRGB(...kc).multiplyScalar(0.6 + pow * 0.7);
+  d.m.u.uFlash.value.setRGB(...kc).multiplyScalar(0.45 + pow * 0.35);
   sim.stop = max(sim.stop, stop ?? [0.05, 0.09, 0.15, 0.24][min(3, pow | 0)] * a.mass ** 0.6);
   d.shakeT = 0.13 + pow * 0.05;
   shake(0.16 + pow * 0.17);
@@ -99,7 +99,7 @@ export function hit(a, d, o = {}) {
   screen.ca = max(screen.ca, 0.25 + pow * 0.35);
   burst(at, 14 + pow * 22, PARTICLE[c], 6 + pow * 3, { dir: n, size: 0.09 + pow * 0.03, life: 0.5 });
   burst(at, 6 + pow * 8, PARTICLE.gold, 9 + pow * 3, { dir: n, size: 0.05, life: 0.35, grav: -12 });
-  glow(at, 1.8 + pow * 1.1, c, 1.1, 0.14);
+  glow(at, 1.4 + pow * 0.7, c, 1.1, 0.14);
   lamp(at, c, 50 + 50 * pow, 0.22);
   KITS[c]?.onHit?.(at, n, pow);
   if (pow >= 3) uniforms.uFlare.value = settings.calm ? 0.3 : 1;
