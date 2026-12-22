@@ -45,6 +45,9 @@ export default {
     ],
     sway: 3.2,
   },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'cells',
+  weather: { kind: 'ember', rate: 50, from: 0.6, fall: 2.2, drift: 0.6, life: 2.6, size: 0.06 },
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
   mood: ['#1c0705', '#d9481a', '#3a0e08', '#ff9a4a', '#ffe0a0', '#ffab66', 4.4, '#c0785a', '#7a2a12', 1.5],
   poses: {

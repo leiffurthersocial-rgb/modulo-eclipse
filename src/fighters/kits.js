@@ -14,6 +14,12 @@ import { kit as morrow } from './morrow/kit.js';
 
 import { kit as ovo } from './ovo/kit.js';
 
+import { kit as nerin } from './nerin/kit.js';
+
+import { kit as yarrow } from './yarrow/kit.js';
+
+import { kit as orrin } from './orrin/kit.js';
+
 export const KITS = {
   volt: raika,
   shade: vesper,
@@ -22,4 +28,7 @@ export const KITS = {
   wind: suzu,
   blood: morrow,
   grav: ovo,
+  tide: nerin,
+  bloom: yarrow,
+  time: orrin,
 };

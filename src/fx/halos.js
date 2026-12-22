@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LIGHT } from './elements.js';
+import { TINT } from './elements.js';
 import { addFx, flush, instanced } from './instancing.js';
 
 // Soft halos
@@ -22,7 +22,7 @@ addFx(
 ).renderOrder = 5;
 
 export const glow = (p, size, c, a = 1, life = 0) => {
-  if (halos.length < SN) halos.push({ p: p.clone(), size, c: LIGHT[c], a, life, t: 0 });
+  if (halos.length < SN) halos.push({ p: p.clone(), size, c: TINT[c], a, life, t: 0 });
 };
 
 export function ageHalos(dt) {

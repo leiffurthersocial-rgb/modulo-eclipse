@@ -1,0 +1,54 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'time',
+  name: 'Orrin',
+  element: 'Time',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#dfe3ff',
+  light: [0.6, 0.66, 1],
+  scorch: '#aab4ff',
+  // Stats
+  reach: 2,
+  speed: 1.03,
+  power: 1,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.054,
+  leg: 20,
+  rim: '#4a4c7a',
+  gut: ['#ffd68a', 2.6],
+  alt: '#c88a6a',
+  rig: {
+    shoulder: 7,
+    weapon: 1,
+    halo: { count: 12, radius: 0.78, y: 12, z: -7, scale: [1.3, 0.8, 0.8], lossEvery: 90 },
+    cloth: [
+      { on: 'pel', x: -3, y: 2, z: -4, links: 4, length: 5.6 },
+      { on: 'pel', x: 3, y: 2, z: -4, links: 4, length: 5.6 },
+    ],
+  },
+  rough: 0.4,
+  // He moves the way a second hand does
+  bounce: { rate: 3.14, depth: 0.02 },
+  combo: ['sl', 'sl2', 'kick', 'sl', 'slam'],
+  projectile: { shape: 'javelin', size: 0.55, speed: 24, glow: 1 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [6, 6.2, 8],
+      [2.4, 2.6, 4.6],
+      [1.3, 0.95, 0.5],
+      [0.25, 0.2, 0.2],
+    ],
+  },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'rings',
+  weather: { kind: 'time', rate: 34, from: 3, fall: 0.15, life: 4, size: 0.06 },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#14141f', '#7d7a92', '#2c2b3c', '#c8c4cc', '#fff0cc', '#f0f0ff', 3.0, '#a8a8c4', '#3c3630', 1.3],
+  poses: {
+    idle: pose([0, -40, 0], [0, 38, 0], [-34, 0, 12], -30, [36, 0, 26], -90, [10, 6], 10, [-16, 7], 18),
+    win: pose([-4, 6, 0], [16, -6, 0], [10, 0, 18], -10, [-70, -40, 4], -84, [4, 5], 4, [-4, 5], 6),
+  },
+  glyph: ['..####..', '.#.##.#.', '#..##..#', '#..##..#', '#..###.#', '#......#', '.#....#.', '..####..'],
+};

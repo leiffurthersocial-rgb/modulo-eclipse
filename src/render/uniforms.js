@@ -15,6 +15,8 @@ export const uniforms = {
   uFlC: { value: color('#9fd8ff') },
   uVor: { value: 0 },
   uDark: { value: 0 },
+  // The corona flares when something lands really hard
+  uFlare: { value: 0 },
   uRune: { value: color('#ffb070') },
 };
 

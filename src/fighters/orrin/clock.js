@@ -1,0 +1,324 @@
+import * as THREE from 'three';
+import { sfx } from '../../audio/sfx.js';
+import { sound } from '../../audio/synth.js';
+import { shots } from '../../camera/shots.js';
+import {
+  PI,
+  abs,
+  atan2,
+  clamp,
+  cos,
+  easeIn,
+  easeOut,
+  floor,
+  hash,
+  hypot,
+  lerp,
+  max,
+  rand,
+  random,
+  sin,
+  smooth,
+  vec3,
+} from '../../core/math.js';
+import { run, sim, tween, wait } from '../../core/sim.js';
+import { parts } from '../../fight/Fighter.js';
+import { clampToArena, direction, hit, parried, strike } from '../../fight/combat.js';
+import { launch, ruin, summon } from '../../fight/finale.js';
+import { props, thing } from '../../fight/projectiles.js';
+import { afterimage } from '../../fx/afterimage.js';
+import { rubble } from '../../fx/debris.js';
+import { arc } from '../../fx/decals.js';
+import { glow } from '../../fx/halos.js';
+import { bolt } from '../../fx/lightning.js';
+import { PARTICLE, burst } from '../../fx/particles.js';
+import { scene } from '../../render/renderer.js';
+import { impact, warp } from '../../render/screen.js';
+import { Vox, mesh, voxMat } from '../../render/voxels.js';
+// The big clock, and what happens when it reaches twelve
+const V = 0.2;
+const rim = new Vox();
+for (let x = -25; x < 25; x++)
+  for (let y = -25; y < 25; y++) {
+    const q = hypot(x + 0.5, y + 0.5);
+    if (q > 24.6 || q < 15) continue;
+    const g = atan2(x + 0.5, y + 0.5),
+      h = (g / PI) * 6,
+      off = abs(h - Math.round(h)) * q * 0.52;
+    if (q > 22.8 || (q > 16 && q < 16.9))
+      rim.box(x, y, -1, x, y, 0, hash(x, y) > 0.7 ? '#8a6a38' : '#c8a05a', 0.25);
+    else if (q > 18 && q < 22 && off < (Math.round(h) % 3 ? 0.7 : 1.5))
+      rim.box(x, y, 0, x, y, 1, '#e8ecff', 1.7);
+  }
+const rimGeo = rim.geo(V);
+const hand = (L, w) => {
+  const v = new Vox();
+  for (let y = -4; y < L; y++) {
+    const q = y > L - 7 ? ((L - y) / 7) * (w + 1.5) : y > L - 10 ? w + 1.5 : w * 0.6;
+    for (let x = -4; x < 4; x++)
+      if (abs(x + 0.5) < max(0.6, q))
+        v.box(x, y, 0, x, y, 1, abs(x + 0.5) > q - 1 ? '#fff' : '#c8a05a', abs(x + 0.5) > q - 1 ? 1.4 : 0.3);
+  }
+  return v.geo(V);
+};
+const longGeo = hand(20, 1.8);
+const shortGeo = hand(13, 2.4);
+const clockMat = voxMat(V, { rough: 0.35, metal: 0.4, rim: '#8a90ff' });
+/** One huge hand for things that sweep or swing, 6.4 units long. */
+export const sweepGeo = hand(32, 2.2);
+export const sweepMat = clockMat;
+
+const state = (f) => ({ p: f.pos.clone(), y: f.yaw, c: f.cur.slice(), h: f.hov });
+/** Hold someone exactly as they are until `rp` is cleared. */
+export const hold = (f) => (f.rp = state(f));
+
+export function* twelfthHour(a, d) {
+  yield* summon(a, 'The Twelfth Hour', { pose: 'up1', time: 1.1, step: (t) => (a.sway = 1 + t * 10) });
+  const C = new THREE.Group(),
+    m = mesh(rimGeo, clockMat),
+    H = mesh(shortGeo, clockMat),
+    M = mesh(longGeo, clockMat),
+    c = vec3(0, 6, -8.5);
+  C.add(m, H, M);
+  H.position.z = 0.25;
+  M.position.z = 0.5;
+  C.position.copy(c);
+  scene.add(C);
+  props.push(C);
+  clockMat.u.uDis.value = 1;
+  clockMat.u.uDisC.value.setRGB(0.6, 0.66, 1);
+  const p0 = clampToArena(d.pos.clone(), 4.5);
+  d.pos.copy(p0);
+  shots.giant(vec3(0, 0, -2), 4.4, 0.2);
+  sfx.gong();
+  d.pose('guard', 200);
+  const set = (h) => {
+    H.rotation.z = -(h / 12) * PI * 2;
+    M.rotation.z = -h * PI * 2;
+  };
+  yield* tween(0.7, (t) => {
+    clockMat.u.uDis.value = 1 - t;
+    C.scale.setScalar(0.8 + 0.2 * t);
+    set(0);
+  });
+  clockMat.u.uDis.value = 0;
+  // an hour for every blow, each one sooner than the last
+  for (let i = 1; i < 12; i++) {
+    const T = lerp(0.34, 0.09, i / 11),
+      g = i * 2.45,
+      last = i == 11;
+    if (i == 3) shots.flurry(d);
+    if (i == 8) shots.giant(vec3(0, 0, -2), 4.2, -0.3);
+    afterimage(a, 0.55);
+    a.pos.copy(clampToArena(d.pos.clone().add(vec3(cos(g) * 1.9, 0, sin(g) * 1.9)), 10));
+    a.face(d.pos);
+    a.yaw = a.yawTo;
+    a.pose(['slW', 'sl2W', 'slamW'][i % 3]).snap();
+    a.pose(['sl', 'sl2', 'slam'][i % 3], 2600);
+    sfx.tick(1 + i * 0.05);
+    sfx.chime(500 + i * 40);
+    if (i % 4 == 3) {
+      d.face(a.pos);
+      parried(d, a, 0);
+    } else hit(a, d, { dmg: 8, pow: 0, quiet: 1 });
+    arc(d.chest(), 2.2, 'time', [rand(-1, 1), rand(6), rand(6)], 0.25);
+    yield* tween(T, (t) => set(i - 1 + easeOut(t)));
+    if (last) afterimage(a, 0.5);
+  }
+  // twelve
+  a.pos.copy(clampToArena(d.pos.clone().addScaledVector(direction(d.pos, a.pos), 2.6), 10));
+  a.face(d.pos);
+  a.pose('up1', 700);
+  d.pose('open', 900);
+  yield* tween(0.14, (t) => set(11 + t));
+  sfx.gong();
+  impact(0.08, '#ffffff');
+  warp(c, 2, 0.8);
+  rubble(d.pos, 40, 6, 9);
+  burst(d.chest(), 90, PARTICLE.time, 8, { size: 0.1, life: 2.5 });
+  yield* wait(0.16);
+  hold(d);
+  sim.world = 0;
+  sound.music = 0;
+  shots.bullet(a, d);
+  yield* tween(0.3, (t) => (screen.sat = 1 - t * 0.9));
+  // nothing moves but him, and he is in no hurry
+  a.pose('idle', 60);
+  const q0 = d.chest(),
+    B = [],
+    g0 = atan2(a.pos.z - d.pos.z, a.pos.x - d.pos.x),
+    N = 12;
+  const walk = tween(2.1, (t, e) => {
+    const g = g0 + t * PI * 2 * 0.92;
+    a.pos.set(d.pos.x + cos(g) * 2.9, 0, d.pos.z + sin(g) * 2.9);
+    a.yawTo = -g + PI;
+    a.run = e * 5;
+    if (B.length < N && t > (B.length + 0.5) / N) {
+      const o = thing(parts.time.wpn, a.m),
+        h = (B.length % 3) * 0.75 - 0.6;
+      o.scale.setScalar(0.85);
+      o.position.set(q0.x + cos(g) * 2.7, q0.y + h, q0.z + sin(g) * 2.7);
+      o.lookAt(q0);
+      B.push(o);
+      sfx.tick(0.8 + B.length * 0.06);
+      a.pose(B.length % 2 ? 'cast' : 'castW', 500);
+    }
+  });
+  yield* walk;
+  a.run = 0;
+  a.pos.copy(clampToArena(d.pos.clone().add(vec3(cos(g0) * 4.2, 0, sin(g0) * 4.2)), 10));
+  a.yawTo = atan2(a.pos.x - d.pos.x, a.pos.z - d.pos.z);
+  a.pose('win', 160);
+  shots.beyond(a, d);
+  yield* wait(0.75);
+  // he snaps his fingers
+  sfx.tick(1.4);
+  sim.world = 1;
+  sound.music = 1;
+  screen.sat = 1;
+  d.rp = null;
+  d.pose('open', 900);
+  const from = B.map((o) => o.position.clone());
+  yield* tween(0.1, (t) => B.forEach((o, i) => o.position.lerpVectors(from[i], q0, t * 0.8)), easeIn);
+  sfx.slice();
+  for (let i = 0; i < 6; i++) arc(q0, 3, 'time', [rand(6), rand(6), rand(6)], 0.4);
+  B.forEach((o) => o.removeFromParent());
+  sim.slowTo = 0.4;
+  const n = direction(a.pos, d.pos);
+  ruin(a, d, d.pos.clone(), 188, { frame: '#f4f4ff' });
+  launch(d, n.x * 6, 9, n.z * 6);
+  yield* tween(0.8, (t) => {
+    if (t > 0.35) sim.slowTo = 1;
+    clockMat.u.uDis.value = t;
+    set(12 + t * t * 3);
+  });
+  sim.slowTo = 1;
+  C.removeFromParent();
+  clockMat.u.uDis.value = 0;
+  a.sway = 0;
+  a.pose('idle', 150);
+  yield* wait(0.3);
+}
+
+export function* onceMore(a, d) {
+  yield* summon(a, 'Once More, From the Start', {
+    pose: 'win',
+    time: 1.1,
+    step: (t, e) => (a.sway = -e * 6),
+  });
+  const F = [],
+    marks = [];
+  let rec = true;
+  a.pos.copy(clampToArena(d.pos.clone().addScaledVector(direction(d.pos, a.pos), 5), 9.5));
+  a.face(d.pos);
+  shots.wide(a, d);
+  yield* wait(0.2);
+  run(
+    (function* () {
+      while (rec) {
+        F.push([state(a), state(d)]);
+        yield;
+      }
+    })(),
+  );
+  // an ordinary beating, the first time
+  for (let i = 0; i < 4; i++) {
+    marks.push(F.length + 4);
+    yield* strike(a, d, a.K.combo[i], { dmg: 6, pow: 1, rest: 0.09 });
+  }
+  a.pose('upper', 2200);
+  marks.push(F.length);
+  hit(a, d, { dmg: 8, pow: 2, react: ['fly'] });
+  d.air = true;
+  const y = d.pos.clone(),
+    n = direction(a.pos, d.pos);
+  yield* tween(0.5, (t) => {
+    d.pos.set(y.x + n.x * t * 2.5, sin(t * PI * 0.5) * 2.4, y.z + n.z * t * 2.5);
+    d.pose('fly', 300);
+  });
+  rec = false;
+  const play = (u) => {
+    const f = F[clamp(floor(u * F.length), 0, F.length - 1)];
+    a.rp = f[0];
+    d.rp = f[1];
+  };
+  // back, and again, and again; it hurts every time
+  for (let r = 0; r < 3; r++) {
+    sfx.tick(0.7);
+    sfx.whoosh(1);
+    a.sway = -22;
+    if (r == 1) shots.lock(a, d);
+    else shots.flurry(d);
+    let k = 0;
+    yield* tween(0.62 - r * 0.14, (t, e) => {
+      play(1 - smooth(t));
+      screen.sat = 0.25;
+      screen.ca = max(screen.ca, 0.8);
+      sim.world = 0.2;
+      if (e > k * 0.12) {
+        k++;
+        afterimage(d, 0.3, 'time');
+        afterimage(a, 0.3);
+        sfx.tick(1.5 - t * 0.6);
+      }
+    });
+    screen.sat = 1;
+    sim.world = 1;
+    a.sway = 18;
+    if (r == 2) break;
+    let j = 0;
+    yield* tween((F.length / 60) * (r ? 0.36 : 0.6), (t) => {
+      play(t);
+      if (j < marks.length && t * F.length > marks[j]) {
+        j++;
+        hit(a, d, { dmg: 6 + r * 2, pow: 1 });
+        arc(d.chest(), 2.2 + r * 0.5, 'time', [rand(-1, 1), rand(6), rand(6)], 0.25);
+      }
+    });
+  }
+  // the last time he does it differently
+  play(0);
+  a.rp = d.rp = null;
+  d.air = false;
+  d.pos.y = 0;
+  d.pose('winded', 300);
+  sound.music = 0;
+  a.pose('slW', 260);
+  a.face(d.pos);
+  shots.beyond(a, d);
+  sfx.charge(0.6);
+  yield* tween(0.65, (t) => {
+    glow(a.at(a.handR), 0.8 + t * 3, 'time', 0.8);
+    screen.sat = 1 - t * 0.6;
+    // every blow so far, gathered in one hand
+    if (random() < 0.4)
+      bolt(a.at(a.handR), a.at(a.handR).add(vec3(rand(-1.5, 1.5), rand(0, 2), rand(-1.5, 1.5))), {
+        w: 0.03,
+        life: 0.12,
+        c: 'time',
+      });
+  });
+  screen.sat = 1;
+  sound.music = 1;
+  const m = direction(a.pos, d.pos),
+    to = clampToArena(d.pos.clone().addScaledVector(m, 3), 11),
+    q = a.pos.clone();
+  a.pose('sl', 2600);
+  sfx.slice();
+  for (let i = 0; i < 6; i++) {
+    a.pos.lerpVectors(q, to, (i + 1) / 6);
+    afterimage(a, 0.7);
+    yield* wait(0.012);
+  }
+  screen.split = 0.9;
+  sim.slowTo = 0.3;
+  yield* wait(0.13);
+  sim.slowTo = 1;
+  ruin(a, d, d.pos.clone(), 176, { frame: '#f4f4ff' });
+  launch(d, m.x * 5, 10, m.z * 5);
+  a.pose('win', 160);
+  yield* tween(0.5, (t) => (screen.split = 0.9 * (1 - t)));
+  a.sway = 0;
+  yield* wait(0.4);
+  a.pose('idle', 150);
+}

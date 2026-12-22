@@ -255,6 +255,37 @@ export const shots = {
       14,
     );
   },
+  // A fast swing round a moment that hangs in the air
+  bullet(a, d) {
+    const g0 = rand(-0.9, 0.2);
+    setShot(
+      (p, l, t) => {
+        const m = midpoint(a, d),
+          g = g0 + t * 1.5,
+          r = (4.3 + a.pos.distanceTo(d.pos) * 0.35) * portrait();
+        l.copy(m).y += 1.2;
+        p.set(m.x + sin(g) * r, m.y + 0.9, m.z + cos(g) * r);
+        return 42;
+      },
+      true,
+      12,
+      [a, d],
+    );
+  },
+  // Low and wide, for things much larger than the fighters
+  giant(p0, h = 4, g0 = 0.35) {
+    const q = p0.clone();
+    setShot(
+      (p, l, t) => {
+        l.set(q.x * 0.6, h, q.z * 0.6);
+        const g = g0 - t * 0.09;
+        p.set(sin(g) * 12.2 * portrait(), 0.9 + t * 0.35, cos(g) * 12.2 * portrait());
+        return 60;
+      },
+      true,
+      6,
+    );
+  },
   arrive(f) {
     const s = f === left ? 1 : -1;
     setShot(

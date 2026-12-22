@@ -60,10 +60,11 @@ export const projectileMaterial = Object.fromEntries(
 );
 
 export function* shot(a, d, from, o = {}) {
-  // a projectile; o.miss sends it past
-  const s = o.s || 1,
-    obj = thing(PROJECTILE_SHAPE[a.K.projectile.shape], projectileMaterial[a.c]);
-  obj.scale.setScalar(a.K.projectile.size * s);
+  // a projectile; o.miss sends it past, o.skin gives it someone else's look, o.then replaces the hit
+  const K = (o.skin || a).K,
+    s = o.s || 1,
+    obj = thing(PROJECTILE_SHAPE[K.projectile.shape], projectileMaterial[K.id]);
+  obj.scale.setScalar(K.projectile.size * s);
   obj.castShadow = false;
   const p = from.clone(),
     t = o.to || d.chest();
@@ -71,8 +72,8 @@ export function* shot(a, d, from, o = {}) {
   const dir = t.clone().sub(p),
     L = dir.length();
   dir.normalize();
-  const sp = o.sp || a.K.projectile.speed;
-  sfx.shot(a.c);
+  const sp = o.sp || K.projectile.speed;
+  sfx.shot(K.id);
   let q = 0;
   const end = o.miss ? L + 7 : L,
     side = vec3(-dir.z, 0, dir.x).multiplyScalar(o.curve || 0);
@@ -84,7 +85,7 @@ export function* shot(a, d, from, o = {}) {
       .addScaledVector(dir, q)
       .addScaledVector(side, sin(min(1, q / L) * PI));
     obj.lookAt(tmp.copy(obj.position).add(dir));
-    if (a.K.projectile.spins) obj.rotateZ(q * 2.2);
+    if (K.projectile.spins) obj.rotateZ(q * 2.2);
     const e = obj.position;
     for (let i = 0; i < 4; i++)
       puff(
@@ -96,27 +97,28 @@ export function* shot(a, d, from, o = {}) {
         -dir.z * 2,
         rand(0.25, 0.6),
         0.13 * s,
-        a.K.smoky && i % 2 ? PARTICLE.void : PARTICLE[a.c],
+        K.smoky && i % 2 ? PARTICLE.void : PARTICLE[K.id],
         1,
       );
-    glow(e, 1.7 * s, a.c, 0.7);
+    glow(e, 1.7 * s, K.id, 0.7);
     if (e.y < 0.1) break;
   }
   scene.remove(obj);
+  if (o.then) return o.then(obj.position);
   if (o.miss) {
     const e = obj.position;
     if (hypot(e.x, e.z) < 12) {
-      blast(e.clone().setY(max(0.1, e.y)), a.c, 0.6);
+      blast(e.clone().setY(max(0.1, e.y)), K.id, 0.6);
       if (e.y < 1) {
-        crater(e.x, e.z, 0.9, 0.14, 1, SCORCH[a.c]);
+        crater(e.x, e.z, 0.9, 0.14, 1, SCORCH[K.id]);
         rubble(e, 8);
       }
       sfx.boom(0.4);
       shake(0.15);
     }
   } else {
-    blast(obj.position, a.c, 0.55 * s);
-    hit(a, d, { dmg: 26, pow: 1, ...o.hit });
+    blast(obj.position, K.id, 0.55 * s);
+    hit(a, d, { dmg: 26, pow: 1, c: K.id, ...o.hit });
   }
 }
 
@@ -138,4 +140,4 @@ const crescent = (() => {
   return g;
 })();
 
-const PROJECTILE_SHAPE = { volt: javelinGeo, ice: javelinGeo, wind: crescent, blood: crescent };
+const PROJECTILE_SHAPE = { orb: orbGeo, javelin: javelinGeo, crescent };

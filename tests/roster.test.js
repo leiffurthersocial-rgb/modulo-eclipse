@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { POSE } from '../src/fight/poses.js';
+import { reactionName } from '../src/fight/pairs.js';
 import { ROSTER } from '../src/fighters/roster.js';
 
 const fighters = Object.values(ROSTER);
@@ -20,9 +21,24 @@ describe('roster', () => {
     for (const stop of f.particle.ramp) expect(stop).toHaveLength(3);
     expect(['orb', 'javelin', 'crescent']).toContain(f.projectile.shape);
     expect(f.combo).toHaveLength(5);
+    expect(['cells', 'flow', 'rings', 'facets', 'strands']).toContain(f.ward);
+    expect(f.weather.rate).toBeGreaterThan(0);
     // 8 rows of 8, drawn as the picker icon
     expect(f.glyph).toHaveLength(8);
     for (const row of f.glyph) expect(row).toMatch(/^[.#]{8}$/);
+  });
+
+  it('names a reaction for every pair of elements, in either order', () => {
+    const ids = fighters.map((f) => f.id),
+      names = [];
+    ids.forEach((a, i) => {
+      for (const b of ids.slice(i + 1)) {
+        expect(reactionName(a, b), `${a} and ${b}`).toBeTruthy();
+        expect(reactionName(b, a)).toBe(reactionName(a, b));
+        names.push(reactionName(a, b));
+      }
+    });
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it('uses the same layout for every pose', () => {

@@ -42,6 +42,9 @@ export default {
     sway: 9,
     flicker: true,
   },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'strands',
+  weather: { kind: 'volt', rate: 26, from: 5, fall: -2, drift: 1, life: 1.2, size: 0.05 },
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
   mood: ['#050d18', '#1f5672', '#0e2230', '#7cc4d8', '#d8f6ff', '#bfeaff', 3.6, '#7fb0d0', '#16303c', 1.3],
   poses: {

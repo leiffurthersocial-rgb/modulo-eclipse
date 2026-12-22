@@ -1,3 +1,4 @@
+import { settings } from '../core/settings.js';
 import { EXCHANGES } from './exchanges.js';
 import { Fighter } from './Fighter.js';
 import { KITS } from '../fighters/kits.js';
@@ -5,11 +6,12 @@ import { LIGHT } from '../fx/elements.js';
 import { PARTICLE, attractor } from '../fx/particles.js';
 import { apart, unbind } from './unbound.js';
 import { beams } from '../fx/decals.js';
-import { call, callName, cine, hud, tally } from '../ui/hud.js';
+import { call, callName, cine, endCombo, hud, tally } from '../ui/hud.js';
 import { cam } from '../camera/director.js';
-import { direction, recover } from './combat.js';
+import { dash, direction, evade, recover } from './combat.js';
 import { healFloor } from '../world/floor.js';
 import { impact, screen } from '../render/screen.js';
+import { deal } from './deck.js';
 import { max, min, pick, rand, random, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
 import { next, save, score } from './match.js';
@@ -52,14 +54,14 @@ export function* bout(ka, kb) {
   recorder.f.length = recorder.ev.length = 0;
   attractor.on = 0;
   screen.hole = null;
-  Object.assign(sim, { slowTo: 1, slow: 1, stop: 0 });
-  Object.assign(screen, { split: 0, dof: 0, impact: 0 });
-  uniforms.uDark.value = uniforms.uVor.value = 0;
+  Object.assign(sim, { slowTo: 1, slow: 1, stop: 0, world: 1 });
+  Object.assign(screen, { split: 0, dof: 0, impact: 0, sat: 1 });
+  uniforms.uDark.value = uniforms.uVor.value = uniforms.uFlare.value = 0;
   setMood('dusk', 2);
   cine(false);
   document.body.classList.add('intro');
-  left = new Fighter(ka, { en: rand(10, 40) });
-  right = new Fighter(kb, { alt: ka == kb, en: rand(10, 40) });
+  left = new Fighter(ka, { en: rand(20) });
+  right = new Fighter(kb, { alt: ka == kb, en: rand(20) });
   left.vis(false);
   right.vis(false);
   hud(true);
@@ -73,7 +75,7 @@ export function* bout(ka, kb) {
   music(1);
   yield* wait(1);
   let lt = null,
-    last = '',
+    recent = [],
     lastA = null,
     streak = 0,
     n = 0;
@@ -81,28 +83,44 @@ export function* bout(ka, kb) {
     // Momentum swings toward whoever is behind, so bouts stay close without being fixed
     const edge = (right.hp - left.hp) / 2600;
     let a = random() < 0.5 + edge ? left : right;
-    if (a === lastA && ++streak > 2) {
+    // The settings panel can ask for a certain move
+    const order = sim.force;
+    if (!settings.repeat) sim.force = null;
+    if (order) a = order.side ? right : left;
+    else if (a === lastA && ++streak > 2) {
       a = other(a);
       streak = 0;
     } else if (a !== lastA) streak = 0;
     lastA = a;
     const d = other(a);
     n++;
-    const full = [a, d].find((f) => f.en >= 100 && n > 2);
+    const full = order ? order.list == 'ultimates' && a : [a, d].find((f) => f.en >= 100 && n > 2);
     const low = [a, d].find((f) => f.hp < 330 && !f.unb && f.hp > 0);
     recorder.on = 1;
     recorder.ult = !!full;
-    if (low && !full) {
+    if (low && !full && !order) {
       apart(low);
       yield* unbind(low);
     }
     if (full) {
-      full.en = 0;
-      apart(full);
-      yield* KITS[full.c].ultimate(full, other(full));
-      yield* recover(other(full));
+      const o = other(full);
+      if (o.en >= 100 && !order) {
+        // Both are ready at once: everything they have, in one collision
+        full.en = o.en = 0;
+        full.ults++;
+        o.ults++;
+        apart(full);
+        yield* EXCHANGES.beams(a, d, { over: true });
+      } else {
+        full.en = 0;
+        full.ults++;
+        apart(full);
+        const list = KITS[full.c].ultimates;
+        yield* list[(order?.i ?? deal(full.c + ' ultimate', list.length)) % list.length](full, o);
+      }
+      yield* together(recover(left), recover(right));
       cine(false);
-      setMood(full.hp > 0 ? 'dusk' : 'dusk', 0.8);
+      setMood('dusk', 0.8);
     } else {
       let W = [
           ['rush', 3],
@@ -112,9 +130,16 @@ export function* bout(ka, kb) {
           ['beams', n > 3 ? 1.3 : 0],
           ['vanish', 1.5],
           ['counter', 1.8],
-          ['special', n > 1 ? 3.4 : 0],
-          ['chase', 2.6],
-        ].filter((q) => q[0] != last),
+          ['special', n > 1 ? 4.6 : 0],
+          ['chase', 2.4],
+          ['parry', 2.2],
+          ['weave', 1.9],
+          ['deflect', 1.8],
+          ['ward', n > 2 ? 1.6 : 0],
+          ['grapple', 2],
+          ['barrage', 1.8],
+          ['cross', 1.6],
+        ].filter((q) => !recent.includes(q[0])),
         r = random() * W.reduce((s, q) => s + q[1], 0),
         b = W[0][0];
       for (const q of W) {
@@ -123,23 +148,21 @@ export function* bout(ka, kb) {
           break;
         }
       }
-      if (sim.force) {
-        b = sim.force;
-        sim.force = null;
-      }
-      last = b;
-      if (b != 'beams' && b != 'clash' && b != 'vanish') shots.auto(a, d);
-      yield* EXCHANGES[b](a, d, { block: random() < 0.4 });
+      if (order) b = order.list == 'specials' ? 'special' : order.i;
+      recent.push(b);
+      if (recent.length > (b == 'special' ? 3 : 4)) recent.shift();
+      endCombo();
+      if (!['beams', 'clash', 'vanish', 'ward', 'cross'].includes(b)) shots.auto(a, d);
+      if (order?.list == 'specials') {
+        const list = KITS[a.c].specials;
+        yield* list[order.i % list.length](a, d);
+      } else yield* EXCHANGES[b](a, d, { block: random() < 0.4 });
       if (d.hp > 0)
         yield* together(
           recover(d),
           (function* () {
             yield* wait(0.1);
-            if (a.air) {
-              a.air = false;
-              a.pos.y = 0;
-            }
-            a.pose('idle', 160);
+            yield* recover(a);
           })(),
         );
     }
@@ -148,8 +171,11 @@ export function* bout(ka, kb) {
     shots.auto(a, d);
     a.pose('idle', 150);
     d.pose('idle', 150);
+    if (random() < 0.3) yield* manners(a, d);
     const w = rand(0.35, 1),
-      s = pick([-1, 1]);
+      // Round each other, straight in, or a wary step back
+      s = pick([-1, 1]),
+      z = pick([0, 0, 0.9, -0.7]);
     yield* tween(w, (_, e) => {
       const q = min(0.05, max(0, e - (lt ?? 0)));
       lt = e;
@@ -157,13 +183,25 @@ export function* bout(ka, kb) {
         const o = other(f),
           m = direction(f.pos, o.pos);
         f.face(o.pos);
-        f.pos.x += -m.z * s * q * 1.1;
-        f.pos.z += m.x * s * q * 1.1;
+        const y = o.pos.distanceTo(f.pos) > 3 || z < 0 ? z : 0;
+        f.pos.x += (-m.z * s * 1.1 + m.x * y) * q;
+        f.pos.z += (m.x * s * 1.1 + m.z * y) * q;
       }
     });
     lt = null;
   }
   yield* finish(left.hp > 0 ? left : right);
+}
+
+// What they do with a free moment depends on how the fight is going
+function* manners(a, d) {
+  if (d.hp < 300) d.pose('winded', 90);
+  if (a.hp > d.hp + 120) a.pose('taunt', 130);
+  else if (a.pos.distanceTo(d.pos) < 3) yield* dash(d, evade(d, a), { look: a.pos });
+  else a.pose('guard', 130);
+  yield* wait(0.5);
+  a.pose('idle', 130);
+  d.pose('idle', 130);
 }
 
 function* finish(w) {
@@ -176,14 +214,19 @@ function* finish(w) {
   sfx.boom(1);
   yield* wait(0.35);
   sim.slowTo = 0.6;
-  yield* waitUntil(() => !l.free, 1.4);
-  l.air = false;
+  // They fade in whatever position the last blow left them, once they have come down
+  if (l.pos.y > 0.05 && !l.free) {
+    l.free = l.air = true;
+    l.v.set(0, 0, 0);
+  }
+  yield* waitUntil(() => !l.free, 3);
+  l.fallen = true;
+  l.free = l.air = false;
   l.pos.y = 0;
-  l.pose('down', 200);
   yield* wait(0.35);
   sim.slowTo = 1;
   recorder.on = 0;
-  if (!recorder.ult) yield* replay(w, l);
+  if (!recorder.ult && settings.replays) yield* replay(w, l);
   l.m.u.uDisC.value.setRGB(...LIGHT[w.c]);
   sfx.dissolve();
   yield* tween(1.5, (t) => {

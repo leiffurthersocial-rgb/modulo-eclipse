@@ -1,3 +1,4 @@
+import { Trail } from '../fx/trails.js';
 import { sim } from '../core/sim.js';
 import * as THREE from 'three';
 import { DN, debris, rubble } from '../fx/debris.js';
@@ -84,6 +85,14 @@ export class Fighter {
       bob: 0,
       ft: [{ t: 1 }, { t: 1 }],
       lost: 0,
+      // Turns head over heels, for flips
+      flip: 0,
+      // Beaten and on the floor: nothing moves them out of the pose they landed in
+      fallen: false,
+      // Set while they mean to land on their feet
+      tech: 0,
+      // Ultimates used this bout; each makes the next one slower to charge
+      ults: 0,
       own: [],
     });
     const G = (parts[kind] ??= buildParts(kind)),
@@ -180,15 +189,36 @@ export class Fighter {
     this.poseName = 'idle';
     this.bones = [b.pel, b.tor, b.hd, b.ra, b.re, b.la, b.le, b.rl, b.rk, b.ll, b.lk];
     scene.add(this.root);
+    this.trails = this.limbTrails();
     this.update(0.001);
   }
+  // Weapons trail along their whole length, bare hands and feet leave a narrow streak
+  limbTrails() {
+    const s = this.K.scale,
+      T = [],
+      limb = (node, y) => T.push(new Trail(node, vec3(0, y - 2.6 * s, 0), vec3(0, y + 2.6 * s, 0), this.c));
+    if (this.scy) {
+      let tip = vec3();
+      for (const q of this.scy.geometry.pts) if (tmp.set(...q).lengthSq() > tip.lengthSq()) tip.copy(tmp);
+      const base = tip.clone().multiplyScalar(0.45);
+      T.push(new Trail(this.handR, tip, base, this.c));
+      if (this.K.rig.weapon == 2) T.push(new Trail(this.handL, tip, base, this.c));
+    } else {
+      limb(this.handR, 0);
+      limb(this.handL, 0);
+    }
+    limb(this.b.rk, -this.sl * s);
+    return T;
+  }
   pose(n, k = 420) {
+    if (this.fallen) return this;
     this.poseName = n;
     this.tgt = this.K.poses[n] || POSE[n];
     this.k = k;
     return this;
   }
   face(p) {
+    if (this.fallen) return this;
     this.yawTo = atan2(p.x - this.pos.x, p.z - this.pos.z);
     return this;
   }
@@ -301,9 +331,11 @@ export class Fighter {
       E = (o, i, z) => o.rotation.set(c[i] * RAD, c[i + 1] * RAD, c[i + 2] * RAD * z),
       t = sim.time + (this.K.phase || 0),
       calmP = this.poseName == 'idle' || this.poseName == 'win',
-      br = calmP ? sin(t * 2.6) : 0;
+      // Breath gets heavy and the back bends as health runs out
+      tired = this.ghost ? 0 : clamp((420 - this.hp) / 420),
+      br = calmP ? sin(t * (2.6 + tired * 2.6)) * (1 + tired * 1.6) : 0;
     E(R.tor, 0, 1);
-    R.tor.rotation.x += br * 0.035;
+    R.tor.rotation.x += br * 0.035 + (this.poseName == 'idle' ? tired * 0.24 : 0);
     E(R.hd, 3, 1);
     R.hd.rotation.x -= br * 0.03;
     R.ra.rotation.set(c[6] * RAD + br * 0.05, c[7] * RAD, -c[8] * RAD);
@@ -364,7 +396,7 @@ export class Fighter {
           clamp(atan2(h, hypot(o.pos.x - this.pos.x, o.pos.z - this.pos.z) + 0.5), -0.6, 0.7) * 0.7;
     }
     this.hip.position.y = hy + this.hov;
-    this.hip.rotation.set(c[20] * RAD, c[21] * RAD + this.spin, c[22] * RAD);
+    this.hip.rotation.set(c[20] * RAD + this.flip, c[21] * RAD + this.spin, c[22] * RAD);
     const jx = this.shakeT > 0 ? rand(-0.05, 0.05) : 0;
     this.shakeT -= dt;
     this.root.position.set(this.pos.x + jx, this.pos.y, this.pos.z + jx);
@@ -399,6 +431,14 @@ export class Fighter {
     if (this.dr) this.dr.rotation.z += dt * (this.sway || 0.5);
     const u = this.m.u;
     u.uFlash.value.multiplyScalar(exp(-dt * 16));
+    if (dt > 0) {
+      this.root.updateMatrixWorld();
+      const shown = this.root.visible && u.uDis.value < 0.5;
+      for (const q of this.trails) q.update(dt, shown);
+      // Badly hurt: what burns inside leaks out
+      if (shown && tired > 0.25 && random() < tired * dt * 26)
+        this.shed(1, random() < 0.6 ? PARTICLE[this.c] : PARTICLE.dust, 0.3, 0.7, 1.1, 0.8);
+    }
     // aura
     if (this.root.visible && u.uDis.value < 0.4 && dt > 0) {
       this.root.updateMatrixWorld();
@@ -412,7 +452,19 @@ export class Fighter {
       h = hypot(this.v.x, this.v.z);
     this.free = false;
     this.air = false;
+    if (this.tech && this.hp > 0) {
+      // On their feet, sliding to a stop
+      this.tech = this.flip = 0;
+      this.pose('crouch', 900);
+      this.slide = 0.35;
+      burst(vec3(this.pos.x, 0.1, this.pos.z), 22, PARTICLE.dust, 4, { size: 0.26, life: 0.9, grav: -1 });
+      wave(this.pos, 0.12);
+      sfx.thud(0.5);
+      return;
+    }
+    this.tech = this.flip = 0;
     this.pose('down', 260);
+    if (this.hp <= 0) this.fallen = true;
     this.slide = 0.7 + h * 0.03;
     if (f > 5) {
       const s = clamp(f / 16, 0.35, 1.3);
@@ -431,6 +483,7 @@ export class Fighter {
   free_() {
     scene.remove(this.root);
     this.m.dispose();
+    this.trails.forEach((q) => q.dispose());
     this.own.forEach((g) => g.dispose());
   }
   // Feet stay where they were put and take real steps when the body moves off them

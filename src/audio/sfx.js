@@ -18,6 +18,41 @@ export const sfx = {
     tone(1390, 1300, 0.3, 0.09, { type: 'triangle' });
     noiseBurst(4000, 1800, 0.06, 0.32);
   },
+  parry(big) {
+    for (const [f, v] of [
+      [2100, 0.16],
+      [3170, 0.1],
+      [4730, 0.06],
+    ])
+      tone(f * rand(0.96, 1.04), f * 0.97, 0.25 + big * 0.6, v * (1 + big * 0.7), { type: 'triangle' });
+    noiseBurst(6500, 3000, 0.05, 0.4, { q: 2 });
+    if (big) tone(120, 40, 0.4, 0.6);
+  },
+  splash(p) {
+    noiseBurst(2600, 300, 0.7 * p, 0.5 * p, { type: 'lowpass', a: 0.03 });
+    noiseBurst(5200, 1400, 0.4, 0.22 * p, { q: 0.8, a: 0.05 });
+    tone(160, 50, 0.4, 0.35 * p);
+  },
+  tick(p = 1) {
+    tone(2400, 2300, 0.04, 0.22 * p, { type: 'square' });
+    noiseBurst(6000, 5000, 0.02, 0.3 * p, { q: 4 });
+  },
+  chime(f = 660) {
+    for (const [k, v] of [
+      [1, 0.2],
+      [2.76, 0.1],
+      [5.4, 0.05],
+    ])
+      tone(f * k, f * k * 0.995, 1.6, v);
+  },
+  rustle(p) {
+    for (let i = 0; i < 5; i++)
+      noiseBurst(rand(1800, 4200), rand(900, 2000), rand(0.06, 0.18), 0.16 * p, { q: 1.6, t: i * 0.04 });
+  },
+  heart(p) {
+    tone(72, 34, 0.22, p);
+    tone(60, 30, 0.26, p * 0.75, { t: 0.17 });
+  },
   thud(p) {
     tone(95, 28, 0.35, 0.8 * p + 0.1);
     noiseBurst(420, 80, 0.3, 0.45 * p, { type: 'lowpass' });

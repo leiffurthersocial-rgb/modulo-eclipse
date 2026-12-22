@@ -1,6 +1,6 @@
 # Modulo Eclipse
 
-A voxel fighting spectacle that runs itself in the browser. Pick two of seven elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
+A voxel fighting spectacle that runs itself in the browser. Pick two of ten elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
 
 ![Kiln's First Kiln Dragon circling the arena](docs/media/dragon.jpg)
 
@@ -9,15 +9,22 @@ A voxel fighting spectacle that runs itself in the browser. Pick two of seven el
 
 ## The fighters
 
-| Fighter | Element   | Style                                                 | Ultimate                 |
-| ------- | --------- | ----------------------------------------------------- | ------------------------ |
-| Raika   | Lightning | Turns into a bolt to move, thunder drums on the back  | Eight Drums Break Heaven |
-| Vesper  | Shadow    | Sinks through the floor, throws a scythe that returns | The Long Night           |
-| Kiln    | Fire      | A magma brute who moves like a rocket                 | First Kiln Dragon        |
-| Sival   | Ice       | Skates in on frost with a glacier greatsword          | Absolute Winter          |
-| Suzu    | Wind      | Straw hat, twin fans, curving flights                 | Eye of the Storm         |
-| Morrow  | Blood     | Travels as red threads, heals by landing hits         | Harvest of the Red Moon  |
-| Ovo     | Gravity   | A floating stone golem                                | Collapse                 |
+| Fighter | Element   | Style                                                  | Ultimates                                                 |
+| ------- | --------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| Raika   | Lightning | Turns into a bolt to move, thunder drums on the back   | Eight Drums Break Heaven, The Sky Lets Go of Its Dog      |
+| Vesper  | Shadow    | Sinks through the floor, throws a scythe that returns  | The Long Night, Your Own Shadow                           |
+| Kiln    | Fire      | A magma brute who moves like a rocket                  | First Kiln Dragon, Caldera                                |
+| Sival   | Ice       | Skates in on frost with a glacier greatsword           | Absolute Winter, The Glacier Draws Its Sword              |
+| Suzu    | Wind      | Straw hat, twin fans, curving flights                  | Eye of the Storm, A Thousand Paper Sparrows               |
+| Morrow  | Blood     | Travels as red threads, heals by landing hits          | Harvest of the Red Moon, The Second Heart                 |
+| Ovo     | Gravity   | A floating stone golem                                 | Collapse, Moonfall                                        |
+| Nerin   | Water     | A diver under a jellyfish bell, falls apart into water | "High Tide, No Shore", Something Older Than the Sea       |
+| Yarrow  | Bloom     | A puppet without strings, swings on vines              | A Hundred Springs at Once, Please Do Not Feed the Flowers |
+| Orrin   | Time      | A clockwork duellist who was always going to be there  | The Twelfth Hour, "Once More, From the Start"             |
+
+The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
+
+Everyone also has three specials. Fighters parry, slip, deflect shots, raise shields and grapple, and each pair of elements reacts in its own way when beams collide.
 
 ## Run it
 

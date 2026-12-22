@@ -10,7 +10,7 @@ const sky = new THREE.Mesh(
     uniforms: uniforms,
     vertexShader:
       'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform vec3 uTop,uHor,uCor,uFlC;uniform float uT,uFl,uDark;${GLSL_NOISE}
+    fragmentShader: `varying vec3 d;uniform vec3 uTop,uHor,uCor,uFlC;uniform float uT,uFl,uDark,uFlare;${GLSL_NOISE}
 void main(){vec3 r=normalize(d);vec3 S=${GLSL_SUN};
  float a=acos(clamp(dot(r,S),-1.,1.)),e=max(r.y,0.);
  vec3 c=mix(uHor,uTop,pow(clamp(e*1.5+.02,0.,1.),.55));
@@ -22,9 +22,12 @@ void main(){vec3 r=normalize(d);vec3 S=${GLSL_SUN};
  vec2 st=floor(sp*vec2(230.,300.));float sr=h2(st);c+=step(.9965,sr)*(.4+.6*sin(uT*2.+sr*900.))*smoothstep(.12,.5,e)*vec3(1.,.9,.85);
  float an=atan(q.y,q.x),R=.155,ry=.5+.5*fb(vec2(an*4.+3.,uT*.12))+.35*n2(vec2(an*17.,uT*.3));
  float k=a-R;
- c+=uCor*ry*(exp(-max(k,0.)*26.)*3.2+exp(-max(k,0.)*8.)*.9)*step(0.,k)*(1.-uDark*.45);
+ c+=uCor*ry*(1.+uFlare*1.6)*(exp(-max(k,0.)*26.)*3.2+exp(-max(k,0.)*(8.-4.*uFlare))*.9)*step(0.,k)*(1.-uDark*.45);
  c=mix(c,uTop*.12,smoothstep(.002,-.002,k));
  c+=uCor*7.*exp(-abs(k)*420.)*(.35+1.2*pow(max(cos(an-2.2),0.),14.));
+ // Curtains of light in the colour of the sky, stronger while someone holds it
+ float cu=fb(vec2(sp.x*5.+uT*.05,uT*.08)),cv=e-.16-cu*.22;
+ c+=uCor*exp(-abs(cv)*mix(26.,7.,step(0.,cv)))*(.35+.65*n2(vec2(sp.x*60.,uT*.6)))*smoothstep(.42,.7,cu)*(.07+.3*uFlare)*(1.-uDark*.6);
  float cell=h2(floor(sp*vec2(9.,14.))+floor(uT*18.));c+=uFlC*uFl*(.25+.9*cell*smoothstep(.6,.0,e));
  gl_FragColor=vec4(c,1.);}`,
   }),

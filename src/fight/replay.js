@@ -91,7 +91,6 @@ export function* replay(w, l) {
     f.m.u.uDis.value = 0;
     f.hov = 0;
   });
-  l.pose('down').snap();
   l.yaw = keep[1].y;
   document.body.classList.remove('replay');
   white(0.4);

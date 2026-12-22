@@ -17,6 +17,7 @@ export const screen = {
   white: 0,
   dof: 0,
   whiteC: color('#fff'),
+  sat: 1,
 };
 
 export const warp = (p, s = 1, sp = 1.2) => {

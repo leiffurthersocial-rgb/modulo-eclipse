@@ -1,3 +1,4 @@
+import { moonfall, satellites } from './moon.js';
 import { build } from './body.js';
 import { PARTICLE, attractor, burst, puff } from '../../fx/particles.js';
 import {
@@ -206,106 +207,110 @@ export const kit = {
       }
       yield* wait(0.6);
     },
+    satellites,
   ],
 
-  *ultimate(a, d) {
-    cine(true);
-    a.face(d.pos);
-    a.yaw = a.yawTo;
-    setMood('grav', 2.6);
-    shots.hero(a);
-    a.pose('up', 130);
-    sfx.drone();
-    yield* tween(1.1, (t) => {
-      a.sway = 1 + t * 9;
-      floorUniforms.uPull.value.set(a.pos.x, a.pos.z, 3.4, t * 0.9);
-      if (random() < 0.4) rubble(a.pos.clone().add(vec3(rand(-2, 2), 0, rand(-2, 2))), 2, 1, 8, 0.2);
-      screen.trauma = max(screen.trauma, 0.2);
-    });
-    call('Collapse', a, 1);
-    impact(0.08, a.K.color);
-    sfx.drop();
-    floorUniforms.uPull.value.w = 0;
-    wave(a.pos, 0.8);
-    const c = vec3(0, 5.4, -1);
-    shots.singular(c);
-    for (const p of pillars.filter((p) => p.up).slice(0, 4)) topple(p, vec3(), 0.4);
-    const p0 = d.pos.clone();
-    d.air = true;
-    attractor.p.copy(c);
-    let h = 0;
-    yield* tween(2.6, (t, e) => {
-      const r = 0.35 + smooth(t) * 1.5;
-      hole(c, r);
-      attractor.on = 0.35 + t * 1.1;
-      uniforms.uDark.value = t * 0.32;
-      floorUniforms.uPull.value.set(0, -1, 8, t * t * 2.6);
-      d.pose('fly', 160);
-      const k = smooth(clamp(t * 1.15)),
-        g = atan2(p0.z + 1, p0.x) + k * k * 9,
-        R = hypot(p0.x, p0.z + 1) * (1 - k * 0.72);
-      d.pos.set(cos(g) * R, k * 4, -1 + sin(g) * R);
-      d.yawTo = -g;
-      if (random() < 0.6) {
-        const q = rand(6.3),
-          w = rand(4, 11);
-        rubble(vec3(cos(q) * w, 0, sin(q) * w), 2, 0.5, 3, 0.24);
+  ultimates: [
+    function* (a, d) {
+      cine(true);
+      a.face(d.pos);
+      a.yaw = a.yawTo;
+      setMood('grav', 2.6);
+      shots.hero(a);
+      a.pose('up', 130);
+      sfx.drone();
+      yield* tween(1.1, (t) => {
+        a.sway = 1 + t * 9;
+        floorUniforms.uPull.value.set(a.pos.x, a.pos.z, 3.4, t * 0.9);
+        if (random() < 0.4) rubble(a.pos.clone().add(vec3(rand(-2, 2), 0, rand(-2, 2))), 2, 1, 8, 0.2);
+        screen.trauma = max(screen.trauma, 0.2);
+      });
+      call('Collapse', a, 1);
+      impact(0.08, a.K.color);
+      sfx.drop();
+      floorUniforms.uPull.value.w = 0;
+      wave(a.pos, 0.8);
+      const c = vec3(0, 5.4, -1);
+      shots.singular(c);
+      for (const p of pillars.filter((p) => p.up).slice(0, 4)) topple(p, vec3(), 0.4);
+      const p0 = d.pos.clone();
+      d.air = true;
+      attractor.p.copy(c);
+      let h = 0;
+      yield* tween(2.6, (t, e) => {
+        const r = 0.35 + smooth(t) * 1.5;
+        hole(c, r);
+        attractor.on = 0.35 + t * 1.1;
+        uniforms.uDark.value = t * 0.32;
+        floorUniforms.uPull.value.set(0, -1, 8, t * t * 2.6);
+        d.pose('fly', 160);
+        const k = smooth(clamp(t * 1.15)),
+          g = atan2(p0.z + 1, p0.x) + k * k * 9,
+          R = hypot(p0.x, p0.z + 1) * (1 - k * 0.72);
+        d.pos.set(cos(g) * R, k * 4, -1 + sin(g) * R);
+        d.yawTo = -g;
+        if (random() < 0.6) {
+          const q = rand(6.3),
+            w = rand(4, 11);
+          rubble(vec3(cos(q) * w, 0, sin(q) * w), 2, 0.5, 3, 0.24);
+        }
+        if (e > h * 0.42 + 0.5 && h < 5) {
+          h++;
+          hit(a, d, { dmg: 15, pow: 0 });
+        }
+        screen.trauma = max(screen.trauma, 0.18 + t * 0.3);
+        screen.ca = max(screen.ca, t * 0.6);
+      });
+      // crossing the horizon
+      sim.slowTo = 0.45;
+      sfx.charge(0.5);
+      const q = d.pos.clone();
+      yield* tween(
+        0.42,
+        (t) => {
+          hole(c, 1.85 - t * 1.7);
+          d.pos.lerpVectors(q, c.clone().add(vec3(0, -1, 0)), t);
+          d.root.scale.set(1 - t * 0.75, 1 + t * 1.4, 1 - t * 0.75);
+        },
+        easeIn,
+      );
+      d.vis(false);
+      hole(c, 0);
+      floorUniforms.uPull.value.w = 0;
+      sim.slowTo = 1;
+      sound.music = 0;
+      uniforms.uDark.value = 0.9;
+      yield* wait(0.42);
+      sound.music = 1;
+      uniforms.uDark.value = 0;
+      setMood('dusk', 3);
+      d.root.scale.setScalar(1);
+      d.vis(true);
+      d.pos.set(c.x, c.y - 1, c.z);
+      shots.fall(a, d);
+      impact(0.13, '#fff4d8');
+      white(1, '#fff0c8');
+      sim.stop = 0.3;
+      hit(a, d, { dmg: 200, pow: 3, fin: 1, quiet: 1 });
+      blast(c, 'grav', 3.2);
+      for (let i = 0; i < 3; i++) {
+        warp(c, 3 - i * 0.6, 1.5 + i * 0.5);
+        ring(c, 9 - i * 2, 'grav', 0.8, i % 2);
       }
-      if (e > h * 0.42 + 0.5 && h < 5) {
-        h++;
-        hit(a, d, { dmg: 15, pow: 0 });
-      }
-      screen.trauma = max(screen.trauma, 0.18 + t * 0.3);
-      screen.ca = max(screen.ca, t * 0.6);
-    });
-    // crossing the horizon
-    sim.slowTo = 0.45;
-    sfx.charge(0.5);
-    const q = d.pos.clone();
-    yield* tween(
-      0.42,
-      (t) => {
-        hole(c, 1.85 - t * 1.7);
-        d.pos.lerpVectors(q, c.clone().add(vec3(0, -1, 0)), t);
-        d.root.scale.set(1 - t * 0.75, 1 + t * 1.4, 1 - t * 0.75);
-      },
-      easeIn,
-    );
-    d.vis(false);
-    hole(c, 0);
-    floorUniforms.uPull.value.w = 0;
-    sim.slowTo = 1;
-    sound.music = 0;
-    uniforms.uDark.value = 0.9;
-    yield* wait(0.42);
-    sound.music = 1;
-    uniforms.uDark.value = 0;
-    setMood('dusk', 3);
-    d.root.scale.setScalar(1);
-    d.vis(true);
-    d.pos.set(c.x, c.y - 1, c.z);
-    shots.fall(a, d);
-    impact(0.13, '#fff4d8');
-    white(1, '#fff0c8');
-    sim.stop = 0.3;
-    hit(a, d, { dmg: 200, pow: 3, fin: 1, quiet: 1 });
-    blast(c, 'grav', 3.2);
-    for (let i = 0; i < 3; i++) {
-      warp(c, 3 - i * 0.6, 1.5 + i * 0.5);
-      ring(c, 9 - i * 2, 'grav', 0.8, i % 2);
-    }
-    burst(c, 300, PARTICLE.gold, 17, { size: 0.12, life: 1.3, grav: -3 });
-    d.free = true;
-    d.v.set(1, -28, 2);
-    yield* waitUntil(() => !d.free, 1.5);
-    const p = d.pos.clone();
-    blast(p.clone().setY(0.4), 'grav', 1.6);
-    crater(p.x, p.z, 4, 0.7, 1.6, SCORCH.grav);
-    wave(p, 1.2, 15);
-    rubble(p, 110, 11, 13);
-    sfx.boom(1.6);
-    a.sway = 0;
-    a.pose('idle', 150);
-    yield* wait(0.7);
-  },
+      burst(c, 300, PARTICLE.gold, 17, { size: 0.12, life: 1.3, grav: -3 });
+      d.free = true;
+      d.v.set(1, -28, 2);
+      yield* waitUntil(() => !d.free, 1.5);
+      const p = d.pos.clone();
+      blast(p.clone().setY(0.4), 'grav', 1.6);
+      crater(p.x, p.z, 4, 0.7, 1.6, SCORCH.grav);
+      wave(p, 1.2, 15);
+      rubble(p, 110, 11, 13);
+      sfx.boom(1.6);
+      a.sway = 0;
+      a.pose('idle', 150);
+      yield* wait(0.7);
+    },
+    moonfall,
+  ],
 };

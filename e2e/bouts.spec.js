@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const IDS = ['volt', 'shade', 'fire', 'ice', 'wind', 'blood', 'grav'];
+const IDS = ['volt', 'shade', 'fire', 'ice', 'wind', 'blood', 'grav', 'tide', 'bloom', 'time'];
 
 async function open(page, query = '?manual') {
   const errors = [];
@@ -15,6 +15,16 @@ async function open(page, query = '?manual') {
   return errors;
 }
 
+/** Small pictures, so the page answers at a normal speed without a GPU, and a pointer that wakes the dock. */
+async function brisk(page) {
+  await page.evaluate(() => {
+    window.eclipse.settings.quality = 0;
+    window.eclipse.setScale(0.15);
+  });
+  await page.mouse.move(300, 300);
+  await page.mouse.move(320, 300);
+}
+
 /** Steps the simulation without drawing. */
 const advance = (page, seconds, dt = 1 / 50) =>
   page.evaluate(
@@ -23,6 +33,64 @@ const advance = (page, seconds, dt = 1 / 50) =>
     },
     [seconds, dt],
   );
+
+/** Puts two fighters opposite each other with nothing else going on. */
+const face = (page, a, b) =>
+  page.evaluate(
+    ([a, b]) => {
+      const e = window.eclipse;
+      e.settings.scale = 0.4;
+      e.sel.splice(0, 2, a, b);
+      e.start();
+      for (let t = 0; t < 6.5; t += 1 / 50) e.tick(1 / 50);
+      e.sim.co.length = 0;
+      e.sim.slowTo = 1;
+      document.body.className = 'idle';
+      for (const [f, x] of [
+        [e.left, -3],
+        [e.right, 3],
+      ]) {
+        f.free = f.air = false;
+        f.pos.set(x, 0, 0);
+        f.vis(true).dis(0).pose('idle');
+      }
+    },
+    [a, b],
+  );
+
+/** Starts one move of the left fighter. */
+const perform = (page, list, i) =>
+  page.evaluate(
+    ([list, i]) => {
+      const e = window.eclipse,
+        move = list === 'exchange' ? e.EXCHANGES[i] : e.KITS[e.left.c][list][i];
+      window.moveDone = false;
+      e.run(
+        (function* () {
+          yield* move(e.left, e.right, {});
+          window.moveDone = true;
+        })(),
+      );
+    },
+    [list, i],
+  );
+
+/** Runs the move out and checks that it leaves the fight as it found it. */
+async function settled(page, name) {
+  const end = await page.evaluate(() => {
+    const e = window.eclipse;
+    for (let t = 0; t < 16 && !window.moveDone; t += 1 / 50) e.tick(1 / 50);
+    const { left, right, sim } = e;
+    return {
+      done: window.moveDone,
+      visible: left.root.visible && right.root.visible,
+      held: !!(left.rp || right.rp),
+      slow: sim.slowTo,
+      world: sim.world,
+    };
+  });
+  expect(end, name).toEqual({ done: true, visible: true, held: false, slow: 1, world: 1 });
+}
 
 for (const [i, id] of IDS.entries()) {
   const foe = IDS[(i + 1) % IDS.length];
@@ -47,48 +115,36 @@ for (const [i, id] of IDS.entries()) {
     expect(errors).toEqual([]);
   });
 
-  test(`${id}: ultimate and both specials run and draw`, async ({ page }) => {
+  test(`${id}: every ultimate and special runs and draws`, async ({ page }) => {
     const errors = await open(page);
-    for (const move of ['ultimate', 0, 1]) {
-      await page.evaluate(
-        ([a, b, move]) => {
-          const e = window.eclipse;
-          e.settings.scale = 0.4;
-          e.sel.splice(0, 2, a, b);
-          e.start();
-          for (let t = 0; t < 6.5; t += 1 / 50) e.tick(1 / 50);
-          e.sim.co.length = 0;
-          e.sim.slowTo = 1;
-          document.body.className = 'idle';
-          for (const [f, x] of [
-            [e.left, -3],
-            [e.right, 3],
-          ]) {
-            f.free = f.air = false;
-            f.pos.set(x, 0, 0);
-            f.vis(true).dis(0).pose('idle');
-          }
-          const kit = e.KITS[a];
-          window.moveDone = false;
-          const play = move === 'ultimate' ? kit.ultimate : kit.specials[move];
-          e.run(
-            (function* () {
-              yield* play(e.left, e.right);
-              window.moveDone = true;
-            })(),
-          );
-        },
-        [id, foe, move],
-      );
-      await advance(page, move === 'ultimate' ? 3 : 0.9);
+    const moves = await page.evaluate((id) => {
+      const kit = window.eclipse.KITS[id];
+      return ['ultimates', 'specials'].flatMap((list) => kit[list].map((_, i) => [list, i]));
+    }, id);
+    expect(moves.filter(([list]) => list === 'ultimates').length).toBeGreaterThanOrEqual(2);
+    expect(moves.filter(([list]) => list === 'specials').length).toBeGreaterThanOrEqual(3);
+    for (const [list, i] of moves) {
+      await face(page, id, foe);
+      await perform(page, list, i);
+      await advance(page, list === 'ultimates' ? 3.6 : 0.9);
       await page.evaluate(() => window.eclipse.draw(window.eclipse.cam.l));
-      await page.screenshot({ path: `e2e/artifacts/${id}-${move}.png` });
-      await advance(page, 14);
-      expect(await page.evaluate(() => window.moveDone)).toBe(true);
+      await page.screenshot({ path: `e2e/artifacts/${id}-${list}-${i + 1}.png` });
+      await settled(page, `${id} ${list} ${i + 1}`);
     }
     expect(errors).toEqual([]);
   });
 }
+
+test('every shared exchange runs to its end', async ({ page }) => {
+  const errors = await open(page);
+  const names = await page.evaluate(() => Object.keys(window.eclipse.EXCHANGES));
+  for (const [i, name] of names.entries()) {
+    await face(page, IDS[i % IDS.length], IDS[(i + 3) % IDS.length]);
+    await perform(page, 'exchange', name);
+    await settled(page, name);
+  }
+  expect(errors).toEqual([]);
+});
 
 test('the page runs on its own and every control works', async ({ page }) => {
   const errors = await open(page, '?debug');
@@ -98,11 +154,76 @@ test('the page runs on its own and every control works', async ({ page }) => {
     await page.evaluate(() => ['sky', 'clouds'].filter((n) => window.eclipse.scene.getObjectByName(n))),
   ).toEqual(['sky', 'clouds']);
   const before = await page.evaluate(() => window.eclipse.sim.time);
+  await brisk(page);
   for (const id of ['#snd', '#cam', '#slo', '#calm', '#rot', '#go', '#p0ice', '#p1grav'])
     await page.locator(id).click({ timeout: 30_000 });
-  await expect(page.locator('#s0 .d')).toHaveText('Sival');
-  await expect(page.locator('#s1 .d')).toHaveText('Ovo');
+  await expect(page.locator('#s0 .d:not(.tag)')).toHaveText('Sival');
+  await expect(page.locator('#s1 .d:not(.tag)')).toHaveText('Ovo');
   await page.waitForTimeout(3000);
   expect(await page.evaluate(() => window.eclipse.sim.time)).toBeGreaterThan(before);
+  expect(errors).toEqual([]);
+});
+
+test('the beaten fighter stays down until they fade', async ({ page }) => {
+  const errors = await open(page);
+  for (const [n, id] of IDS.entries())
+    for (const [list, i] of [
+      ['specials', n % 3],
+      ['ultimates', 0],
+      ['ultimates', 1],
+    ]) {
+      const seen = await page.evaluate(
+        ([id, foe, list, i]) => {
+          const e = window.eclipse,
+            poses = [];
+          let high = 0;
+          e.sel.splice(0, 2, id, foe);
+          e.start();
+          // The bout makes its fighters on the first step
+          e.tick(1 / 50);
+          e.right.hp = 40;
+          e.sim.force = { side: 0, list, i };
+          for (let t = 0; t < 60; t += 1 / 50) {
+            e.tick(1 / 50);
+            const f = e.right;
+            // The replay shows the last blow again, so it does not count
+            if (f.fallen && !f.rp) {
+              if (poses.at(-1) !== f.poseName) poses.push(f.poseName);
+              high = Math.max(high, f.pos.y);
+            }
+            if (/wins/.test(document.querySelector('#call').textContent)) return { poses, high };
+          }
+          return { stuck: true, poses };
+        },
+        [id, IDS[(n + 4) % IDS.length], list, i],
+      );
+      expect(seen, `${id} ${list} ${i + 1}`).toEqual({ poses: ['down'], high: 0 });
+    }
+  expect(errors).toEqual([]);
+});
+
+test('the settings panel changes the fight and remembers', async ({ page }) => {
+  const errors = await open(page, '?debug');
+  await brisk(page);
+  await page.locator('#set').click({ timeout: 30_000 });
+  await expect(page.locator('#panel')).toBeVisible();
+  await page.locator('#panel').getByRole('button', { name: 'Pause' }).click();
+  const time = await page.evaluate(() => window.eclipse.sim.time);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.eclipse.sim.time)).toBe(time);
+  await page.locator('#panel').getByRole('button', { name: 'One frame' }).click();
+  await expect.poll(() => page.evaluate(() => window.eclipse.sim.time)).toBeGreaterThan(time);
+  await page.locator('#set-text').fill('1.5');
+  await page.locator('#set-stats').check();
+  await expect(page.locator('#numbers')).toContainText('Draw calls');
+  await page.locator('#move-name').selectOption('specials:2');
+  await page.getByRole('button', { name: 'Play next' }).click();
+  expect(await page.evaluate(() => window.eclipse.sim.force)).toEqual({ side: 0, list: 'specials', i: 2 });
+  await page.screenshot({ path: 'e2e/artifacts/panel.png' });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#panel')).toBeHidden();
+  await page.reload();
+  await page.waitForFunction(() => window.eclipse);
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--text'))).toBe('1.5');
   expect(errors).toEqual([]);
 });

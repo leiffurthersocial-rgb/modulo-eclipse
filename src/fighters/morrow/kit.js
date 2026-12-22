@@ -1,3 +1,4 @@
+import { leash, secondHeart } from './heart.js';
 import { build } from './body.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { PI, cos, floor, max, pick, rand, random, sin, smooth, vec3 } from '../../core/math.js';
@@ -187,146 +188,150 @@ export const kit = {
       hit(a, d, { dmg: 50, pow: 3, fin: 1, vel: [12, 5] });
       yield* wait(0.4);
     },
+    leash,
   ],
 
-  *ultimate(a, d) {
-    cine(true);
-    a.face(d.pos);
-    a.yaw = a.yawTo;
-    setMood('blood', 2.6);
-    shots.hero(a);
-    a.pose('win', 150);
-    sfx.drone();
-    yield* tween(1, (t) => {
-      for (let i = 0; i < 4; i++) {
-        const g = rand(6.3);
-        puff(
-          a.pos.x + cos(g) * 2.4,
-          0.1,
-          a.pos.z + sin(g) * 2.4,
-          -cos(g) * 3,
-          rand(2, 6) * t,
-          -sin(g) * 3,
-          0.8,
-          0.12,
-          PARTICLE.blood,
-          0,
-          0.4,
-        );
-      }
-    });
-    call('Harvest of the Red Moon', a, 1);
-    a.pose('up', 400);
-    impact(0.07, a.K.color);
-    sfx.boom(0.7);
-    // the floor floods, threads fall from the moon
-    shots.storm(a, d);
-    const y0 = a.pos.clone(),
-      up = vec3(a.pos.x * 0.4, 5.6, a.pos.z * 0.4 - 2.5);
-    a.air = d.air = true;
-    for (let i = 0; i < 26; i++) {
-      const g = rand(6.3),
-        r = rand(10);
-      crater(cos(g) * r, sin(g) * r, rand(1.2, 2.2), 0, 1.2, SCORCH.blood);
-    }
-    const M = [...Array(10)].map((_, i) => vec3((i - 4.5) * 3.2, 17, -15 + rand(-2, 2)));
-    yield* tween(1.2, (t, e) => {
-      a.pos.lerpVectors(y0, up, smooth(t));
-      for (let i = 0; i < 7; i++)
-        puff(rand(-11, 11), rand(6, 11), rand(-10, 8), 0, -13, 0, 0.8, 0.07, PARTICLE.blood, 0, 0);
-      d.pose('hang', 260);
-      d.pos.y = smooth(t) * 2.6;
-      for (const m of M)
-        if (random() < 0.45)
-          thread(m, d.chest().add(vec3(rand(-0.5, 0.5), rand(-0.9, 0.6), rand(-0.4, 0.4))), 0.1, 0.03);
-    });
-    const L = [];
-    for (let i = 0; i < 12; i++) {
-      const g = (i / 12) * 6.28,
-        o = thing(parts.blood?.wpn || javelinGeo, a.m);
-      o.scale.setScalar(1.5);
-      L.push([o, g, rand(-0.6, 1.4)]);
-    }
-    shots.flurry(d);
-    sfx.charge(0.7);
-    const c = d.chest();
-    yield* tween(0.8, (t, e) => {
-      for (const [o, g, h] of L) {
-        const q = g + e * 1.4;
-        o.position.set(c.x + cos(q) * (4.6 - t * 0.4), c.y + h * 2, c.z + sin(q) * (4.6 - t * 0.4));
-        o.lookAt(c);
-        if (random() < 0.3)
-          puff(o.position.x, o.position.y, o.position.z, 0, -1, 0, 0.5, 0.07, PARTICLE.blood, -4);
-      }
-      for (const m of M) if (random() < 0.35) thread(m, d.chest(), 0.1, 0.025);
-    });
-    for (const [o] of L) {
-      o.position.lerp(c, 0.86);
-      arc(c, 1.8, 'blood', [rand(6), rand(6), 0], 0.2);
-      hit(a, d, { dmg: 9, pow: 0 });
-      sfx.slice();
-      thread(o.position, c, 0.2, 0.06);
-      yield* wait(0.045);
-    }
-    a.pose('cast', 900);
-    shots.beyond(a, d);
-    sim.slowTo = 0.5;
-    const b = d.chest();
-    yield* tween(0.6, (t) => {
-      glow(b, 2 + t * 5, 'blood', 0.8);
-      for (let i = 0; i < 12; i++) {
-        const g = rand(6.3),
-          e = rand(-1.5, 1.5),
-          r = rand(2.5, 4.5);
-        puff(
-          b.x + cos(g) * r,
-          b.y + e * 2,
-          b.z + sin(g) * r,
-          -cos(g) * r * 3,
-          -e * 6,
-          -sin(g) * r * 3,
-          0.32,
-          0.13,
-          PARTICLE.blood,
-          0,
-          0,
-        );
-      }
-    });
-    sim.slowTo = 1;
-    L.forEach(([o]) => o.removeFromParent());
-    shots.fall(a, d);
-    impact(0.12, '#ffd8dc');
-    white(0.7, '#ff5a6a');
-    sim.stop = 0.27;
-    sim.slowTo = 0.4;
-    hit(a, d, { dmg: 176, pow: 3, fin: 1, quiet: 1 });
-    const p = d.pos.clone().setY(0);
-    blast(b, 'blood', 3);
-    for (let i = 0; i < 44; i++) {
-      const g = i * 2.4,
-        r = 0.3 + i * 0.085;
-      spike('blood', vec3(p.x + cos(g) * r, 0, p.z + sin(g) * r), 2.6 - i * 0.035, {
-        a: g,
-        tilt: 0.25 + r * 0.18,
-        life: 1.5 + rand(0.5),
-        g: 0.12 + r * 0.05,
+  ultimates: [
+    function* (a, d) {
+      cine(true);
+      a.face(d.pos);
+      a.yaw = a.yawTo;
+      setMood('blood', 2.6);
+      shots.hero(a);
+      a.pose('win', 150);
+      sfx.drone();
+      yield* tween(1, (t) => {
+        for (let i = 0; i < 4; i++) {
+          const g = rand(6.3);
+          puff(
+            a.pos.x + cos(g) * 2.4,
+            0.1,
+            a.pos.z + sin(g) * 2.4,
+            -cos(g) * 3,
+            rand(2, 6) * t,
+            -sin(g) * 3,
+            0.8,
+            0.12,
+            PARTICLE.blood,
+            0,
+            0.4,
+          );
+        }
       });
-    }
-    crater(p.x, p.z, 3.7, 0.45, 1.7, SCORCH.blood);
-    rubble(p, 80, 9, 12);
-    wave(p, 1, 15);
-    sfx.boom(1.4);
-    sfx.slice();
-    yield* wait(0.35);
-    sim.slowTo = 1;
-    d.free = true;
-    d.v.set(3, 8, 3);
-    d.pose('fly');
-    yield* tween(0.7, (t) => (a.pos.y = up.y * (1 - t)), smooth);
-    a.air = false;
-    a.pos.y = 0;
-    a.pose('idle', 150);
-    yield* wait(0.3);
-  },
+      call('Harvest of the Red Moon', a, 1);
+      a.pose('up', 400);
+      impact(0.07, a.K.color);
+      sfx.boom(0.7);
+      // the floor floods, threads fall from the moon
+      shots.storm(a, d);
+      const y0 = a.pos.clone(),
+        up = vec3(a.pos.x * 0.4, 5.6, a.pos.z * 0.4 - 2.5);
+      a.air = d.air = true;
+      for (let i = 0; i < 26; i++) {
+        const g = rand(6.3),
+          r = rand(10);
+        crater(cos(g) * r, sin(g) * r, rand(1.2, 2.2), 0, 1.2, SCORCH.blood);
+      }
+      const M = [...Array(10)].map((_, i) => vec3((i - 4.5) * 3.2, 17, -15 + rand(-2, 2)));
+      yield* tween(1.2, (t, e) => {
+        a.pos.lerpVectors(y0, up, smooth(t));
+        for (let i = 0; i < 7; i++)
+          puff(rand(-11, 11), rand(6, 11), rand(-10, 8), 0, -13, 0, 0.8, 0.07, PARTICLE.blood, 0, 0);
+        d.pose('hang', 260);
+        d.pos.y = smooth(t) * 2.6;
+        for (const m of M)
+          if (random() < 0.45)
+            thread(m, d.chest().add(vec3(rand(-0.5, 0.5), rand(-0.9, 0.6), rand(-0.4, 0.4))), 0.1, 0.03);
+      });
+      const L = [];
+      for (let i = 0; i < 12; i++) {
+        const g = (i / 12) * 6.28,
+          o = thing(parts.blood?.wpn || javelinGeo, a.m);
+        o.scale.setScalar(1.5);
+        L.push([o, g, rand(-0.6, 1.4)]);
+      }
+      shots.flurry(d);
+      sfx.charge(0.7);
+      const c = d.chest();
+      yield* tween(0.8, (t, e) => {
+        for (const [o, g, h] of L) {
+          const q = g + e * 1.4;
+          o.position.set(c.x + cos(q) * (4.6 - t * 0.4), c.y + h * 2, c.z + sin(q) * (4.6 - t * 0.4));
+          o.lookAt(c);
+          if (random() < 0.3)
+            puff(o.position.x, o.position.y, o.position.z, 0, -1, 0, 0.5, 0.07, PARTICLE.blood, -4);
+        }
+        for (const m of M) if (random() < 0.35) thread(m, d.chest(), 0.1, 0.025);
+      });
+      for (const [o] of L) {
+        o.position.lerp(c, 0.86);
+        arc(c, 1.8, 'blood', [rand(6), rand(6), 0], 0.2);
+        hit(a, d, { dmg: 9, pow: 0 });
+        sfx.slice();
+        thread(o.position, c, 0.2, 0.06);
+        yield* wait(0.045);
+      }
+      a.pose('cast', 900);
+      shots.beyond(a, d);
+      sim.slowTo = 0.5;
+      const b = d.chest();
+      yield* tween(0.6, (t) => {
+        glow(b, 2 + t * 5, 'blood', 0.8);
+        for (let i = 0; i < 12; i++) {
+          const g = rand(6.3),
+            e = rand(-1.5, 1.5),
+            r = rand(2.5, 4.5);
+          puff(
+            b.x + cos(g) * r,
+            b.y + e * 2,
+            b.z + sin(g) * r,
+            -cos(g) * r * 3,
+            -e * 6,
+            -sin(g) * r * 3,
+            0.32,
+            0.13,
+            PARTICLE.blood,
+            0,
+            0,
+          );
+        }
+      });
+      sim.slowTo = 1;
+      L.forEach(([o]) => o.removeFromParent());
+      shots.fall(a, d);
+      impact(0.12, '#ffd8dc');
+      white(0.7, '#ff5a6a');
+      sim.stop = 0.27;
+      sim.slowTo = 0.4;
+      hit(a, d, { dmg: 176, pow: 3, fin: 1, quiet: 1 });
+      const p = d.pos.clone().setY(0);
+      blast(b, 'blood', 3);
+      for (let i = 0; i < 44; i++) {
+        const g = i * 2.4,
+          r = 0.3 + i * 0.085;
+        spike('blood', vec3(p.x + cos(g) * r, 0, p.z + sin(g) * r), 2.6 - i * 0.035, {
+          a: g,
+          tilt: 0.25 + r * 0.18,
+          life: 1.5 + rand(0.5),
+          g: 0.12 + r * 0.05,
+        });
+      }
+      crater(p.x, p.z, 3.7, 0.45, 1.7, SCORCH.blood);
+      rubble(p, 80, 9, 12);
+      wave(p, 1, 15);
+      sfx.boom(1.4);
+      sfx.slice();
+      yield* wait(0.35);
+      sim.slowTo = 1;
+      d.free = true;
+      d.v.set(3, 8, 3);
+      d.pose('fly');
+      yield* tween(0.7, (t) => (a.pos.y = up.y * (1 - t)), smooth);
+      a.air = false;
+      a.pos.y = 0;
+      a.pose('idle', 150);
+      yield* wait(0.3);
+    },
+    secondHeart,
+  ],
 };

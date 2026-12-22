@@ -1,3 +1,5 @@
+import { clearImages } from '../fx/afterimage.js';
+import { clearWards } from '../fx/ward.js';
 import { ROSTER } from '../fighters/roster.js';
 import { bolts } from '../fx/lightning.js';
 import { bout, left } from './bout.js';
@@ -19,6 +21,8 @@ export function start() {
   debris.length = 0;
   bolts.length = 0;
   quads.forEach((q) => (q.visible = false));
+  clearWards();
+  clearImages();
   call('');
   markPicks();
   save();

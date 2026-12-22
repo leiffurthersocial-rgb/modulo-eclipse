@@ -139,6 +139,24 @@ export function burst(
   }
 }
 
+/** A shockwave: pushes every particle already in the air away from p. */
+export function gust(p, r, f) {
+  const d = puffs.d;
+  for (let i = 0; i < puffs.n; i++) {
+    const o = i * 13,
+      x = d[o] - p.x,
+      y = d[o + 1] - p.y,
+      z = d[o + 2] - p.z,
+      q = x * x + y * y + z * z;
+    if (q > r * r) continue;
+    const l = sqrt(q) + 0.3,
+      k = (f * (1 - l / (r + 0.3))) / l;
+    d[o + 3] += x * k;
+    d[o + 4] += (y + 0.5) * k;
+    d[o + 5] += z * k;
+  }
+}
+
 export function stepPuffs(dt, t) {
   const d = puffs.d,
     P = pA.aP,

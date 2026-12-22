@@ -31,6 +31,9 @@ export default {
       [0.2, 0.5, 0.6],
     ],
   },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'facets',
+  weather: { kind: 'snow', rate: 110, from: 7, fall: -2, drift: -1.4, life: 3.4, size: 0.07 },
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
   mood: ['#0a2030', '#7fb4b8', '#20485a', '#d8f4ee', '#e6fff8', '#dcfff6', 3.6, '#a8d8d8', '#33565c', 1.5],
   poses: {

@@ -118,5 +118,5 @@ export const strikeBolt = (p, w = 0.16, o = {}) => {
   sfx.thunder(0.7);
 };
 
-export const thread = (a, b, life = 0.3, w = 0.022) =>
-  bolt(a, b, { w, life, j: 0.012, fork: 0, c: 'blood', hdr: 7 });
+export const thread = (a, b, life = 0.3, w = 0.022, c = 'blood') =>
+  bolt(a, b, { w, life, j: 0.012, fork: 0, c, hdr: 7 });

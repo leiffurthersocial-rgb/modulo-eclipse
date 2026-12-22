@@ -1,3 +1,4 @@
+import { settings } from '../core/settings.js';
 import {
   PI,
   abs,
@@ -218,7 +219,7 @@ export function stepCam(dt, sdt) {
     }
   }
   screen.trauma = max(0, screen.trauma - dt * 1.5);
-  const s = screen.trauma ** 2,
+  const s = screen.trauma ** 2 * settings.shake,
     t = sim.real * 31;
   camera.position.copy(c.p);
   camera.lookAt(c.l);

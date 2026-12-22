@@ -1,3 +1,4 @@
+import { crows, ownShadow } from './shadow.js';
 import { build } from './body.js';
 import { Fighter, parts } from '../../fight/Fighter.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
@@ -227,157 +228,161 @@ export const kit = {
       h.hide();
       yield* wait(0.2);
     },
+    crows,
   ],
 
-  *ultimate(a, d) {
-    cine(true);
-    d.pose('idle');
-    a.face(d.pos);
-    shots.hero(a);
-    a.pose('float', 150);
-    a.air = true;
-    sfx.sink();
-    yield* wait(0.7);
-    call('The Long Night', a, 1);
-    setMood('shade', 5);
-    well(a.pos, 4, 1.6);
-    yield* tween(0.8, (t) => {
-      a.hov = -easeIn(t) * 2.3;
-      uniforms.uDark.value = t;
-      a.dis(t * 0.6, 'shade');
-    });
-    a.vis(false);
-    sfx.drone();
-    d.pose('block', 90);
-    shots.alone(d);
-    yield* tween(1.5, (t, e) => {
-      for (let i = 0; i < 9; i++) {
-        const g = i * 0.7 + 0.35;
-        if (t * 10 > i && sin(e * 3 + i * 2) > -0.7)
-          eyes(
-            d.pos
-              .clone()
-              .add(vec3(cos(g) * (3.6 + (i % 3)), 1 + ((i * 0.77) % 1) * 2.2, sin(g) * (3.6 + (i % 3)))),
-            0.13,
-          );
-      }
-      d.yawTo += 0.03 * sin(e * 4);
-    });
-    well(d.pos, 5.5, 4);
-    const H = hands.slice(0, 2);
-    H.forEach((h, i) => {
-      const g = i ? PI - 0.25 : 0.25;
-      h.show(d.pos.clone().add(vec3(cos(g) * 2.9, 0, sin(g) * 2.9)), atan2(-cos(g), -sin(g)), 1.1);
-    });
-    sfx.boom(0.6);
-    shake(0.5);
-    shots.grip(d);
-    yield* tween(
-      0.45,
-      (t) =>
-        H.forEach((h) => {
-          h.y(-4.5 + t * 4);
-          h.curl(0.05);
-        }),
-      easeOut,
-    );
-    yield* tween(0.15, (t) => H.forEach((h) => h.curl(0.05 + t * 0.4)));
-    hit(a, d, { dmg: 40, pow: 2 });
-    d.air = true;
-    yield* tween(
-      0.5,
-      (t) => {
-        H.forEach((h) => h.y(-0.5 + t * 1));
-        d.pos.y = 0.7 + t * 1.9;
-        d.pose('hang', 300);
-      },
-      smooth,
-    );
-    const gs = [...Array(3)].map(() => new Fighter('shade', { ghost: 1 }));
-    gs.forEach((g) => {
-      g.air = true;
-      g.vis(false);
-      ghosts.push(g);
-    });
-    run(
-      tween(
+  ultimates: [
+    function* (a, d) {
+      cine(true);
+      d.pose('idle');
+      a.face(d.pos);
+      shots.hero(a);
+      a.pose('float', 150);
+      a.air = true;
+      sfx.sink();
+      yield* wait(0.7);
+      call('The Long Night', a, 1);
+      setMood('shade', 5);
+      well(a.pos, 4, 1.6);
+      yield* tween(0.8, (t) => {
+        a.hov = -easeIn(t) * 2.3;
+        uniforms.uDark.value = t;
+        a.dis(t * 0.6, 'shade');
+      });
+      a.vis(false);
+      sfx.drone();
+      d.pose('block', 90);
+      shots.alone(d);
+      yield* tween(1.5, (t, e) => {
+        for (let i = 0; i < 9; i++) {
+          const g = i * 0.7 + 0.35;
+          if (t * 10 > i && sin(e * 3 + i * 2) > -0.7)
+            eyes(
+              d.pos
+                .clone()
+                .add(vec3(cos(g) * (3.6 + (i % 3)), 1 + ((i * 0.77) % 1) * 2.2, sin(g) * (3.6 + (i % 3)))),
+              0.13,
+            );
+        }
+        d.yawTo += 0.03 * sin(e * 4);
+      });
+      well(d.pos, 5.5, 4);
+      const H = hands.slice(0, 2);
+      H.forEach((h, i) => {
+        const g = i ? PI - 0.25 : 0.25;
+        h.show(d.pos.clone().add(vec3(cos(g) * 2.9, 0, sin(g) * 2.9)), atan2(-cos(g), -sin(g)), 1.1);
+      });
+      sfx.boom(0.6);
+      shake(0.5);
+      shots.grip(d);
+      yield* tween(
         0.45,
         (t) =>
           H.forEach((h) => {
-            h.y(0.5 - t * 2.6);
-            h.curl(0.45 - t * 0.3);
+            h.y(-4.5 + t * 4);
+            h.curl(0.05);
           }),
+        easeOut,
+      );
+      yield* tween(0.15, (t) => H.forEach((h) => h.curl(0.05 + t * 0.4)));
+      hit(a, d, { dmg: 40, pow: 2 });
+      d.air = true;
+      yield* tween(
+        0.5,
+        (t) => {
+          H.forEach((h) => h.y(-0.5 + t * 1));
+          d.pos.y = 0.7 + t * 1.9;
+          d.pose('hang', 300);
+        },
         smooth,
-      ),
-    );
-    shots.flurry(d);
-    const c = d.chest();
-    for (let i = 0; i < 11; i++) {
-      const g = gs[i % 3],
-        q = i * 2.39,
-        p = vec3(c.x + cos(q) * 2.7, c.y - 1.2 + rand(-0.5, 0.6), c.z + sin(q) * 2.7);
-      g.pos.copy(p);
-      g.vis(true).face(c);
-      g.yaw = g.yawTo;
-      g.pose('slW');
-      g.snap();
-      g.pose('sl', 3000);
-      arc(c.clone(), 2.6, 'shade', [rand(-0.9, 0.9) + (PI / 2) * (i % 2), rand(6), rand(6)], 0.22);
-      hit(a, d, { dmg: 9, pow: 0 });
-      d.pose('hang');
-      sim.stop = 0.03;
-      if (i % 4 == 3) impact(0.045, a.K.color);
-      well(p.clone().setY(0), 1, 0.4);
-      yield* wait(0.085 - i * 0.003);
-    }
-    gs.forEach((g) => {
-      g.shed(40, PARTICLE.void, 1.4, 0.4, 0.8);
-      g.vis(false);
-    });
-    // one cut
-    H.forEach((h) => h.fade(0.2));
-    a.vis(true).dis(0);
-    a.hov = 0;
-    a.pos.copy(d.pos).add(vec3(-2.6, 0.4, 1.2));
-    a.face(d.pos);
-    a.yaw = a.yawTo;
-    a.pose('slW', 300);
-    sim.slowTo = 0.25;
-    shots.close(a, 0.5, 3.3);
-    sfx.charge(0.4);
-    yield* wait(0.16);
-    a.pose('sl', 2400);
-    a.pos.copy(d.pos).add(vec3(3, 0.2, -1.2));
-    sfx.slice();
-    screen.split = 1;
-    impact(0.06, '#e9d6ff');
-    shots.wide(a, d);
-    yield* wait(0.17);
-    sim.slowTo = 1;
-    setMood('dusk', 4);
-    run(tween(0.6, (t) => (uniforms.uDark.value = 1 - t)));
-    white(0.8, '#d9b0ff');
-    hit(a, d, { dmg: 215, pow: 3, fin: 1, quiet: 1 });
-    blast(d.chest(), 'shade', 3);
-    crater(d.pos.x, d.pos.z, 3.4, 0.5, 1.6, SCORCH.shade);
-    rubble(d.pos, 90, 9, 12);
-    wave(d.pos, 0.95, 16);
-    sfx.boom(1.4);
-    run(tween(0.35, (t) => (screen.split = 1 - t)));
-    d.free = true;
-    d.v.set(-8, 7, 2);
-    d.pose('fly');
-    yield* tween(0.5, (t) => H.forEach((h) => h.fade(0.2 + t * 0.8)));
-    H.forEach((h) => h.hide());
-    const y = a.pos.y;
-    yield* tween(0.3, (t) => (a.pos.y = y * (1 - t)));
-    a.air = false;
-    a.pose('idle', 150);
-    gs.forEach((g) => {
-      g.free_();
-      ghosts.splice(ghosts.indexOf(g), 1);
-    });
-  },
+      );
+      const gs = [...Array(3)].map(() => new Fighter('shade', { ghost: 1 }));
+      gs.forEach((g) => {
+        g.air = true;
+        g.vis(false);
+        ghosts.push(g);
+      });
+      run(
+        tween(
+          0.45,
+          (t) =>
+            H.forEach((h) => {
+              h.y(0.5 - t * 2.6);
+              h.curl(0.45 - t * 0.3);
+            }),
+          smooth,
+        ),
+      );
+      shots.flurry(d);
+      const c = d.chest();
+      for (let i = 0; i < 11; i++) {
+        const g = gs[i % 3],
+          q = i * 2.39,
+          p = vec3(c.x + cos(q) * 2.7, c.y - 1.2 + rand(-0.5, 0.6), c.z + sin(q) * 2.7);
+        g.pos.copy(p);
+        g.vis(true).face(c);
+        g.yaw = g.yawTo;
+        g.pose('slW');
+        g.snap();
+        g.pose('sl', 3000);
+        arc(c.clone(), 2.6, 'shade', [rand(-0.9, 0.9) + (PI / 2) * (i % 2), rand(6), rand(6)], 0.22);
+        hit(a, d, { dmg: 9, pow: 0 });
+        d.pose('hang');
+        sim.stop = 0.03;
+        if (i % 4 == 3) impact(0.045, a.K.color);
+        well(p.clone().setY(0), 1, 0.4);
+        yield* wait(0.085 - i * 0.003);
+      }
+      gs.forEach((g) => {
+        g.shed(40, PARTICLE.void, 1.4, 0.4, 0.8);
+        g.vis(false);
+      });
+      // one cut
+      H.forEach((h) => h.fade(0.2));
+      a.vis(true).dis(0);
+      a.hov = 0;
+      a.pos.copy(d.pos).add(vec3(-2.6, 0.4, 1.2));
+      a.face(d.pos);
+      a.yaw = a.yawTo;
+      a.pose('slW', 300);
+      sim.slowTo = 0.25;
+      shots.close(a, 0.5, 3.3);
+      sfx.charge(0.4);
+      yield* wait(0.16);
+      a.pose('sl', 2400);
+      a.pos.copy(d.pos).add(vec3(3, 0.2, -1.2));
+      sfx.slice();
+      screen.split = 1;
+      impact(0.06, '#e9d6ff');
+      shots.wide(a, d);
+      yield* wait(0.17);
+      sim.slowTo = 1;
+      setMood('dusk', 4);
+      run(tween(0.6, (t) => (uniforms.uDark.value = 1 - t)));
+      white(0.8, '#d9b0ff');
+      hit(a, d, { dmg: 215, pow: 3, fin: 1, quiet: 1 });
+      blast(d.chest(), 'shade', 3);
+      crater(d.pos.x, d.pos.z, 3.4, 0.5, 1.6, SCORCH.shade);
+      rubble(d.pos, 90, 9, 12);
+      wave(d.pos, 0.95, 16);
+      sfx.boom(1.4);
+      run(tween(0.35, (t) => (screen.split = 1 - t)));
+      d.free = true;
+      d.v.set(-8, 7, 2);
+      d.pose('fly');
+      yield* tween(0.5, (t) => H.forEach((h) => h.fade(0.2 + t * 0.8)));
+      H.forEach((h) => h.hide());
+      const y = a.pos.y;
+      yield* tween(0.3, (t) => (a.pos.y = y * (1 - t)));
+      a.air = false;
+      a.pose('idle', 150);
+      gs.forEach((g) => {
+        g.free_();
+        ghosts.splice(ghosts.indexOf(g), 1);
+      });
+    },
+    ownShadow,
+  ],
 
   reset() {
     hands.forEach((h) => h.hide());

@@ -42,6 +42,21 @@ export function rubble(p, n, sp = 6, up = 7, size = 0.22) {
   }
 }
 
+/** Loose stones jump away from a blast. */
+export function shove(p, r, f) {
+  for (const d of debris) {
+    const x = d.p.x - p.x,
+      z = d.p.z - p.z,
+      l = hypot(x, z) + 0.3;
+    if (l > r) continue;
+    const k = (f * (1 - l / (r + 0.3))) / l;
+    d.v.x += x * k;
+    d.v.y += f * 0.6 * (1 - l / (r + 0.3));
+    d.v.z += z * k;
+    d.w += rand(-6, 6);
+  }
+}
+
 export function stepDeb(dt) {
   let n = 0;
   for (let i = debris.length; i--;) {

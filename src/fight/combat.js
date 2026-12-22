@@ -1,8 +1,14 @@
+import { settings } from '../core/settings.js';
+import { afterimage } from '../fx/afterimage.js';
+import { plate } from '../fx/ward.js';
+import { uniforms } from '../render/uniforms.js';
+import { countHit } from '../ui/hud.js';
+import { wave } from '../world/floor.js';
 import * as THREE from 'three';
 import { KITS } from '../fighters/kits.js';
-import { LIGHT } from '../fx/elements.js';
+import { TINT } from '../fx/elements.js';
 import { PARTICLE, burst } from '../fx/particles.js';
-import { PI, cos, hypot, max, min, pick, rand, random, sin, vec3 } from '../core/math.js';
+import { PI, cos, hypot, max, min, pick, rand, random, sin, smooth, sqrt, vec3 } from '../core/math.js';
 import { arc, ring } from '../fx/decals.js';
 import { glow } from '../fx/halos.js';
 import { lamp } from '../render/lights.js';
@@ -31,15 +37,21 @@ export const clampToArena = (p, r = 9) => {
   return p;
 };
 
+/** Energy fills more slowly after every ultimate already used in the bout. */
+export const charge = (f, n) => {
+  f.en = min(100, f.en + n / (1 + f.ults * 0.6));
+};
+
 export function hit(a, d, o = {}) {
-  const { dmg = 40, pow = 1, fin = 0, vel, at = d.chest(), c = a.c, quiet } = o,
+  const { dmg = 40, pow = 1, fin = 0, vel, at = d.chest(), c = a.c, quiet, stop } = o,
     n = direction(a.pos, d.pos);
   recorder.ev.push({ t: sim.time, at: at.clone(), c, pow, n });
   if (d.blocking && !fin) {
     sfx.block();
+    plate(d, n.clone().negate());
     burst(at, 18, PARTICLE[d.c], 5, { dir: n.clone().negate(), size: 0.09 });
     ring(at, 1.5, d.c, 0.3, false);
-    d.hp = max(1, d.hp - dmg * 0.18 * a.K.power);
+    d.hp = max(d.hp <= 0 ? 0 : 1, d.hp - dmg * 0.18 * a.K.power);
     d.pos.addScaledVector(n, 0.25);
     sim.stop = 0.05;
     shake(0.14);
@@ -47,7 +59,7 @@ export function hit(a, d, o = {}) {
     d.shakeT = 0.08;
     return;
   }
-  const q = dmg * a.K.power * a.pw * rand(0.88, 1.12);
+  const q = dmg * a.K.power * a.pw * rand(0.88, 1.12) * settings.damage;
   if (a.K.lifesteal) a.hp = min(1000, a.hp + q * a.K.lifesteal);
   if (pow >= 1 || random() < 0.35)
     d.chip(
@@ -61,12 +73,15 @@ export function hit(a, d, o = {}) {
     d.chip(at.clone().add(vec3(0, rand(0.4, 0.8), 0)), 2.6);
     d.chip(at.clone().add(vec3(0, rand(-1, -0.4), 0)), 2.4);
   }
-  d.hp = max(fin ? 0 : 1, d.hp - q);
-  a.en = min(100, a.en + q * 0.17);
-  d.en = min(100, d.en + q * 0.12);
-  const kc = LIGHT[c];
-  d.m.u.uFlash.value.setRGB(kc[0] + 0.4, kc[1] + 0.4, kc[2] + 0.4).multiplyScalar(0.45 + pow * 0.8);
-  sim.stop = max(sim.stop, [0.07, 0.1, 0.15, 0.24][min(3, pow | 0)]);
+  if (settings.endless && d.hp - q < 1) d.hp = 1000;
+  // A late hit must not lift someone who is already beaten back to 1
+  d.hp = max(fin || d.hp <= 0 ? 0 : 1, d.hp - q);
+  charge(a, q * 0.085);
+  charge(d, q * 0.06);
+  countHit(a);
+  const kc = TINT[c];
+  d.m.u.uFlash.value.setRGB(kc[0] + 0.2, kc[1] + 0.2, kc[2] + 0.2).multiplyScalar(0.45 + pow * 0.7);
+  sim.stop = max(sim.stop, stop ?? [0.07, 0.1, 0.15, 0.24][min(3, pow | 0)]);
   d.shakeT = 0.13 + pow * 0.05;
   shake(0.16 + pow * 0.17);
   screen.kick = max(screen.kick, pow * 0.35);
@@ -76,6 +91,7 @@ export function hit(a, d, o = {}) {
   glow(at, 1.8 + pow * 1.1, c, 1.1, 0.14);
   lamp(at, c, 50 + 50 * pow, 0.22);
   KITS[c]?.onHit?.(at, n, pow);
+  if (pow >= 3) uniforms.uFlare.value = settings.calm ? 0.3 : 1;
   if (pow >= 2) {
     ring(at, 2 + pow * 0.6, c, 0.35, false);
     warp(at, 0.7 + pow * 0.2);
@@ -88,7 +104,7 @@ export function hit(a, d, o = {}) {
     d.face(a.pos);
     d.pose('fly', 240);
   } else {
-    d.pose(pick(['hit', 'hit2']), 900);
+    d.pose(pick(o.react || ['hit', 'hit2', 'gut', 'hitUp']), 900);
     d.vel.fill(0);
     if (!d.air) d.pos.addScaledVector(n, 0.16 + 0.12 * pow);
     d.stagger = 0.3;
@@ -133,6 +149,28 @@ export const evade = (d, a) => {
 };
 
 export function* recover(d) {
+  // The beaten stay where they fall
+  if (d.hp <= 0) {
+    yield* waitUntil(() => !d.free, 3);
+    return;
+  }
+  // Some knockbacks are caught: a flip in the air and down on both feet
+  if (d.free && d.hp > 0 && !d.K.heavy && random() < 0.45) {
+    yield* wait(0.2);
+    if (d.free && d.hp > 0 && d.pos.y + d.v.y * 0.3 > 0.7) {
+      d.tech = 1;
+      d.pose('tuck', 600);
+      sfx.whoosh(0.5);
+      const T = (d.v.y + sqrt(max(0, d.v.y ** 2 + 38 * d.pos.y))) / 19;
+      let t = 0;
+      while (d.free && t < 2) {
+        d.flip = -PI * 2 * smooth(min(1, t / T));
+        t += yield;
+      }
+      d.flip = 0;
+      yield* wait(0.16);
+    }
+  }
   yield* waitUntil(() => !d.free, 3);
   if (d.poseName == 'down') {
     yield* wait(0.35);
@@ -145,6 +183,17 @@ export function* recover(d) {
   d.stagger = 0;
   d.pose('idle', 170);
 }
+
+// Where a blow lands decides how the body answers
+const REACT = {
+  jab: ['hit', 'hitUp'],
+  cross: ['hit', 'hit2'],
+  upper: ['hitUp'],
+  kick: ['gut'],
+  sl: ['hit', 'gut'],
+  sl2: ['hit2', 'hit'],
+  slam: ['hit2'],
+};
 
 const STRIKES = {
   jab: ['windR', 'jab', 0.07],
@@ -174,6 +223,40 @@ export function* strike(a, d, st, o = {}) {
   else if (!a.K.bareFists) slash(a, [0.1, 0], 1.1);
   yield* wait(0.045);
   if (o.miss) return;
-  hit(a, d, o);
+  hit(a, d, { react: REACT[st], ...o });
   yield* wait(o.rest ?? 0.05);
+}
+
+/** Two weapons meet: sparks in both colours, nobody hurt. `f` is the one who stopped it. */
+export function parried(f, o, big = 0) {
+  const p = f.chest().lerp(o.chest(), 0.5);
+  p.y += rand(-0.2, 0.3);
+  const n = direction(o.pos, f.pos).negate();
+  sfx.parry(big);
+  burst(p, 26 + big * 50, PARTICLE.gold, 9 + big * 5, { size: 0.06, life: 0.45, grav: -14 });
+  burst(p, 14 + big * 20, PARTICLE[f.c], 6, { dir: n, size: 0.09, life: 0.4 });
+  burst(p, 14 + big * 20, PARTICLE[o.c], 6, { dir: n.clone().negate(), size: 0.09, life: 0.4 });
+  glow(p, 2 + big * 2, 'white', 1.2, 0.12);
+  lamp(p, f.c, 60 + big * 90, 0.18);
+  plate(f, n);
+  charge(f, 1 + big * 5);
+  sim.stop = max(sim.stop, 0.045 + big * 0.12);
+  shake(0.16 + big * 0.3);
+  screen.kick = max(screen.kick, 0.3 + big * 0.7);
+  if (big) {
+    ring(p, 3, f.c, 0.35, false);
+    warp(p, 1.2);
+    wave(f.pos, 0.3);
+  }
+}
+
+/** Step out of the way of a blow and leave a picture of yourself in its path. */
+export function slip(f, from, i = 0) {
+  const n = direction(from.pos, f.pos),
+    s = i % 2 ? 1 : -1;
+  afterimage(f, 0.4);
+  f.pose(pick(i % 3 == 2 ? ['duck'] : [s > 0 ? 'leanL' : 'leanR']), 2400);
+  f.pos.x += -n.z * s * 0.3 + n.x * 0.14;
+  f.pos.z += n.x * s * 0.3 + n.z * 0.14;
+  sfx.whoosh(0.35);
 }

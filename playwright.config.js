@@ -10,7 +10,11 @@ export default defineConfig({
     baseURL: 'http://localhost:4173',
     // Set PW_CHANNEL=chrome to use an installed Chrome instead of Playwright's Chromium
     channel: process.env.PW_CHANNEL || undefined,
-    launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    launchOptions: {
+      // Set PW_CHROMIUM to the path of any other Chromium
+      executablePath: process.env.PW_CHROMIUM || undefined,
+      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    },
   },
   webServer: {
     command: 'npm run preview',

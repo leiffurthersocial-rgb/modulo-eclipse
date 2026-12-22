@@ -19,6 +19,9 @@ export const floorUniforms = {
   uK: { value: Object.values(ROSTER).map((f) => color(f.scorch)) },
   uSec: { value: [0, 0, 0, 0, 0, 0] },
   uPull: { value: new THREE.Vector4(0, 0, 3, 0) },
+  // Where the fighters stand (x, z, strength) and the colour they lend the runes
+  uFp: { value: [new THREE.Vector3(), new THREE.Vector3()] },
+  uFc: { value: [new THREE.Vector3(), new THREE.Vector3()] },
 };
 
 let floorMesh;
@@ -58,7 +61,7 @@ transformed.y+=yy;vH=aFx.y*exp(-max(uT-aFx.z,0.)*.33);vK=aFx.w;vG=aG;vLp=positio
       .replace(
         '#include <common>',
         `#include <common>
-varying float vH,vK,vG;varying vec3 vLp,vLn;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune;uniform float uT,uRf;vec3 pert;${GLSL_NOISE}`,
+varying float vH,vK,vG;varying vec3 vLp,vLn;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune,uFp[2],uFc[2];uniform float uT,uRf;vec3 pert;${GLSL_NOISE}`,
       )
       .replace(
         '#include <normal_fragment_begin>',
@@ -71,8 +74,10 @@ vec3 fr=fract(vLp)-.5;float bf=1.-smoothstep(.1,.45,max(fwidth(vLp.x),fwidth(vLp
       )
       .replace(
         '#include <emissivemap_fragment>',
-        `vec3 kc=uK[int(vK+.5)];float cr=n2(vFW.xz*5.+vFW.y*3.);
-totalEmissiveRadiance+=kc*vH*(.25+3.*smoothstep(.45,.9,cr))*(vLn.y>.5?1.:2.2)+uRune*vG*(1.1+.5*sin(uT*1.4-length(vFW.xz)*1.3))*step(.5,vLn.y);`,
+        `vec3 kc=uK[int(vK+.5)],rn=uRune;vec3 sp=vec3(0.);
+for(int i=0;i<2;i++){float fd=distance(vFW.xz,uFp[i].xy);float q=uFp[i].z*exp(-fd*fd*.22);rn=mix(rn,uFc[i]*5.,min(q*1.4,.92));sp+=uFc[i]*q*exp(-fd*1.1)*(.5+.5*step(.55,n2(vFW.xz*4.-uT*.8)));}
+totalEmissiveRadiance+=sp*.2*step(.5,vLn.y);float cr=n2(vFW.xz*5.+vFW.y*3.);
+totalEmissiveRadiance+=kc*vH*(.25+3.*smoothstep(.45,.9,cr))*(vLn.y>.5?1.:2.2)+rn*vG*(1.1+.5*sin(uT*1.4-length(vFW.xz)*1.3))*step(.5,vLn.y);`,
       )
       .replace(
         '#include <opaque_fragment>',
@@ -122,6 +127,13 @@ float fz=pow(1.-max(dot(normalize(cameraPosition-vFW),vec3(0,1,0)),0.),4.);gl_Fr
 
 // Floor waves, craters and scorch
 const waves = [];
+
+/** Runes near a fighter burn in their colour, brighter as their energy fills. */
+export function lightRunes(f, i) {
+  const on = f.root.visible ? (0.35 + 0.65 * (f.en / 100) + f.unb * 0.4) / (1 + f.pos.y * f.pos.y * 0.3) : 0;
+  floorUniforms.uFp.value[i].set(f.pos.x, f.pos.z, on);
+  floorUniforms.uFc.value[i].set(...f.K.light);
+}
 
 export const wave = (p, amp = 0.4, sp = 11, far = 13) => {
   if (waves.length > 5) waves.shift();

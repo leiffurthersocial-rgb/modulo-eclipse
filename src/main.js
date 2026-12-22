@@ -1,3 +1,6 @@
+import { stepImages } from './fx/afterimage.js';
+import { stepWards } from './fx/ward.js';
+import { stepWeather } from './world/weather.js';
 import './styles.css';
 import * as THREE from 'three';
 import { $ } from './core/dom.js';
@@ -24,7 +27,7 @@ import { shots } from './camera/shots.js';
 import { stepBolts } from './fx/lightning.js';
 import { stepChunks } from './world/destruction.js';
 import { stepDeb } from './fx/debris.js';
-import { stepHeal, stepWaves } from './world/floor.js';
+import { lightRunes, stepHeal, stepWaves } from './world/floor.js';
 import { stepMood } from './render/mood.js';
 import { stepMusic } from './audio/synth.js';
 import { stepQuads } from './fx/decals.js';
@@ -32,6 +35,7 @@ import { stepSpikes } from './fx/spikes.js';
 // Adds the sky, the eclipse and the sea of clouds to the scene
 import './world/sky.js';
 import { tickIdle } from './ui/controls.js';
+import { stepPanel } from './ui/panel.js';
 import { unbind } from './fight/unbound.js';
 
 addEventListener('resize', resize);
@@ -43,6 +47,7 @@ function tick(real) {
   sim.real += real;
   sim.slow = lerp(sim.slow, sim.slowTo, 1 - exp(-22 * real));
   let dt = real * sim.slow * sim.speed;
+  if (!settings.hitStop) sim.stop = 0;
   if (sim.stop > 0) {
     sim.stop -= real * sim.speed;
     dt *= 0.03;
@@ -61,6 +66,8 @@ function tick(real) {
     }
   }
   for (const f of [left, right, ...ghosts]) if (f) f.update(dt);
+  // While time stands still only the fighters move
+  const wt = dt * sim.world;
   for (const b of braziers) {
     if (!b.dead && random() < 0.55)
       puff(
@@ -90,12 +97,15 @@ function tick(real) {
       0.05,
       0.2,
     );
-  stepPuffs(dt, sim.time);
-  stepBolts(dt);
-  stepDeb(dt);
-  stepQuads(dt);
-  stepSpikes(dt);
-  stepChunks(dt);
+  stepWeather(wt);
+  stepPuffs(wt, sim.time);
+  stepBolts(wt);
+  stepDeb(wt);
+  stepQuads(wt);
+  stepSpikes(wt);
+  stepChunks(wt);
+  stepWards(dt);
+  stepImages(dt);
   record();
   stepWaves(dt);
   stepHeal(real);
@@ -105,6 +115,7 @@ function tick(real) {
     l.intensity = l.life > 0 ? l.pow * (l.life / l.max) : 0;
   }
   uniforms.uFl.value *= exp(-7 * real);
+  uniforms.uFlare.value *= exp(-1.6 * real);
   screen.white *= exp(-5 * real);
   screen.ca *= exp(-6 * real);
   screen.impact = max(0, screen.impact - real);
@@ -117,6 +128,8 @@ function tick(real) {
   brokenRing.rotateZ(real * 0.012);
   isles.forEach((o, i) => (o.position.y = o.by + sin(sim.time * 0.3 + i * 2) * 0.5));
   if (left && right) {
+    lightRunes(left, 0);
+    lightRunes(right, 1);
     const m = midpoint(left, right);
     sun.target.position.set(clamp(m.x, -3, 3), 0, clamp(m.z, -3, 3));
     sun.position.copy(sun.target.position).addScaledVector(SD, 34);
@@ -134,11 +147,16 @@ function frame(t) {
   const real = (t - prev) / 1000;
   prev = t;
   if (real > 1) return;
-  tick(real);
+  if (!settings.paused) tick(real);
+  else if (settings.step > 0) {
+    settings.step--;
+    tick(1 / 60);
+  } else if (cam.free) stepCam(real, 0);
   draw(cam.l);
   tickIdle(real);
+  stepPanel(real);
   // Trade resolution for smoothness on slower machines
-  if (++frames > 50) {
+  if (settings.adapt && !settings.paused && ++frames > 50) {
     ms = lerp(ms, min(real * 1000, 80), 0.05);
     if (frames % 60 == 0) {
       if (ms > 24 && settings.scale > 0.55) {

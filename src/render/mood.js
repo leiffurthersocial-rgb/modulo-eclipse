@@ -43,6 +43,8 @@ for (const k in MOODS.dusk) mood[k] = MOODS.dusk[k].clone ? MOODS.dusk[k].clone(
 let moodTo = 'dusk';
 let moodK = 1.2;
 
+export const currentMood = () => moodTo;
+
 export const setMood = (m, k = 1.6) => {
   moodTo = m;
   moodK = k;

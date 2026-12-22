@@ -1,3 +1,4 @@
+import { cage, thunderHound } from './wolf.js';
 import { build } from './body.js';
 import { PARTICLE, puff } from '../../fx/particles.js';
 import { SCORCH } from '../../fx/elements.js';
@@ -159,141 +160,145 @@ export const kit = {
       hit(a, d, { dmg: 50, pow: 3, fin: 1, vel: [7, 9] });
       yield* wait(0.35);
     },
+    cage,
   ],
 
-  *ultimate(a, d) {
-    cine(true);
-    d.pose('hit2', 200);
-    a.face(d.pos);
-    a.yaw = a.yawTo;
-    setMood('volt', 3);
-    sim.slowTo = 0.9;
-    shots.hero(a);
-    a.sway = 9;
-    a.pose('up', 160);
-    sfx.charge(1.4);
-    yield* tween(1.5, (t) => {
-      a.hov = t * 0.5;
-      a.air = true;
-      for (const q of a.drums)
-        if (random() < 0.16)
-          bolt(a.at(q), a.at(q).add(vec3(rand(-1.4, 1.4), rand(0.4, 2.6), rand(-1.4, 1.4))), {
-            w: 0.025,
-            life: 0.12,
-          });
-      glow(a.chest(), 3 + t * 3, 'volt', 0.5);
-      if (random() < 0.4) a.shed(3, PARTICLE.volt, 1, 3, 0.6);
-      uniforms.uVor.value = t;
-    });
-    a.hov = 0;
-    call('Eight Drums Break Heaven', a, 1);
-    const y0 = a.pos.clone(),
-      up = vec3(a.pos.x * 0.5, 6.4, a.pos.z * 0.5 - 1);
-    for (let i = 0; i < 6; i++)
-      bolt(a.chest(), vec3(rand(-9, 9), 20, rand(-9, 9)), { w: 0.08, life: 0.5, j: 0.12 });
-    flash('volt', 1);
-    sfx.thunder(1);
-    impact(0.09, a.K.color);
-    shake(0.7);
-    shots.storm(a, d);
-    yield* tween(0.5, (t) => a.pos.lerpVectors(y0, up, t), easeOut);
-    for (let i = 0; i < 5; i++) {
-      const p =
-        i < 4
-          ? clampToArena(d.pos.clone().add(vec3(rand(-2.4, 2.4), 0, rand(-2.4, 2.4))), 10)
-          : d.pos.clone();
-      strikeBolt(p, 0.2);
-      sfx.drum();
-      shake(0.4);
-      if (i > 0) hit(a, d, { dmg: 16, pow: 1, quiet: 1 });
-      yield* wait(0.24 - i * 0.02);
-    }
-    // the spear
-    d.pose('kneel', 200);
-    shots.close(a, 0.6, 2.6);
-    a.face(d.pos);
-    a.pose('up1', 300);
-    const s = thing(javelinGeo, projectileMaterial.volt);
-    s.scale.setScalar(0.1);
-    sim.slowTo = 0.5;
-    yield* tween(
-      0.6,
-      (t) => {
-        s.position.copy(a.at(a.handR)).add(vec3(0, 0.3, 0));
-        s.lookAt(d.chest());
-        s.scale.setScalar(0.2 + t * 1.05);
-        glow(s.position, 2 + t * 2, 'volt', 0.5);
-        if (random() < 0.7)
-          bolt(s.position, s.position.clone().add(vec3(rand(-2, 2), rand(-1, 2), rand(-2, 2))), {
-            w: 0.035,
-            life: 0.1,
-          });
-      },
-      easeOut,
-    );
-    sim.slowTo = 1;
-    shots.fall(a, d);
-    a.pose('cast', 1500);
-    sfx.thunder(1);
-    const f = s.position.clone();
-    yield* tween(
-      0.2,
-      (t) => {
-        s.position.lerpVectors(f, d.chest(), t);
-        glow(s.position, 5, 'volt', 1);
-        bolt(f, s.position, { w: 0.12, life: 0.2, j: 0.05 });
-      },
-      easeIn,
-    );
-    s.removeFromParent();
-    const p = d.pos.clone(),
-      b = beams[4];
-    impact(0.12, '#dff6ff');
-    white(1, '#d8f2ff');
-    sim.stop = 0.3;
-    sim.slowTo = 0.35;
-    hit(a, d, { dmg: 265, pow: 3, fin: 1, quiet: 1 });
-    d.pose('hang', 600);
-    d.air = true;
-    blast(p.clone().setY(0.5), 'volt', 3);
-    crater(p.x, p.z, 3.8, 0.62, 1.7, SCORCH.volt);
-    rubble(p, 110, 10, 14);
-    wave(p, 1, 16);
-    sfx.boom(1.5);
-    sfx.thunder(1.2);
-    flash('volt', 1.4);
-    yield* tween(0.75, (t) => {
-      beam(b, vec3(p.x, -0.4, p.z), vec3(p.x, 40, p.z), 1.7 * (1 - t) ** 0.5 + 0.05, 'volt', 1);
-      glow(vec3(p.x, 1.5, p.z), 9, 'volt', 1 - t);
-      lamp(vec3(p.x, 2.5, p.z), 'volt', 260 * (1 - t), 0.1);
-      for (let i = 0; i < 8; i++)
-        puff(
-          p.x + rand(-1.6, 1.6),
-          rand(6),
-          p.z + rand(-1.6, 1.6),
-          0,
-          rand(6, 16),
-          0,
-          0.6,
-          0.12,
-          PARTICLE.volt,
-          0,
-        );
-      if (random() < 0.5)
-        bolt(vec3(p.x, 0.2, p.z), vec3(p.x + rand(-6, 6), 0.1, p.z + rand(-6, 6)), { w: 0.06, life: 0.2 });
-      screen.trauma = max(screen.trauma, 0.5);
-      d.pos.y = 0.5 + t * 0.8;
-    });
-    b.visible = false;
-    sim.slowTo = 1;
-    d.free = true;
-    d.v.set(rand(-4, 4), 6, rand(-3, 3));
-    d.pose('fly');
-    a.sway = 0;
-    yield* tween(0.7, (t) => (a.pos.y = up.y * (1 - t)), smooth);
-    a.air = false;
-    a.pos.y = 0;
-    a.pose('idle', 150);
-    uniforms.uVor.value = 0;
-  },
+  ultimates: [
+    function* (a, d) {
+      cine(true);
+      d.pose('hit2', 200);
+      a.face(d.pos);
+      a.yaw = a.yawTo;
+      setMood('volt', 3);
+      sim.slowTo = 0.9;
+      shots.hero(a);
+      a.sway = 9;
+      a.pose('up', 160);
+      sfx.charge(1.4);
+      yield* tween(1.5, (t) => {
+        a.hov = t * 0.5;
+        a.air = true;
+        for (const q of a.drums)
+          if (random() < 0.16)
+            bolt(a.at(q), a.at(q).add(vec3(rand(-1.4, 1.4), rand(0.4, 2.6), rand(-1.4, 1.4))), {
+              w: 0.025,
+              life: 0.12,
+            });
+        glow(a.chest(), 3 + t * 3, 'volt', 0.5);
+        if (random() < 0.4) a.shed(3, PARTICLE.volt, 1, 3, 0.6);
+        uniforms.uVor.value = t;
+      });
+      a.hov = 0;
+      call('Eight Drums Break Heaven', a, 1);
+      const y0 = a.pos.clone(),
+        up = vec3(a.pos.x * 0.5, 6.4, a.pos.z * 0.5 - 1);
+      for (let i = 0; i < 6; i++)
+        bolt(a.chest(), vec3(rand(-9, 9), 20, rand(-9, 9)), { w: 0.08, life: 0.5, j: 0.12 });
+      flash('volt', 1);
+      sfx.thunder(1);
+      impact(0.09, a.K.color);
+      shake(0.7);
+      shots.storm(a, d);
+      yield* tween(0.5, (t) => a.pos.lerpVectors(y0, up, t), easeOut);
+      for (let i = 0; i < 5; i++) {
+        const p =
+          i < 4
+            ? clampToArena(d.pos.clone().add(vec3(rand(-2.4, 2.4), 0, rand(-2.4, 2.4))), 10)
+            : d.pos.clone();
+        strikeBolt(p, 0.2);
+        sfx.drum();
+        shake(0.4);
+        if (i > 0) hit(a, d, { dmg: 16, pow: 1, quiet: 1 });
+        yield* wait(0.24 - i * 0.02);
+      }
+      // the spear
+      d.pose('kneel', 200);
+      shots.close(a, 0.6, 2.6);
+      a.face(d.pos);
+      a.pose('up1', 300);
+      const s = thing(javelinGeo, projectileMaterial.volt);
+      s.scale.setScalar(0.1);
+      sim.slowTo = 0.5;
+      yield* tween(
+        0.6,
+        (t) => {
+          s.position.copy(a.at(a.handR)).add(vec3(0, 0.3, 0));
+          s.lookAt(d.chest());
+          s.scale.setScalar(0.2 + t * 1.05);
+          glow(s.position, 2 + t * 2, 'volt', 0.5);
+          if (random() < 0.7)
+            bolt(s.position, s.position.clone().add(vec3(rand(-2, 2), rand(-1, 2), rand(-2, 2))), {
+              w: 0.035,
+              life: 0.1,
+            });
+        },
+        easeOut,
+      );
+      sim.slowTo = 1;
+      shots.fall(a, d);
+      a.pose('cast', 1500);
+      sfx.thunder(1);
+      const f = s.position.clone();
+      yield* tween(
+        0.2,
+        (t) => {
+          s.position.lerpVectors(f, d.chest(), t);
+          glow(s.position, 5, 'volt', 1);
+          bolt(f, s.position, { w: 0.12, life: 0.2, j: 0.05 });
+        },
+        easeIn,
+      );
+      s.removeFromParent();
+      const p = d.pos.clone(),
+        b = beams[4];
+      impact(0.12, '#dff6ff');
+      white(1, '#d8f2ff');
+      sim.stop = 0.3;
+      sim.slowTo = 0.35;
+      hit(a, d, { dmg: 265, pow: 3, fin: 1, quiet: 1 });
+      d.pose('hang', 600);
+      d.air = true;
+      blast(p.clone().setY(0.5), 'volt', 3);
+      crater(p.x, p.z, 3.8, 0.62, 1.7, SCORCH.volt);
+      rubble(p, 110, 10, 14);
+      wave(p, 1, 16);
+      sfx.boom(1.5);
+      sfx.thunder(1.2);
+      flash('volt', 1.4);
+      yield* tween(0.75, (t) => {
+        beam(b, vec3(p.x, -0.4, p.z), vec3(p.x, 40, p.z), 1.7 * (1 - t) ** 0.5 + 0.05, 'volt', 1);
+        glow(vec3(p.x, 1.5, p.z), 9, 'volt', 1 - t);
+        lamp(vec3(p.x, 2.5, p.z), 'volt', 260 * (1 - t), 0.1);
+        for (let i = 0; i < 8; i++)
+          puff(
+            p.x + rand(-1.6, 1.6),
+            rand(6),
+            p.z + rand(-1.6, 1.6),
+            0,
+            rand(6, 16),
+            0,
+            0.6,
+            0.12,
+            PARTICLE.volt,
+            0,
+          );
+        if (random() < 0.5)
+          bolt(vec3(p.x, 0.2, p.z), vec3(p.x + rand(-6, 6), 0.1, p.z + rand(-6, 6)), { w: 0.06, life: 0.2 });
+        screen.trauma = max(screen.trauma, 0.5);
+        d.pos.y = 0.5 + t * 0.8;
+      });
+      b.visible = false;
+      sim.slowTo = 1;
+      d.free = true;
+      d.v.set(rand(-4, 4), 6, rand(-3, 3));
+      d.pose('fly');
+      a.sway = 0;
+      yield* tween(0.7, (t) => (a.pos.y = up.y * (1 - t)), smooth);
+      a.air = false;
+      a.pos.y = 0;
+      a.pose('idle', 150);
+      uniforms.uVor.value = 0;
+    },
+    thunderHound,
+  ],
 };

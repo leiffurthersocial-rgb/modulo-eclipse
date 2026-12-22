@@ -4,6 +4,18 @@ export const settings = {
   calm: matchMedia('(prefers-reduced-motion:reduce)').matches,
   quality: 2,
   scale: min(devicePixelRatio || 1, 1.75),
-  speed: 1,
   rotate: true,
+  replays: true,
+  // How strongly the camera shakes
+  shake: 1,
+  // Whether resolution and effects drop by themselves when frames take too long
+  adapt: true,
+  // For looking closely, see ui/panel.js
+  hitStop: true,
+  paused: false,
+  step: 0,
+  repeat: false,
+  endless: false,
+  damage: 1,
+  stats: false,
 };

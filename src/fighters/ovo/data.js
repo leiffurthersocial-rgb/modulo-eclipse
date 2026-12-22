@@ -37,6 +37,9 @@ export default {
       [0.03, 0.025, 0.03],
     ],
   },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'rings',
+  weather: { kind: 'dust', rate: 40, from: 0.5, fall: 1.6, life: 3, size: 0.12 },
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
   mood: ['#080614', '#4a3050', '#150f20', '#8c6c98', '#ffe2a0', '#ffe6b8', 2.8, '#8c84a0', '#2a2218', 1.1],
   poses: {

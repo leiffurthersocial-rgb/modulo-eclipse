@@ -109,6 +109,8 @@ void main(){vec2 p=u;
  if(rad>.01){vec3 a=c;for(int i=1;i<9;i++)a+=min(texture2D(t,mix(p,ctr,float(i)*.012*rad)).rgb,vec3(9.));c=a/9.;}
  vec4 xx=(texture2D(x,p+px*vec2(1.5,.5))+texture2D(x,p+px*vec2(-.5,1.5))+texture2D(x,p+px*vec2(-1.5,-.5))+texture2D(x,p+px*vec2(.5,-1.5)))*.25;
  c*=mix(vec3(.1,.07,.13),vec3(1.),mix(1.,xx.a,1.-bl));
+ vec3 st=vec3(0.);for(int i=1;i<9;i++){float o=(float(i)-.5)*.021;float w=1.-float(i)/9.;st+=(max(texture2D(s,p+vec2(o,0.)).rgb-1.6,0.)+max(texture2D(s,p-vec2(o,0.)).rgb-1.6,0.))*w;}
+ c+=min(st,vec3(14.))*vec3(.8,.85,1.1)*.012*hk;
  c+=(texture2D(b,p).rgb*.072+xx.rgb*.13)*(.12+.88*hk);
  c=mix(c,whC*4.,wh);
  float L=dot(c,vec3(.3,.55,.15));c=mix(vec3(L),c,sat);
@@ -119,6 +121,9 @@ void main(){vec2 p=u;
  if(imp>0.){float a=atan((u.y-ctr.y),(u.x-ctr.x)*asp),r=length((u-ctr)*vec2(asp,1.));float ln=step(.62,n2(vec2(a*26.,floor(uT*24.)*7.)))*smoothstep(.22,.6,r);float k=step(.42,max(c.r,max(c.g,c.b)))*(1.-ln);k=imp>.5?1.-k:k;c=mix(vec3(.03,.01,.04),impC,k);}
  gl_FragColor=vec4(c,1.);}`,
 );
+
+// Count every pass of a frame, not only the last
+renderer.info.autoReset = false;
 
 let W = 0;
 let H = 0;
@@ -151,6 +156,7 @@ export function resize() {
 const bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
 export function draw(look) {
+  renderer.info.reset();
   camera.updateMatrixWorld();
   const rf = settings.quality > 0 && camera.position.y > 0.05;
   floorUniforms.uRf.value = rf ? 1 : 0;
@@ -233,6 +239,7 @@ export function draw(look) {
   finalUniforms.imp.value = screen.impact > 0 ? (screen.impact > 0.05 ? 1 : 0.3) : 0;
   finalUniforms.impC.value.copy(screen.impactC);
   finalUniforms.spl.value = screen.split;
+  finalUniforms.sat.value = screen.sat;
   finalUniforms.wh.value = screen.white;
   finalUniforms.whC.value.copy(screen.whiteC);
   finalUniforms.dof.value = settings.quality > 0 ? screen.dof : 0;

@@ -1,0 +1,61 @@
+import { sfx } from '../audio/sfx.js';
+import { shots } from '../camera/shots.js';
+import { max, random, smooth } from '../core/math.js';
+import { sim, tween } from '../core/sim.js';
+import { hit } from './combat.js';
+import { blast } from '../fx/blast.js';
+import { rubble } from '../fx/debris.js';
+import { SCORCH } from '../fx/elements.js';
+import { glow } from '../fx/halos.js';
+import { PARTICLE } from '../fx/particles.js';
+import { setMood } from '../render/mood.js';
+import { impact, shake, white } from '../render/screen.js';
+import { call, cine } from '../ui/hud.js';
+import { crater, wave } from '../world/floor.js';
+// The beats most ultimates share: the gathering, the blow that ends it, the way back down.
+
+/** Close-up while the sky changes, then the name. `step(t)` draws whatever gathers. */
+export function* summon(a, name, { pose = 'up', time = 1, sky = 2.6, k = 150, step } = {}) {
+  cine(true);
+  setMood(a.c, sky);
+  shots.hero(a);
+  a.pose(pose, k);
+  yield* tween(time, (t, e) => {
+    glow(a.chest(), 1.5 + t * 2.5, a.c, 0.35);
+    if (random() < 0.5) a.shed(2, PARTICLE[a.c], 0.8, 1.6, 0.7);
+    step?.(t, e);
+  });
+  call(name, a, 1);
+  impact(0.08, a.K.color);
+  wave(a.pos, 0.35);
+}
+
+/** The finishing hit of an ultimate at p, with everything that belongs to it. */
+export function ruin(a, d, p, dmg, { frame = '#ffffff', flash = 0.8, size = 3, r = 3.7, deep = 0.5 } = {}) {
+  impact(0.12, frame);
+  white(flash, a.K.color);
+  sim.stop = 0.27;
+  hit(a, d, { dmg, pow: 3, fin: 1, quiet: 1 });
+  blast(p.clone().setY(max(0.4, p.y)), a.c, size);
+  crater(p.x, p.z, r, deep, 1.7, SCORCH[a.c]);
+  rubble(p, 90, 10, 12);
+  wave(p, 1, 15);
+  sfx.boom(1.4);
+  shake(0.9);
+}
+
+/** Send them flying. */
+export function launch(d, x, y, z) {
+  d.free = d.air = true;
+  d.v.set(x, y, z);
+  d.pose('fly', 240);
+}
+
+/** Back to the floor and standing. */
+export function* descend(a, time = 0.5) {
+  const y = a.pos.y;
+  if (y > 0.02) yield* tween(time, (t) => (a.pos.y = y * (1 - t)), smooth);
+  a.air = false;
+  a.pos.y = a.hov = a.spin = 0;
+  a.pose('idle', 150);
+}

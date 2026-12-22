@@ -1,0 +1,55 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'tide',
+  name: 'Nerin',
+  element: 'Water',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#5b8cff',
+  light: [0.08, 0.3, 1],
+  scorch: '#1c50ff',
+  // Stats
+  reach: 1.95,
+  speed: 1.06,
+  power: 0.98,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.053,
+  leg: 18,
+  rim: '#1a3a9a',
+  gut: ['#5a9aff', 2.8],
+  alt: '#ff9a8a',
+  rig: {
+    shoulder: 7.5,
+    weapon: 1,
+    // Tendrils under the bell, and a sash
+    cloth: [
+      { on: 'hd', x: -4, y: 5, z: -4, links: 5, length: 5.6 },
+      { on: 'hd', x: 0, y: 4, z: -5, links: 6, length: 5.6 },
+      { on: 'hd', x: 4, y: 5, z: -4, links: 5, length: 5.6 },
+      { on: 'pel', x: 3, y: 1, z: -3, links: 4, length: 5.6 },
+    ],
+  },
+  rough: 0.35,
+  bounce: { rate: 2.4, depth: 0.05 },
+  combo: ['sl', 'jab', 'sl2', 'kick', 'sl2'],
+  projectile: { shape: 'orb', size: 0.9, speed: 22, glow: 1.4 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [2.6, 4.6, 8],
+      [0.35, 1.5, 6],
+      [0.08, 0.42, 2.2],
+      [0.04, 0.12, 0.5],
+    ],
+  },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'flow',
+  weather: { kind: 'tide', rate: 90, from: 9, fall: -13, drift: 1.5, life: 0.8, size: 0.05 },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#030a22', '#1f4a94', '#07163a', '#4f86d8', '#a8ccff', '#a4c4ff', 3.0, '#5a80c8', '#101c40', 1.2],
+  poses: {
+    idle: pose([8, -34, 0], [-4, 32, 0], [-52, 0, 20], -46, [-20, 20, 24], -60, [16, 9], 24, [-28, 9], 34),
+    win: pose([-6, 10, 0], [-10, -8, 0], [-96, 0, 30], -40, [14, 0, 30], -80, [6, 7], 6, [-8, 8], 12),
+  },
+  glyph: ['...##...', '...##...', '..####..', '..####..', '.##.###.', '.#.####.', '.######.', '..####..'],
+};

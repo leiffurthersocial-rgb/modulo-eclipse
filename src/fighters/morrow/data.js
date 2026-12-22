@@ -37,6 +37,9 @@ export default {
       [0.25, 0.004, 0.02],
     ],
   },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'strands',
+  weather: { kind: 'blood', rate: 60, from: 8, fall: -9, life: 0.95, size: 0.05 },
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
   mood: ['#120308', '#7a0c20', '#22040c', '#b82a3c', '#ff5a60', '#ff9a8c', 2.8, '#8c4a58', '#3a0a14', 1.0],
   poses: {

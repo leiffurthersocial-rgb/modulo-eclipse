@@ -6,7 +6,7 @@ import { camera, canvas } from '../render/renderer.js';
 import { score, sel, start } from '../fight/match.js';
 import { setSound } from '../audio/synth.js';
 import { settings } from '../core/settings.js';
-import { sim } from '../core/sim.js';
+import { setSpeed } from './panel.js';
 import { tally } from './hud.js';
 
 const glyph = (k) =>
@@ -74,12 +74,12 @@ toggle('#cam', (v) => {
   cam.dist = clamp(d.length(), 5, 16);
 });
 
-toggle('#slo', (v) => (sim.speed = v ? 0.35 : 1));
+toggle('#slo', (v) => setSpeed(v ? 0.35 : 1));
 toggle('#calm', (v) => (settings.calm = v));
 $('#calm').setAttribute('aria-pressed', settings.calm);
 
 export const tickIdle = (real) => {
-  if ((idleT += real) > 4) document.body.classList.add('idle');
+  if ((idleT += real) > 4 && !document.body.classList.contains('panel')) document.body.classList.add('idle');
 };
 
 const ptr = new Map();

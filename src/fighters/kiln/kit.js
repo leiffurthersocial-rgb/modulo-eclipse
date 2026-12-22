@@ -1,3 +1,4 @@
+import { bellows, caldera } from './caldera.js';
 import { build } from './body.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import {
@@ -248,156 +249,160 @@ export const kit = {
       hit(a, d, { dmg: 104, pow: 3, fin: 1, vel: [3, 13] });
       yield* wait(0.5);
     },
+    bellows,
   ],
 
-  *ultimate(a, d) {
-    cine(true);
-    a.face(d.pos);
-    a.yaw = a.yawTo;
-    setMood('fire', 3);
-    shots.hero(a);
-    a.lit = true;
-    a.pose('win', 160);
-    sfx.charge(1.2);
-    yield* tween(1.1, (t, e) => {
-      glow(a.chest(), 2 + t * 2, 'fire', 0.25);
-      a.shed(1, PARTICLE.fire, 1, 2.5, 0.7, 1.1);
-      if (random() < 0.3) {
-        crater(a.pos.x + rand(-1, 1), a.pos.z + rand(-1, 1), 0.9, 0.03, 1.2, SCORCH.fire);
-        rubble(a.pos, 2, 2, 5, 0.16);
-      }
-      screen.trauma = max(screen.trauma, 0.2);
-    });
-    a.pose('slamW', 400);
-    yield* wait(0.22);
-    shots.wide(a, d);
-    a.pose('slam', 2000);
-    yield* wait(0.05);
-    call('First Kiln Dragon', a, 1);
-    impact(0.08, a.K.color);
-    blast(a.pos.clone().setY(0.3), 'fire', 1.8);
-    wave(a.pos, 0.7, 14);
-    rubble(a.pos, 50, 7, 10);
-    sfx.boom(1.1);
-    shake(0.8);
-    for (let i = 0; i < 26; i++) {
-      const g = rand(6.3),
-        r = rand(1, 9);
-      crater(cos(g) * r, sin(g) * r, rand(0.7, 1.5), 0.08, 1.6, SCORCH.fire);
-    }
-    yield* wait(0.35);
-    const o = a.pos.clone(),
-      t0 = vec3();
-    // The body follows a single curve: out of the crater, two coils of the arena, over the top, down
-    const path = (u, out = vec3()) => {
-      const c = clamp(u, -0.6, 1);
-      if (c <= 0.1) return out.set(o.x, lerp(-9, 2.7, clamp((c + 0.6) / 0.7)), o.z);
-      const k = (c - 0.1) / 0.6;
-      if (k < 1) {
-        const g = atan2(o.z, o.x) + k * PI * 3.1,
-          r = lerp(hypot(o.x, o.z), 5.9, smooth(min(1, k * 2.6))),
-          R = k > 0.75 ? lerp(r, 2, smooth((k - 0.75) * 4)) : r;
-        return out.set(cos(g) * R, 2.7 + sin(k * PI * 1.5) * 1 + k * k * 5.5, sin(g) * R);
-      }
-      const e = (c - 0.7) / 0.3,
-        g = atan2(o.z, o.x) + PI * 3.1,
-        p = vec3(cos(g) * 2, 7.2, sin(g) * 2);
-      const m = vec3(d.pos.x * 0.5, 12, d.pos.z * 0.5),
-        q = vec3(d.pos.x, -2, d.pos.z);
-      return out.set(
-        (1 - e) ** 2 * p.x + 2 * e * (1 - e) * m.x + e * e * q.x,
-        (1 - e) ** 2 * p.y + 2 * e * (1 - e) * m.y + e * e * q.y,
-        (1 - e) ** 2 * p.z + 2 * e * (1 - e) * m.z + e * e * q.z,
-      );
-    };
-    shots.dragon(() => dragon.h.position, d);
-    sfx.roar();
-    d.pose('block', 100);
-    let step = 0,
-      cut = 0;
-    yield* tween(
-      3.9,
-      (t, e) => {
-        if (!cut && t > 0.4) {
-          cut = 1;
-          shots.maw((u) => path(0.06 + t0.x * 0.72 + u));
-          sfx.roar();
+  ultimates: [
+    function* (a, d) {
+      cine(true);
+      a.face(d.pos);
+      a.yaw = a.yawTo;
+      setMood('fire', 3);
+      shots.hero(a);
+      a.lit = true;
+      a.pose('win', 160);
+      sfx.charge(1.2);
+      yield* tween(1.1, (t, e) => {
+        glow(a.chest(), 2 + t * 2, 'fire', 0.25);
+        a.shed(1, PARTICLE.fire, 1, 2.5, 0.7, 1.1);
+        if (random() < 0.3) {
+          crater(a.pos.x + rand(-1, 1), a.pos.z + rand(-1, 1), 0.9, 0.03, 1.2, SCORCH.fire);
+          rubble(a.pos, 2, 2, 5, 0.16);
         }
-        if (cut == 1 && t > 0.68) {
-          cut = 2;
-          shots.dragon(() => dragon.h.position, d);
-        }
-        t0.x = t;
-        const p = dragon.set(path, 0.06 + t * 0.72);
-        glow(p, 4, 'fire', 0.45);
-        if (e > step * 0.22) {
-          step++;
-          lamp(p, 'fire', 170, 0.45);
-          crater(p.x, p.z, 1.5, 0.04, 1.2, SCORCH.fire);
-        }
-        screen.trauma = max(screen.trauma, 0.22);
-        d.face(p);
-      },
-      (x) => x,
-    );
-    sfx.roar();
-    shots.fall(a, d);
-    sim.slowTo = 0.5;
-    yield* tween(
-      0.42,
-      (t) => {
-        dragon.set(path, 0.78 + t * 0.2);
-        glow(dragon.h.position, 8, 'fire', 0.9);
-      },
-      easeIn,
-    );
-    sim.slowTo = 1;
-    const p = d.pos.clone();
-    impact(0.12, '#ffe0a8');
-    white(1, '#ffb060');
-    sim.stop = 0.28;
-    sim.slowTo = 0.4;
-    hit(a, d, { dmg: 275, pow: 3, fin: 1, quiet: 1 });
-    d.air = true;
-    d.pose('hang');
-    blast(p.clone().setY(0.5), 'fire', 3.4);
-    crater(p.x, p.z, 4.2, 0.7, 1.7, SCORCH.fire);
-    rubble(p, 130, 11, 15);
-    wave(p, 1.1, 16);
-    sfx.boom(1.6);
-    shake(1);
-    yield* tween(0.8, (t) => {
-      dragon.set((u, q) => path(min(u, 1), q), 0.98 + t * 0.5);
+        screen.trauma = max(screen.trauma, 0.2);
+      });
+      a.pose('slamW', 400);
+      yield* wait(0.22);
+      shots.wide(a, d);
+      a.pose('slam', 2000);
+      yield* wait(0.05);
+      call('First Kiln Dragon', a, 1);
+      impact(0.08, a.K.color);
+      blast(a.pos.clone().setY(0.3), 'fire', 1.8);
+      wave(a.pos, 0.7, 14);
+      rubble(a.pos, 50, 7, 10);
+      sfx.boom(1.1);
+      shake(0.8);
       for (let i = 0; i < 26; i++) {
         const g = rand(6.3),
-          r = rand(2.4) * (1 - t * 0.5);
-        puff(
-          p.x + cos(g) * r,
-          rand(0.6),
-          p.z + sin(g) * r,
-          cos(g) * 2,
-          rand(6, 17),
-          sin(g) * 2,
-          rand(0.5, 1.1),
-          rand(0.2, 0.5),
-          PARTICLE.fire,
-          -2,
-        );
+          r = rand(1, 9);
+        crater(cos(g) * r, sin(g) * r, rand(0.7, 1.5), 0.08, 1.6, SCORCH.fire);
       }
-      lamp(p.clone().setY(2.5), 'fire', 260 * (1 - t), 0.1);
-      glow(p.clone().setY(2), 11, 'fire', 1 - t);
-      screen.trauma = max(screen.trauma, 0.5);
-      d.pos.y = 0.4 + t;
-    });
-    dragon.hide();
-    sim.slowTo = 1;
-    d.free = true;
-    d.v.set(rand(-4, 4), 8, rand(-3, 3));
-    d.pose('fly');
-    a.lit = false;
-    a.pose('idle', 150);
-    yield* wait(0.6);
-  },
+      yield* wait(0.35);
+      const o = a.pos.clone(),
+        t0 = vec3();
+      // The body follows a single curve: out of the crater, two coils of the arena, over the top, down
+      const path = (u, out = vec3()) => {
+        const c = clamp(u, -0.6, 1);
+        if (c <= 0.1) return out.set(o.x, lerp(-9, 2.7, clamp((c + 0.6) / 0.7)), o.z);
+        const k = (c - 0.1) / 0.6;
+        if (k < 1) {
+          const g = atan2(o.z, o.x) + k * PI * 3.1,
+            r = lerp(hypot(o.x, o.z), 5.9, smooth(min(1, k * 2.6))),
+            R = k > 0.75 ? lerp(r, 2, smooth((k - 0.75) * 4)) : r;
+          return out.set(cos(g) * R, 2.7 + sin(k * PI * 1.5) * 1 + k * k * 5.5, sin(g) * R);
+        }
+        const e = (c - 0.7) / 0.3,
+          g = atan2(o.z, o.x) + PI * 3.1,
+          p = vec3(cos(g) * 2, 7.2, sin(g) * 2);
+        const m = vec3(d.pos.x * 0.5, 12, d.pos.z * 0.5),
+          q = vec3(d.pos.x, -2, d.pos.z);
+        return out.set(
+          (1 - e) ** 2 * p.x + 2 * e * (1 - e) * m.x + e * e * q.x,
+          (1 - e) ** 2 * p.y + 2 * e * (1 - e) * m.y + e * e * q.y,
+          (1 - e) ** 2 * p.z + 2 * e * (1 - e) * m.z + e * e * q.z,
+        );
+      };
+      shots.dragon(() => dragon.h.position, d);
+      sfx.roar();
+      d.pose('block', 100);
+      let step = 0,
+        cut = 0;
+      yield* tween(
+        3.9,
+        (t, e) => {
+          if (!cut && t > 0.4) {
+            cut = 1;
+            shots.maw((u) => path(0.06 + t0.x * 0.72 + u));
+            sfx.roar();
+          }
+          if (cut == 1 && t > 0.68) {
+            cut = 2;
+            shots.dragon(() => dragon.h.position, d);
+          }
+          t0.x = t;
+          const p = dragon.set(path, 0.06 + t * 0.72);
+          glow(p, 4, 'fire', 0.45);
+          if (e > step * 0.22) {
+            step++;
+            lamp(p, 'fire', 170, 0.45);
+            crater(p.x, p.z, 1.5, 0.04, 1.2, SCORCH.fire);
+          }
+          screen.trauma = max(screen.trauma, 0.22);
+          d.face(p);
+        },
+        (x) => x,
+      );
+      sfx.roar();
+      shots.fall(a, d);
+      sim.slowTo = 0.5;
+      yield* tween(
+        0.42,
+        (t) => {
+          dragon.set(path, 0.78 + t * 0.2);
+          glow(dragon.h.position, 8, 'fire', 0.9);
+        },
+        easeIn,
+      );
+      sim.slowTo = 1;
+      const p = d.pos.clone();
+      impact(0.12, '#ffe0a8');
+      white(1, '#ffb060');
+      sim.stop = 0.28;
+      sim.slowTo = 0.4;
+      hit(a, d, { dmg: 275, pow: 3, fin: 1, quiet: 1 });
+      d.air = true;
+      d.pose('hang');
+      blast(p.clone().setY(0.5), 'fire', 3.4);
+      crater(p.x, p.z, 4.2, 0.7, 1.7, SCORCH.fire);
+      rubble(p, 130, 11, 15);
+      wave(p, 1.1, 16);
+      sfx.boom(1.6);
+      shake(1);
+      yield* tween(0.8, (t) => {
+        dragon.set((u, q) => path(min(u, 1), q), 0.98 + t * 0.5);
+        for (let i = 0; i < 26; i++) {
+          const g = rand(6.3),
+            r = rand(2.4) * (1 - t * 0.5);
+          puff(
+            p.x + cos(g) * r,
+            rand(0.6),
+            p.z + sin(g) * r,
+            cos(g) * 2,
+            rand(6, 17),
+            sin(g) * 2,
+            rand(0.5, 1.1),
+            rand(0.2, 0.5),
+            PARTICLE.fire,
+            -2,
+          );
+        }
+        lamp(p.clone().setY(2.5), 'fire', 260 * (1 - t), 0.1);
+        glow(p.clone().setY(2), 11, 'fire', 1 - t);
+        screen.trauma = max(screen.trauma, 0.5);
+        d.pos.y = 0.4 + t;
+      });
+      dragon.hide();
+      sim.slowTo = 1;
+      d.free = true;
+      d.v.set(rand(-4, 4), 8, rand(-3, 3));
+      d.pose('fly');
+      a.lit = false;
+      a.pose('idle', 150);
+      yield* wait(0.6);
+    },
+    caldera,
+  ],
 
   reset() {
     dragon.hide();

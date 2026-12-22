@@ -201,7 +201,7 @@ export function smash(f) {
     topple(t, f.pos, 1.3);
     sim.stop = 0.12;
     impact(0.05, '#ffe6d0');
-    f.hp = max(1, f.hp - 18);
+    if (f.hp > 0) f.hp = max(1, f.hp - 18);
     f.chip(c, 2.6);
     screen.kick = max(screen.kick, 0.8);
   }

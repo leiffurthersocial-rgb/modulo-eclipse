@@ -5,7 +5,7 @@
     <title>Modulo Eclipse</title>
     <meta
       name="description"
-      content="A voxel fighting spectacle that runs itself. Pick two of seven elemental fighters and watch."
+      content="A voxel fighting spectacle that runs itself. Pick two of ten elemental fighters and watch."
     />
     <meta name="theme-color" content="#170d15" />
     <link
@@ -30,12 +30,14 @@
         <div class="d"></div>
         <div class="hp"><i></i><b></b></div>
         <div class="en"><i></i></div>
+        <div class="tag d"></div>
       </div>
       <div class="d" id="tally" aria-label="Bouts won">0 : 0</div>
       <div class="side r" id="s1">
         <div class="d"></div>
         <div class="hp"><i></i><b></b></div>
         <div class="en"><i></i></div>
+        <div class="tag d"></div>
       </div>
     </div>
     <div id="call" class="d" aria-live="polite"></div>
@@ -48,10 +50,13 @@
         ><button id="snd" aria-pressed="false">Sound</button
         ><button id="cam" aria-pressed="false">Free camera</button
         ><button id="slo" aria-pressed="false">Slow motion</button
-        ><button id="calm" aria-pressed="false">Less flashing</button>
+        ><button id="calm" aria-pressed="false">Less flashing</button
+        ><button id="set" aria-expanded="false" aria-controls="panel">Settings</button>
       </div>
       <div class="pick" id="p1" role="group" aria-label="Right fighter"></div>
     </div>
+    <pre id="numbers" hidden></pre>
+    <aside id="panel" aria-label="Settings" hidden></aside>
     <div id="load">
       <h1>Modulo Eclipse</h1>
       <p id="msg">Raising the arena</p>

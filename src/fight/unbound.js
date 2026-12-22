@@ -63,7 +63,7 @@ export function* unbind(f) {
   setMood(f.c, 4);
   f.m.u.uGlow.value = 1.9;
   f.m.u.uRim.value.multiplyScalar(2.4);
-  f.en = min(100, f.en + 45);
+  f.en = min(100, f.en + 25);
   o.pos.addScaledVector(direction(f.pos, o.pos), 1);
   o.pose('block', 500);
   yield* wait(0.75);
