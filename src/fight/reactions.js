@@ -1,0 +1,103 @@
+import { PARTICLE, attractor, burst, puff } from '../fx/particles.js';
+import { SCORCH } from '../fx/elements.js';
+import { blast } from '../fx/blast.js';
+import { bolt } from '../fx/lightning.js';
+import { call } from '../ui/hud.js';
+import { cos, rand, sin, vec3 } from '../core/math.js';
+import { crater } from '../world/floor.js';
+import { hole } from '../fx/blackHole.js';
+import { run, tween, wait } from '../core/sim.js';
+import { spike } from '../fx/spikes.js';
+import { twister } from '../fx/twister.js';
+
+const REACTIONS = {
+  'fire volt': 'Plasma',
+  'fire ice': 'White-out',
+  'fire wind': 'Firestorm',
+  'fire shade': 'Black Flame',
+  'ice volt': 'Superconductor',
+  'ice wind': 'Blizzard',
+  'blood volt': 'Red Lightning',
+  'grav volt': 'Ball Lightning',
+  'blood ice': 'Frozen Roses',
+  'shade wind': 'Crow Wind',
+  'grav fire': 'Small Sun',
+  'blood shade': 'Night Bloom',
+  'grav shade': 'Event Horizon',
+  'grav ice': 'Comet',
+  'shade volt': 'Dark Thunder',
+  'blood fire': 'Boiling Point',
+  'blood wind': 'Red Mist',
+  'grav wind': 'Low Pressure',
+  'blood grav': 'Heavy Blood',
+  'ice shade': 'Dead Winter',
+};
+
+export function react(a, b, p) {
+  const n = REACTIONS[[a, b].sort().join(' ')];
+  if (!n) return;
+  const has = (x) => a == x || b == x;
+  call(n, null);
+  const c = vec3(p.x, 0, p.z);
+  run(
+    (function* () {
+      if (has('ice') && has('fire')) {
+        for (let i = 0; i < 10; i++) {
+          burst(c.clone().setY(0.6), 34, PARTICLE.snow, 9, { size: 0.5, life: 2.2, grav: 0.8, r: 1 });
+          yield* wait(0.05);
+        }
+        return;
+      }
+      if (has('wind')) {
+        yield* tween(1.5, () =>
+          twister(c, 7, 2.8, 26, [PARTICLE[a], PARTICLE[b], PARTICLE[a == 'wind' ? b : a]]),
+        );
+        return;
+      }
+      if (has('volt')) {
+        for (let i = 0; i < 7; i++) {
+          const g = (i / 7) * 6.28 + rand(0.4),
+            q = vec3(c.x + cos(g) * 3.4, 0, c.z + sin(g) * 3.4);
+          bolt(c.clone().setY(1), q, { w: 0.09, life: 0.4, c: a == 'volt' ? b : a });
+          bolt(vec3(q.x, 18, q.z), q, { w: 0.1, life: 0.4, j: 0.08, c: i % 2 ? a : b });
+          crater(q.x, q.z, 0.9, 0.1, 1.2, SCORCH[i % 2 ? a : b]);
+          yield* wait(0.05);
+        }
+        return;
+      }
+      if (has('grav')) {
+        const q = c.clone().setY(3);
+        yield* tween(0.9, (t) => {
+          attractor.on = 0.7;
+          attractor.p.copy(q);
+          hole(q, 0.5 + t * 0.5);
+          burst(q, 6, PARTICLE[a == 'grav' ? b : a], 6, { size: 0.16 });
+        });
+        hole(q, 0);
+        blast(q, a == 'grav' ? b : a, 1.1);
+        return;
+      }
+      for (let i = 0; i < 16; i++) {
+        const g = i * 2.4,
+          r = 0.5 + i * 0.17,
+          k = has('ice') ? 'ice' : has('blood') ? 'blood' : null,
+          q = vec3(c.x + cos(g) * r, 0, c.z + sin(g) * r);
+        if (k) spike(k, q, 1.5 - i * 0.04, { a: g, tilt: 0.4, life: 1.8 });
+        for (let j = 0; j < 8; j++)
+          puff(
+            q.x,
+            0.1,
+            q.z,
+            rand(-0.5, 0.5),
+            rand(3, 8),
+            rand(-0.5, 0.5),
+            0.9,
+            0.22,
+            PARTICLE[j % 2 ? a : b],
+            0,
+          );
+        yield* wait(0.02);
+      }
+    })(),
+  );
+}

@@ -1,0 +1,85 @@
+import * as THREE from 'three';
+import { scene } from './renderer.js';
+import { GLSL_SUN, uniforms } from './uniforms.js';
+import { ROSTER } from '../fighters/roster.js';
+import { color, exp, lerp } from '../core/math.js';
+import { fill, hemi, sun } from './lights.js';
+
+// The whole world changes with whoever is in control of the fight.
+const makeMood = (top, hor, ca, cb, cor, key, ki, sky, gnd, hi) => ({
+  top: color(top),
+  hor: color(hor),
+  ca: color(ca),
+  cb: color(cb),
+  cor: color(cor),
+  key: color(key),
+  ki,
+  sky: color(sky),
+  gnd: color(gnd),
+  hi,
+});
+
+const MOODS = {
+  dusk: makeMood(
+    '#0e2140',
+    '#b9624f',
+    '#2a2442',
+    '#e39a7e',
+    '#ffd2a0',
+    '#ffc79a',
+    4.2,
+    '#a58fc4',
+    '#5a3040',
+    1.5,
+  ),
+};
+
+for (const k in ROSTER) MOODS[k] = makeMood(...ROSTER[k].mood);
+
+const mood = {};
+
+for (const k in MOODS.dusk) mood[k] = MOODS.dusk[k].clone ? MOODS.dusk[k].clone() : MOODS.dusk[k];
+
+let moodTo = 'dusk';
+let moodK = 1.2;
+
+export const setMood = (m, k = 1.6) => {
+  moodTo = m;
+  moodK = k;
+};
+
+// Height fog that glows toward the eclipse, patched into every lit material.
+Object.assign(THREE.ShaderChunk, {
+  fog_pars_vertex: '#ifdef USE_FOG\nvarying vec3 vFW;\n#endif',
+  fog_vertex:
+    '#ifdef USE_FOG\nvec4 fw_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nfw_=instanceMatrix*fw_;\n#endif\nvFW=(modelMatrix*fw_).xyz;\n#endif',
+  fog_pars_fragment:
+    '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogDensity;varying vec3 vFW;\n#endif',
+  fog_fragment: `#ifdef USE_FOG
+vec3 fd=vFW-cameraPosition;float fl=length(fd);float ff=1.-exp(-fogDensity*fogDensity*fl*fl);
+ff=clamp(ff+exp(-max(vFW.y+3.,0.)*.5)*(1.-exp(-fl*.02)),0.,1.);
+gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*(.55+1.3*pow(max(dot(fd/fl,${GLSL_SUN}),0.),5.)),ff);
+#endif`,
+});
+
+scene.fog = new THREE.FogExp2(0x000000, 0.0085);
+
+export function stepMood(dt) {
+  const g = MOODS[moodTo],
+    k = 1 - exp(-moodK * dt);
+  for (const q in mood) mood[q].lerp ? mood[q].lerp(g[q], k) : (mood[q] = lerp(mood[q], g[q], k));
+  const dk = 1 - uniforms.uDark.value * 0.86;
+  uniforms.uTop.value.copy(mood.top).multiplyScalar(dk);
+  uniforms.uHor.value.copy(mood.hor).multiplyScalar(dk * dk);
+  uniforms.uCA.value.copy(mood.ca).multiplyScalar(dk);
+  uniforms.uCB.value.copy(mood.cb).multiplyScalar(dk * dk);
+  uniforms.uCor.value.copy(mood.cor);
+  uniforms.uRune.value.copy(mood.cor).multiplyScalar(moodTo == 'dusk' ? 0.8 : 1.5);
+  sun.color.copy(mood.key);
+  sun.intensity = mood.ki * dk;
+  hemi.color.copy(mood.sky);
+  hemi.groundColor.copy(mood.gnd);
+  hemi.intensity = mood.hi * dk;
+  fill.intensity = 1.15 * dk;
+  scene.fog.color.copy(uniforms.uHor.value).multiplyScalar(0.8);
+}

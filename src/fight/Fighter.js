@@ -1,0 +1,605 @@
+import { sim } from '../core/sim.js';
+import * as THREE from 'three';
+import { DN, debris, rubble } from '../fx/debris.js';
+import { KITS } from '../fighters/kits.js';
+import { LIGHT } from '../fx/elements.js';
+import { PARTICLE, burst, puff } from '../fx/particles.js';
+import {
+  PI,
+  abs,
+  atan2,
+  clamp,
+  color,
+  cos,
+  exp,
+  floor,
+  hash,
+  hypot,
+  lerp,
+  max,
+  min,
+  pick,
+  rand,
+  random,
+  sin,
+  smooth,
+  sqrt,
+  vec3,
+} from '../core/math.js';
+import { POSE, RAD } from './poses.js';
+import { ROSTER } from '../fighters/roster.js';
+import { Vox, mesh, voxMat } from '../render/voxels.js';
+import { crater, wave } from '../world/floor.js';
+import { direction } from './combat.js';
+import { left, other, right } from './bout.js';
+import { scene } from '../render/renderer.js';
+import { screen, shake } from '../render/screen.js';
+import { sfx } from '../audio/sfx.js';
+import { smash } from '../world/destruction.js';
+import { tmp } from '../core/scratch.js';
+
+export const parts = {};
+
+function buildParts(k) {
+  const s = ROSTER[k].scale,
+    G = { vox: {} },
+    B = () => new Vox(),
+    g = (n, v) => {
+      G.vox[n] = v;
+      return (G[n] = v.geo(s));
+    };
+  KITS[k].build(g, B);
+  return G;
+}
+
+export class Fighter {
+  constructor(kind, o = {}) {
+    Object.assign(this, {
+      kind,
+      K: ROSTER[kind],
+      c: kind,
+      hp: 1000,
+      en: o.en ?? 20,
+      pos: vec3(),
+      v: vec3(),
+      yaw: 0,
+      yawTo: 0,
+      free: false,
+      air: false,
+      slide: 0,
+      stagger: 0,
+      run: 0,
+      ghost: !!o.ghost,
+      sway: 0,
+      lastPos: vec3(),
+      spin: 0,
+      hov: 0,
+      shakeT: 0,
+      pw: 1,
+      unb: 0,
+      lx: 0,
+      lz: 0,
+      vf: 0,
+      vs: 0,
+      bob: 0,
+      ft: [{ t: 1 }, { t: 1 }],
+      lost: 0,
+      own: [],
+    });
+    const G = (parts[kind] ??= buildParts(kind)),
+      s = this.K.scale,
+      m = (this.m = voxMat(s, { rim: this.K.rim, rough: this.K.rough ?? 0.6 }));
+    if (o.alt) m.u.uTint.value.set(this.K.alt);
+    if (o.ghost) {
+      m.u.uTint.value.set('#0a0610');
+      m.u.uRim.value.set('#a030ff');
+      m.u.uGlow.value = 1.5;
+    }
+    this.root = new THREE.Group();
+    this.hip = new THREE.Group();
+    this.root.add(this.hip);
+    const j = (p, x, y, z, geo) => {
+      const g = new THREE.Group();
+      g.position.set(x * s, y * s, z * s);
+      if (geo) {
+        const q = mesh(G[geo], m);
+        q.part = geo;
+        g.add(q);
+      }
+      p.add(g);
+      return g;
+    };
+    const rig = {
+        shoulder: 7,
+        shoulderY: 9,
+        hipWidth: 2.4,
+        neck: 12,
+        neckZ: 0,
+        hand: -9,
+        cloth: [],
+        ...this.K.rig,
+      },
+      wd = rig.shoulder,
+      sy = rig.shoulderY,
+      lw = (this.lw = rig.hipWidth);
+    this.G = G;
+    const b = (this.b = {});
+    b.pel = j(this.hip, 0, 0, 0, 'pel');
+    b.tor = j(this.hip, 0, 3, 0, 'tor');
+    b.hd = j(b.tor, 0, rig.neck, rig.neckZ, 'hd');
+    b.ra = j(b.tor, -wd, sy, 0, 'ua');
+    b.re = j(b.ra, 0, -8, 0, 'fa');
+    b.la = j(b.tor, wd, sy, 0, 'ua');
+    b.le = j(b.la, 0, -8, 0, 'fa');
+    const tl = (this.tl = (this.K.leg / 2) | 0);
+    this.sl = this.K.leg - tl;
+    b.rl = j(this.hip, -lw, 0, 0, 'th');
+    b.rk = j(b.rl, 0, -tl, 0, 'sh');
+    b.ll = j(this.hip, lw, 0, 0, 'th');
+    b.lk = j(b.ll, 0, -tl, 0, 'sh');
+    this.handR = j(b.re, 0, rig.hand, 0);
+    this.handL = j(b.le, 0, rig.hand, 0);
+    // cloth
+    this.cloth = [];
+    const chain = (p, x, y, z, n, len, g) => {
+      let q = p;
+      const c = [];
+      for (let i = 0; i < n; i++) {
+        q = j(q, i ? 0 : x, i ? -len : y, i ? 0 : z, g[min(i, g.length - 1)]);
+        c.push({ g: q, a: 0, v: 0 });
+      }
+      this.cloth.push(c);
+    };
+    for (const q of rig.cloth) chain(b[q.on], q.x, q.y, q.z, q.links, q.length, q.parts || ['cl']);
+    if (rig.weapon) {
+      this.scy = mesh(G.wpn, m);
+      this.handR.add(this.scy);
+      if (rig.weapon == 2) this.handL.add(mesh(G.wpn, m));
+    }
+    if (rig.halo) {
+      const h = rig.halo;
+      this.dr = new THREE.Group();
+      this.dr.position.set(0, h.y * s, h.z * s);
+      b.tor.add(this.dr);
+      this.drums = [...Array(h.count)].map((_, i) => {
+        const d = mesh(G.drum, m),
+          a = (i / h.count) * PI * 2;
+        d.scale.setScalar(h.scale[i % h.scale.length]);
+        d.position.set(cos(a) * h.radius, sin(a) * h.radius, 0);
+        h.flat ? d.rotation.set(PI / 2, 0, 0) : (d.rotation.z = a);
+        this.dr.add(d);
+        return d;
+      });
+    }
+    b.rl.rotation.order = b.ll.rotation.order = 'ZYX';
+    this.cur = new Float32Array(26);
+    this.vel = new Float32Array(26);
+    this.tgt = this.K.poses.idle;
+    this.cur.set(this.tgt);
+    this.k = 160;
+    this.poseName = 'idle';
+    this.bones = [b.pel, b.tor, b.hd, b.ra, b.re, b.la, b.le, b.rl, b.rk, b.ll, b.lk];
+    scene.add(this.root);
+    this.update(0.001);
+  }
+  pose(n, k = 420) {
+    this.poseName = n;
+    this.tgt = this.K.poses[n] || POSE[n];
+    this.k = k;
+    return this;
+  }
+  face(p) {
+    this.yawTo = atan2(p.x - this.pos.x, p.z - this.pos.z);
+    return this;
+  }
+  snap() {
+    this.yaw = this.yawTo;
+    this.cur.set(this.tgt);
+    this.vel.fill(0);
+    return this;
+  }
+  fwd() {
+    return vec3(sin(this.yaw), 0, cos(this.yaw));
+  }
+  at(o, out = vec3()) {
+    o.updateWorldMatrix(true, false);
+    return out.setFromMatrixPosition(o.matrixWorld);
+  }
+  chest() {
+    return this.pos.clone().add(vec3(0, (this.K.leg + 9) * this.K.scale, 0));
+  }
+  vis(x) {
+    this.root.visible = x;
+    return this;
+  }
+  dis(x, c) {
+    this.m.u.uDis.value = x;
+    if (c) this.m.u.uDisC.value.setRGB(...LIGHT[c]);
+    this.root.traverse((o) => {
+      if (o.isMesh) o.castShadow = x < 0.5;
+    });
+    return this;
+  }
+  // Scatter the body into the cubes it is made of
+  shed(n, kind, sp = 1, up = 0.5, life = 0.8, size = 1) {
+    for (let i = 0; i < n; i++) {
+      const g = pick(this.bones),
+        me = g.children.find((q) => q.isMesh);
+      if (!me) continue;
+      const q = pick(me.geometry.pts);
+      tmp.set(...q).applyMatrix4(me.matrixWorld);
+      puff(
+        tmp.x,
+        tmp.y,
+        tmp.z,
+        rand(-sp, sp),
+        rand(-sp * 0.4, sp) + up,
+        rand(-sp, sp),
+        life * rand(0.4, 1.3),
+        this.K.scale * rand(0.9, 1.7) * size,
+        kind,
+        kind == PARTICLE.dust ? -8 : kind == PARTICLE.fire ? 1.5 : 0.4,
+        1.6,
+      );
+    }
+  }
+  update(dt) {
+    const c = this.cur,
+      q = this.vel,
+      g = this.tgt,
+      n = dt > 0.012 ? 3 : 1,
+      h = dt / n,
+      zeta = 2 * sqrt(this.k) * 0.72;
+    if (!this.rp)
+      for (let s = 0; s < n; s++)
+        for (let i = 0; i < 26; i++) {
+          q[i] += ((g[i] - c[i]) * this.k - q[i] * zeta) * h;
+          c[i] += q[i] * h;
+        }
+    if (this.rp) {
+      this.pos.copy(this.rp.p);
+      this.yaw = this.yawTo = this.rp.y;
+      c.set(this.rp.c);
+      this.hov = this.rp.h;
+    } else if (this.free) {
+      this.v.y -= 19 * dt;
+      this.pos.addScaledVector(this.v, dt);
+      if (this.pos.y <= 0 && this.v.y < 0) this.land();
+    }
+    if (this.slide > 0) {
+      this.pos.x += this.v.x * dt;
+      this.pos.z += this.v.z * dt;
+      const f = exp(-3.4 * dt);
+      this.v.x *= f;
+      this.v.z *= f;
+      this.slide -= dt;
+      if (random() < 0.8)
+        puff(this.pos.x, 0.1, this.pos.z, rand(-1, 1), rand(1, 3), rand(-1, 1), 0.7, 0.22, PARTICLE.dust, -2);
+    }
+    const r = hypot(this.pos.x, this.pos.z);
+    const lim = this.free || this.air ? 12.3 : 10.2;
+    if (r > lim && !this.ghost && !this.rp) {
+      if (!this.free) {
+        const q = lerp(1, lim / r, 1 - exp(-7 * dt));
+        this.pos.x *= q;
+        this.pos.z *= q;
+      } else {
+        this.pos.x *= lim / r;
+        this.pos.z *= lim / r;
+        if (hypot(this.v.x, this.v.z) > 6) {
+          this.v.x *= -0.42;
+          this.v.z *= -0.42;
+          this.v.y = max(this.v.y, 3);
+          smash(this);
+        }
+      }
+    }
+    let dy = this.yawTo - this.yaw;
+    dy = atan2(sin(dy), cos(dy));
+    this.yaw += dy * (1 - exp(-16 * dt));
+    const R = this.b,
+      E = (o, i, z) => o.rotation.set(c[i] * RAD, c[i + 1] * RAD, c[i + 2] * RAD * z),
+      t = sim.time + (this.K.phase || 0),
+      calmP = this.poseName == 'idle' || this.poseName == 'win',
+      br = calmP ? sin(t * 2.6) : 0;
+    E(R.tor, 0, 1);
+    R.tor.rotation.x += br * 0.035;
+    E(R.hd, 3, 1);
+    R.hd.rotation.x -= br * 0.03;
+    R.ra.rotation.set(c[6] * RAD + br * 0.05, c[7] * RAD, -c[8] * RAD);
+    R.re.rotation.x = c[9] * RAD;
+    R.la.rotation.set(c[10] * RAD - br * 0.04, -c[11] * RAD, c[12] * RAD);
+    R.le.rotation.x = c[13] * RAD;
+    let a1 = c[14] * RAD,
+      k1 = c[16] * RAD,
+      a2 = c[17] * RAD,
+      k2 = c[19] * RAD;
+    if (this.run > 0) {
+      const w = this.run;
+      const s = sin(w);
+      a1 = -0.35 - s * 0.95;
+      a2 = -0.35 + s * 0.95;
+      k1 = 0.5 + max(0, sin(w - 1.2)) * 1.3;
+      k2 = 0.5 + max(0, -sin(w - 1.2)) * 1.3;
+      R.ra.rotation.x = s * 1.1;
+      R.la.rotation.x = -s * 1.1;
+      R.re.rotation.x = R.le.rotation.x = -1.5;
+    }
+    const S = this.K.scale,
+      ex = (a, k) => (cos(a) * this.tl + cos(a + k) * this.sl) * S,
+      full = (this.tl + this.sl) * S;
+    let hy = max(ex(a1, k1), ex(a2, k2), full * 0.42);
+    if (this.air || this.free) hy = full * 0.92;
+    const hh = clamp(c[23] / 0.26) * 1;
+    hy = lerp(hy, 0.3, hh);
+    if (this.K.hover && !hh && (calmP || this.K.hover.always))
+      hy += this.K.hover.height + sin(t * this.K.hover.rate) * this.K.hover.sway;
+    if (calmP && !hh && !this.air) {
+      const q = this.K.bounce || { rate: 2.1, depth: 0.025 };
+      hy -= (q.hop ? abs(sin(t * q.rate)) : 0.5 + 0.5 * sin(t * q.rate)) * q.depth;
+    }
+    this.legs(
+      dt,
+      hy,
+      [a1, k1, c[15] * RAD, a2, k2, c[18] * RAD],
+      !this.air &&
+        !this.free &&
+        !hh &&
+        !this.run &&
+        !this.rp &&
+        this.hov > -0.05 &&
+        this.hov < 0.05 &&
+        !this.K.hover,
+    );
+    // weight: lean into acceleration, watch an airborne opponent
+    this.lx = lerp(this.lx, clamp(this.vf * 0.045, -0.3, 0.3), 1 - exp(-9 * dt));
+    this.lz = lerp(this.lz, clamp(-this.vs * 0.05, -0.22, 0.22), 1 - exp(-9 * dt));
+    R.tor.rotation.x += this.lx;
+    R.tor.rotation.z += this.lz;
+    if (left && right && !this.ghost && !hh) {
+      const o = other(this),
+        h = o.pos.y - this.pos.y;
+      if (abs(h) > 0.4)
+        R.hd.rotation.x -=
+          clamp(atan2(h, hypot(o.pos.x - this.pos.x, o.pos.z - this.pos.z) + 0.5), -0.6, 0.7) * 0.7;
+    }
+    this.hip.position.y = hy + this.hov;
+    this.hip.rotation.set(c[20] * RAD, c[21] * RAD + this.spin, c[22] * RAD);
+    const jx = this.shakeT > 0 ? rand(-0.05, 0.05) : 0;
+    this.shakeT -= dt;
+    this.root.position.set(this.pos.x + jx, this.pos.y, this.pos.z + jx);
+    this.root.rotation.y = this.yaw;
+    // cloth lags behind the body
+    if (dt > 0) {
+      const vx = (this.pos.x - this.lastPos.x) / dt,
+        vy = (this.pos.y - this.lastPos.y) / dt,
+        vz = (this.pos.z - this.lastPos.z) / dt;
+      this.lastPos.copy(this.pos);
+      this.vf = clamp(vx * sin(this.yaw) + vz * cos(this.yaw), -9, 9);
+      this.vs = clamp(vx * cos(this.yaw) - vz * sin(this.yaw), -9, 9);
+      const f = clamp(vx * sin(this.yaw) + vz * cos(this.yaw), -14, 14),
+        lean = R.tor.rotation.x + this.hip.rotation.x;
+      for (const ch of this.cloth)
+        ch.forEach((p, i) => {
+          const w = i ? 0.045 : 0.1,
+            to = clamp(
+              (i ? 0 : 0.12 - lean * 0.85) +
+                f * w -
+                clamp(vy, -14, 14) * w * 0.8 +
+                sin(t * 3.1 + i * 1.1 + this.pos.x) * (0.05 + abs(f) * 0.012),
+              i ? -0.5 : -0.4,
+              i ? 0.9 : 1.9,
+            );
+          const st = min(dt, 0.02);
+          p.v += ((to - p.a) * 90 - p.v * 11) * st;
+          p.a += p.v * st;
+          p.g.rotation.x = p.a;
+        });
+    }
+    if (this.dr) this.dr.rotation.z += dt * (this.sway || 0.5);
+    const u = this.m.u;
+    u.uFlash.value.multiplyScalar(exp(-dt * 16));
+    // aura
+    if (this.root.visible && u.uDis.value < 0.4 && dt > 0) {
+      this.root.updateMatrixWorld();
+      const e = ((this.en >= 100 ? 1.8 : 1) + (this.unb ? 1.6 : 0)) * dt * 60;
+      KITS[this.kind].aura?.(this, e);
+    }
+  }
+  land() {
+    this.pos.y = 0;
+    const f = -this.v.y,
+      h = hypot(this.v.x, this.v.z);
+    this.free = false;
+    this.air = false;
+    this.pose('down', 260);
+    this.slide = 0.7 + h * 0.03;
+    if (f > 5) {
+      const s = clamp(f / 16, 0.35, 1.3);
+      crater(this.pos.x, this.pos.z, 0.7 + s * 0.9, 0.1 + s * 0.18, 0);
+      rubble(this.pos, floor(8 + 18 * s), 3 + 3 * s, 3 + 5 * s);
+      burst(vec3(this.pos.x, 0.15, this.pos.z), floor(24 * s), PARTICLE.dust, 4, {
+        size: 0.3,
+        life: 1.2,
+        grav: -1,
+      });
+      wave(this.pos, 0.14 + 0.2 * s);
+      shake(0.25 + 0.35 * s);
+      sfx.thud(s);
+    }
+  }
+  free_() {
+    scene.remove(this.root);
+    this.m.dispose();
+    this.own.forEach((g) => g.dispose());
+  }
+  // Feet stay where they were put and take real steps when the body moves off them
+  legs(dt, hy, L, plant) {
+    const S = this.K.scale,
+      T = this.tl * S,
+      U = this.sl * S,
+      R = this.b,
+      cy = cos(this.yaw),
+      sy = sin(this.yaw),
+      fast = hypot(this.vf, this.vs) > 8.5;
+    for (let i = 0; i < 2; i++) {
+      const sd = i ? 1 : -1,
+        G = i ? R.ll : R.rl,
+        N = i ? R.lk : R.rk,
+        a = L[i * 3],
+        k = L[i * 3 + 1],
+        o = L[i * 3 + 2],
+        F = this.ft[i],
+        O = this.ft[1 - i],
+        w = this.lw * S;
+      const fz = -(sin(a) * T + sin(a + k) * U),
+        ext = cos(a) * T + cos(a + k) * U,
+        fx = sd * (w + sin(o) * ext),
+        X = this.pos.x + fx * cy + fz * sy,
+        Z = this.pos.z - fx * sy + fz * cy;
+      if (!plant || fast || hy - ext > 0.17 || F.x === undefined) {
+        F.x = X;
+        F.z = Z;
+        F.t = 1;
+        G.rotation.set(a, 0, sd * o);
+        N.rotation.x = k;
+        continue;
+      }
+      let y = 0;
+      const d = hypot(X - F.x, Z - F.z);
+      if (F.t >= 1) {
+        if (d > 1.6) {
+          F.x = X;
+          F.z = Z;
+        } else if (d > 0.17 && (O.t >= 1 || d > 0.55)) {
+          F.t = 0;
+          F.a = F.x;
+          F.b = F.z;
+          F.h = min(0.24, 0.05 + d * 0.3);
+        }
+      }
+      if (F.t < 1) {
+        F.t = min(1, F.t + dt / (this.K.heavy ? 0.17 : 0.12));
+        const u = smooth(F.t);
+        F.x = lerp(F.a, X, u);
+        F.z = lerp(F.b, Z, u);
+        y = sin(F.t * PI) * F.h;
+        if (F.t >= 1) {
+          puff(F.x, 0.06, F.z, rand(-0.5, 0.5), 0.5, rand(-0.5, 0.5), 0.5, 0.12, PARTICLE.dust, -1);
+          if (this.K.heavy) {
+            burst(vec3(F.x, 0.08, F.z), 4, PARTICLE.dust, 2, { size: 0.16, life: 0.6, grav: -2 });
+            screen.trauma = max(screen.trauma, 0.13);
+          }
+        }
+      }
+      const dx = F.x - this.pos.x,
+        dz = F.z - this.pos.z,
+        x = dx * cy - dz * sy - sd * w,
+        z = dx * sy + dz * cy,
+        Y = hy - y,
+        V = hypot(x, Y),
+        D = clamp(hypot(V, z), abs(T - U) + 0.02, (T + U) * 0.998);
+      G.rotation.set(
+        -atan2(z, V) - Math.acos(clamp((T * T + D * D - U * U) / (2 * T * D), -1, 1)),
+        0,
+        atan2(x, Y),
+      );
+      N.rotation.x = Math.acos(clamp((D * D - T * T - U * U) / (2 * T * U), -1, 1));
+    }
+  }
+  // Blows knock real voxels out of the body and expose what burns underneath
+  chip(at, r = 2) {
+    let best = null,
+      bd = 9;
+    for (const b of this.bones) {
+      const q = b.children.find((o) => o.isMesh && o.part);
+      if (!q) continue;
+      q.updateWorldMatrix(true, false);
+      tmp.setFromMatrixPosition(q.matrixWorld);
+      const d = tmp.distanceTo(at) + random() * 0.9;
+      if (d < bd) {
+        bd = d;
+        best = q;
+      }
+    }
+    if (!best || !best.geometry.pts.length) return;
+    const s = this.K.scale,
+      l = best.worldToLocal(at.clone());
+    let p = null,
+      pd = 1e9;
+    for (const q of best.geometry.pts) {
+      const d = (q[0] - l.x) ** 2 + (q[1] - l.y) ** 2 + (q[2] - l.z) ** 2 + random() * s * s * 30;
+      if (d < pd) {
+        pd = d;
+        p = q;
+      }
+    }
+    let V = best.V;
+    if (!V) {
+      V = new Vox();
+      V.m = new Map(this.G.vox[best.part].m);
+      V.n0 = V.m.size;
+      best.V = V;
+    }
+    const cx = p[0] / s,
+      cy = p[1] / s,
+      cz = p[2] / s,
+      hd = best.part == 'hd' || best.part == 'tor' || best.part == 'pel' ? 2.6 : 1.1,
+      R = Math.ceil(r + 2),
+      out = [];
+    for (let x = floor(cx) - R; x <= cx + R; x++)
+      for (let y = floor(cy) - R; y <= cy + R; y++)
+        for (let z = floor(cz) - R; z <= cz + R; z++) {
+          const v = V.m.get(V.k(x, y, z));
+          if (!v) continue;
+          const d = hypot(x + 0.5 - cx, y + 0.5 - cy, z + 0.5 - cz) + hash(x, y, z) * 0.9;
+          const core = abs(x + 0.5) < hd && abs(z + 0.5) < hd;
+          if (d < r && !core && V.m.size > V.n0 * 0.55) {
+            V.m.delete(V.k(x, y, z));
+            out.push(v);
+          } else if (d < r + 1.5)
+            V.set(
+              x,
+              y,
+              z,
+              hash(x, y, z) > 0.35 ? this.K.gut[0] : '#120c12',
+              hash(x, y, z) > 0.35 ? this.K.gut[1] : 0,
+            );
+        }
+    const g = V.geo(s);
+    if (best.owned) best.geometry.dispose();
+    best.owned = 1;
+    best.geometry = g;
+    this.own.push(g);
+    const n = direction(at, this.pos).negate();
+    for (let i = 0; i < min(16, out.length); i++) {
+      if (debris.length >= DN) debris.shift();
+      const v = pick(out);
+      tmp.set((v[0] + 0.5) * s, (v[1] + 0.5) * s, (v[2] + 0.5) * s).applyMatrix4(best.matrixWorld);
+      debris.push({
+        p: tmp.clone(),
+        v: vec3(n.x * rand(1, 5) + rand(-2.5, 2.5), rand(2, 6), n.z * rand(1, 5) + rand(-2.5, 2.5)),
+        r: [rand(6), rand(6), rand(6)],
+        w: rand(-12, 12),
+        s: s * rand(1, 1.9),
+        t: 0,
+        l: rand(2, 5),
+        c: color(v[3]),
+      });
+    }
+    if (this.drums) {
+      const k = floor((1000 - this.hp) / this.K.rig.halo.lossEvery);
+      while (this.lost < k) {
+        const d =
+          this.drums.find((q, i) => q.visible && i >= this.lost % 3) || this.drums.find((q) => q.visible);
+        this.lost++;
+        if (!d) break;
+        this.at(d, tmp);
+        const c = tmp.clone();
+        d.visible = false;
+        rubble(c, 6, 3, 4, 0.1);
+        burst(c, 14, PARTICLE[this.kind], 5, { size: 0.07 });
+      }
+    }
+  }
+}

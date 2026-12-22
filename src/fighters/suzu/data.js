@@ -1,0 +1,48 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'wind',
+  name: 'Suzu',
+  element: 'Wind',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#b4ee62',
+  light: [0.5, 1, 0.32],
+  scorch: '#8ae63c',
+  // Stats
+  reach: 1.6,
+  speed: 1.22,
+  power: 1.02,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.05,
+  leg: 18,
+  rim: '#3f6a1c',
+  gut: ['#d8ff8a', 2.6],
+  alt: '#d88a6a',
+  rig: {
+    weapon: 2,
+    cloth: [
+      { on: 'tor', x: -3, y: 10, z: -4, links: 5, length: 5.6 },
+      { on: 'tor', x: 3, y: 10, z: -4, links: 5, length: 5.6 },
+    ],
+  },
+  bounce: { rate: 3.8, depth: 0.045, hop: true },
+  combo: ['kick', 'sl2', 'sl', 'kick', 'upper'],
+  projectile: { shape: 'crescent', size: 1, speed: 21, glow: 1.6, spins: true },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [5, 8, 3],
+      [1.6, 4, 0.7],
+      [0.5, 1.5, 0.25],
+      [0.1, 0.3, 0.08],
+    ],
+    sway: 6,
+  },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#0b2f3c', '#5fa58c', '#1f4a4c', '#d4ecc4', '#f2ffe6', '#f6ffd8', 4.4, '#a8cfa0', '#3c4a24', 1.5],
+  poses: {
+    idle: pose([10, -30, 4], [-6, 28, -4], [-50, 0, 40], -50, [-14, 0, 40], -34, [26, 8], 30, [-26, 10], 42),
+    win: pose([-8, 24, 0], [8, -20, 8], [-20, 0, 40], -120, [20, 0, 30], -60, [8, 6], 4, [-10, 12], 20),
+  },
+  glyph: ['..###...', '.#...#..', '.....#..', '#####...', '........', '######..', '......#.', '...###..'],
+};

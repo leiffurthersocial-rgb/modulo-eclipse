@@ -1,0 +1,47 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'blood',
+  name: 'Morrow',
+  element: 'Blood',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#ff4d66',
+  light: [1, 0.05, 0.12],
+  scorch: '#ff1230',
+  // Stats
+  reach: 1.85,
+  speed: 1.08,
+  power: 0.92,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.053,
+  leg: 19,
+  rim: '#7a0a20',
+  gut: ['#ff1f3c', 3.2],
+  alt: '#7088d8',
+  rig: {
+    weapon: 1,
+    cloth: [
+      { on: 'pel', x: -2.6, y: 1, z: -3, links: 4, length: 5.6 },
+      { on: 'pel', x: 2.6, y: 1, z: -3, links: 4, length: 5.6 },
+    ],
+  },
+  lifesteal: 0.14,
+  combo: ['sl2', 'sl', 'jab', 'sl2', 'sl'],
+  projectile: { shape: 'crescent', size: 1, speed: 21, glow: 2, spins: true },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [9, 1.6, 1.8],
+      [4.5, 0.12, 0.35],
+      [1.6, 0.02, 0.09],
+      [0.25, 0.004, 0.02],
+    ],
+  },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#120308', '#7a0c20', '#22040c', '#b82a3c', '#ff5a60', '#ff9a8c', 2.8, '#8c4a58', '#3a0a14', 1.0],
+  poses: {
+    idle: pose([2, -40, 0], [0, 36, 0], [-64, 10, 16], -20, [34, 0, 30], -70, [14, 6], 12, [-22, 8], 22),
+    win: pose([18, 0, 0], [14, 0, 0], [-50, -60, 10], -90, [20, 0, 50], -20, [-20, 6], 14, [14, 6], 10),
+  },
+  glyph: ['...##...', '...##...', '..####..', '..####..', '.######.', '.######.', '.######.', '..####..'],
+};

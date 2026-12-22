@@ -1,0 +1,182 @@
+import * as THREE from 'three';
+import { scene } from '../render/renderer.js';
+import { GLSL_NOISE, uniforms } from '../render/uniforms.js';
+import { PI, abs, atan2, clamp, color, exp, floor, hash, hypot, max, min } from '../core/math.js';
+import { ROSTER } from '../fighters/roster.js';
+
+// Floor: 7,800 separate stone columns, so waves run through it and blows leave craters.
+const CELL = 0.25;
+export const FLOOR_RADIUS = 12.6;
+const floorCells = [];
+const floorIx = new Map();
+export const reflectionTarget = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+
+export const floorUniforms = {
+  tR: { value: reflectionTarget.texture },
+  uRM: { value: new THREE.Matrix4() },
+  uW: { value: [...Array(6)].map(() => new THREE.Vector4(0, 0, 0, 0)) },
+  uRf: { value: 1 },
+  uK: { value: Object.values(ROSTER).map((f) => color(f.scorch)) },
+  uSec: { value: [0, 0, 0, 0, 0, 0] },
+  uPull: { value: new THREE.Vector4(0, 0, 3, 0) },
+};
+
+let floorMesh;
+let floorFx;
+
+{
+  for (let x = -52; x < 52; x++)
+    for (let z = -52; z < 52; z++) {
+      const X = (x + 0.5) * CELL,
+        Z = (z + 0.5) * CELL,
+        r = hypot(X, Z);
+      if (r < FLOOR_RADIUS + hash(x, z) * 0.35 - 0.2) floorCells.push([X, Z, r, x, z]);
+    }
+  const n = floorCells.length,
+    g = new THREE.BoxGeometry(CELL, 1.1, CELL).translate(0, -0.55, 0),
+    glow = new Float32Array(n);
+  floorFx = new Float32Array(n * 4);
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.12 });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, floorUniforms, { uT: uniforms.uT, uRune: uniforms.uRune });
+    sh.vertexShader = sh.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute vec4 aFx;attribute float aG;varying float vH,vK,vG;varying vec3 vLp,vLn;uniform vec4 uW[6],uPull;uniform float uT,uSec[6];',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vec2 o=vec2(instanceMatrix[3][0],instanceMatrix[3][2]);float yy=-aFx.x;
+for(int i=0;i<6;i++){float d=distance(o,uW[i].xy)-uW[i].z;yy+=uW[i].w*exp(-d*d*2.4);}
+float hr=fract(sin(dot(o,vec2(12.9898,78.233)))*43758.5453);float ss=uSec[int(mod(floor((atan(o.y,o.x)/6.28318+.5)*6.),6.))];
+if(ss>0.&&length(o)>11.+hr*.45){float q=max(uT-ss-hr*1.1,0.);yy-=min(q*q*9.,40.);}
+yy+=uPull.w*exp(-dot(o-uPull.xy,o-uPull.xy)/(uPull.z*uPull.z))*(.35+1.3*hr*hr);
+transformed.y+=yy;vH=aFx.y*exp(-max(uT-aFx.z,0.)*.33);vK=aFx.w;vG=aG;vLp=position/${CELL}+.5;vLn=normal;`,
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying float vH,vK,vG;varying vec3 vLp,vLn;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune;uniform float uT,uRf;vec3 pert;${GLSL_NOISE}`,
+      )
+      .replace(
+        '#include <normal_fragment_begin>',
+        `#include <normal_fragment_begin>
+vec3 fr=fract(vLp)-.5;float bf=1.-smoothstep(.1,.45,max(fwidth(vLp.x),fwidth(vLp.z)));pert=smoothstep(.38,.5,abs(fr))*sign(fr)*(1.-abs(vLn))*bf;normal=normalize(normal+normalMatrix*pert*.7);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        'float wet=smoothstep(.36,.62,fb(vFW.xz*.33+3.));float roughnessFactor=mix(.78,.22,wet);',
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `vec3 kc=uK[int(vK+.5)];float cr=n2(vFW.xz*5.+vFW.y*3.);
+totalEmissiveRadiance+=kc*vH*(.25+3.*smoothstep(.45,.9,cr))*(vLn.y>.5?1.:2.2)+uRune*vG*(1.1+.5*sin(uT*1.4-length(vFW.xz)*1.3))*step(.5,vLn.y);`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `#include <opaque_fragment>
+if(vLn.y>.5&&uRf>.5){vec4 rp=uRM*vec4(vFW,1.);vec2 ru=rp.xy/rp.w+pert.xz*.012;vec3 rc=vec3(0.);
+for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)-.5)*mix(.018,.004,wet);rc+=min(texture2D(tR,ru+o).rgb,vec3(6.));}
+float fz=pow(1.-max(dot(normalize(cameraPosition-vFW),vec3(0,1,0)),0.),4.);gl_FragColor.rgb+=rc*.25*mix(.05,.8,fz)*mix(.3,1.,wet);}`,
+      );
+  };
+  floorMesh = new THREE.InstancedMesh(g, m, n);
+  floorMesh.receiveShadow = true;
+  floorMesh.frustumCulled = false;
+  const q = new THREE.Matrix4(),
+    c = new THREE.Color();
+  floorCells.forEach(([X, Z, r, x, z], i) => {
+    floorIx.set(x * 1000 + z, i);
+    const a = atan2(Z, X),
+      ring = floor(r / 1.55),
+      seg = floor(((a + PI) / (2 * PI)) * max(6, floor(ring * 7)) + ring * 0.5),
+      sh = hash(ring, seg);
+    let y = (sh - 0.5) * 0.035,
+      l = 0.8 + sh * 0.35 + (hash(x, z) - 0.5) * 0.13;
+    const joint = abs(r / 1.55 - ring) < 0.09;
+    c.set(joint ? '#1c161d' : '#4b434d');
+    const band = (r > 4.6 && r < 5.35) || (r > 10.4 && r < 11.3) || r < 0.8;
+    if (band) {
+      c.set('#8d7a70');
+      y += 0.015;
+    }
+    const sp = (abs((((((a / (2 * PI)) * 12 + 0.5) % 1) + 1) % 1) - 0.5) * r * 2 * PI) / 12;
+    if (
+      (r > 5.6 && r < 9.8 && sp < 0.14 && hash(floor(r * 2), floor(a * 2 + 9)) > 0.28) ||
+      (r > 10.7 && r < 10.98 && hash(floor(a * 9), 3) > 0.3) ||
+      (r > 1.5 && r < 1.76)
+    ) {
+      glow[i] = 1;
+      c.set('#201820');
+    }
+    c.multiplyScalar(l);
+    floorMesh.setColorAt(i, c);
+    floorMesh.setMatrixAt(i, q.makeTranslation(X, y, Z));
+  });
+  g.setAttribute('aFx', new THREE.InstancedBufferAttribute(floorFx, 4).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aG', new THREE.InstancedBufferAttribute(glow, 1));
+  scene.add(floorMesh);
+}
+
+// Floor waves, craters and scorch
+const waves = [];
+
+export const wave = (p, amp = 0.4, sp = 11, far = 13) => {
+  if (waves.length > 5) waves.shift();
+  waves.push({ x: p.x, z: p.z, r: 0.2, amp, sp, far });
+};
+
+export function stepWaves(dt) {
+  for (let i = waves.length; i--;) {
+    const w = waves[i];
+    w.r += w.sp * dt;
+    if (w.r > w.far) waves.splice(i, 1);
+  }
+  floorUniforms.uW.value.forEach((q, i) => {
+    const w = waves[i];
+    w ? q.set(w.x, w.z, w.r, w.amp * (1 - w.r / w.far) ** 1.3) : q.set(0, 0, 0, 0);
+  });
+}
+
+export function crater(x, z, r, deep = 0.3, heat = 1, kind = 0) {
+  const R = floor(r / CELL) + 2,
+    cx = floor(x / CELL),
+    cz = floor(z / CELL);
+  for (let i = -R; i <= R; i++)
+    for (let j = -R; j <= R; j++) {
+      const k = floorIx.get((cx + i) * 1000 + cz + j);
+      if (k === undefined) continue;
+      const c = floorCells[k],
+        d = hypot(c[0] - x, c[1] - z) / r;
+      if (d > 1.25) continue;
+      const h = hash(c[3], c[4]),
+        o = k * 4,
+        f = d < 1 ? 1 - d * d : 0;
+      let q = f * deep * (0.55 + h * 0.8);
+      if (d > 0.8) q -= (1 - abs(d - 1) * 4) * deep * 0.5 * h;
+      floorFx[o] = clamp(floorFx[o] + q, -0.3, 0.85);
+      const old = floorFx[o + 1] * exp(-(uniforms.uT.value - floorFx[o + 2]) * 0.33);
+      floorFx[o + 1] = min(1.7, max(old, heat * max(0, 1.15 - d) * (0.5 + h)));
+      floorFx[o + 2] = uniforms.uT.value;
+      floorFx[o + 3] = kind;
+    }
+  floorMesh.geometry.attributes.aFx.needsUpdate = true;
+}
+
+let healing = 0;
+
+export const healFloor = () => {
+  healing = 1.2;
+};
+
+export function stepHeal(dt) {
+  if (healing <= 0) return;
+  healing -= dt;
+  for (let i = 0; i < floorFx.length; i += 4) {
+    floorFx[i] *= healing <= 0 ? 0 : exp(-dt * 5);
+    if (healing <= 0) floorFx[i + 1] = 0;
+  }
+  floorMesh.geometry.attributes.aFx.needsUpdate = true;
+}

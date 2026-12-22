@@ -1,0 +1,52 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'volt',
+  name: 'Raika',
+  element: 'Lightning',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#86dcff',
+  light: [0.3, 0.68, 1],
+  scorch: '#46b4ff',
+  // Stats
+  reach: 1.5,
+  speed: 1.15,
+  power: 0.92,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.053,
+  leg: 18,
+  rim: '#1d4a66',
+  gut: ['#7fe0ff', 3.4],
+  alt: '#7f8cc8',
+  rig: {
+    cloth: [
+      { on: 'tor', x: -2.5, y: 11, z: -4, links: 6, length: 5.6 },
+      { on: 'tor', x: 2.5, y: 11, z: -4, links: 5, length: 5.6 },
+    ],
+    halo: { count: 8, radius: 0.72, y: 9, z: -9, scale: [0.85], flat: true, lossEvery: 135 },
+  },
+  rough: 0.5,
+  boltTrail: true,
+  whiteBolts: true,
+  bounce: { rate: 4.6, depth: 0.05, hop: true },
+  combo: ['jab', 'cross', 'kick', 'sl2', 'upper'],
+  projectile: { shape: 'javelin', size: 0.7, speed: 34, glow: 3.2 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [9, 12, 15],
+      [3, 7, 13],
+      [0.7, 2.2, 7],
+      [0.1, 0.3, 1.4],
+    ],
+    sway: 9,
+    flicker: true,
+  },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#050d18', '#1f5672', '#0e2230', '#7cc4d8', '#d8f6ff', '#bfeaff', 3.6, '#7fb0d0', '#16303c', 1.3],
+  poses: {
+    idle: pose([6, -30, 0], [-3, 28, 0], [10, 0, 26], -38, [-50, 0, 18], -40, [20, 10], 22, [-26, 8], 30),
+    win: pose([-6, 14, 0], [-16, -6, 0], [-168, 0, 20], -8, [16, 0, 34], -90, [6, 9], 4, [-6, 9], 8),
+  },
+  glyph: ['.....###', '....###.', '...###..', '..######', '....###.', '...###..', '..##....', '.##.....'],
+};

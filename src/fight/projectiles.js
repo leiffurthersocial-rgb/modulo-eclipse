@@ -1,0 +1,141 @@
+import { LIGHT, SCORCH } from '../fx/elements.js';
+import { PARTICLE, puff } from '../fx/particles.js';
+import { PI, abs, cos, floor, hash, hypot, max, min, rand, sin, vec3 } from '../core/math.js';
+import { ROSTER } from '../fighters/roster.js';
+import { Vox, mesh, voxMat } from '../render/voxels.js';
+import { blast } from '../fx/blast.js';
+import { crater } from '../world/floor.js';
+import { glow } from '../fx/halos.js';
+import { hit } from './combat.js';
+import { rubble } from '../fx/debris.js';
+import { scene } from '../render/renderer.js';
+import { sfx } from '../audio/sfx.js';
+import { shake } from '../render/screen.js';
+import { tmp } from '../core/scratch.js';
+
+export const thing = (g, m) => {
+  const o = mesh(g, m);
+  scene.add(o);
+  props.push(o);
+  return o;
+};
+
+export const props = [];
+const orbVox = new Vox();
+
+for (let x = -5; x < 5; x++)
+  for (let y = -5; y < 5; y++)
+    for (let z = -5; z < 5; z++)
+      if (hypot(x + 0.5, y + 0.5, z + 0.5) < 4.9)
+        orbVox.set(x, y, z, hash(x, y, z) > 0.55 ? '#fff' : '#bbb', 0.22);
+
+export const orbGeo = orbVox.geo(0.07);
+const javelinVox = new Vox();
+
+for (let z = -22; z < 22; z++) {
+  const w = z > 8 ? floor((22 - z) / 4) + 1 : 1;
+  for (let x = -w; x < w; x++)
+    for (let y = -w; y < w; y++)
+      if (abs(x + 0.5) + abs(y + 0.5) <= w + 0.6)
+        javelinVox.set(
+          x,
+          y,
+          z,
+          abs(x + 0.5) + abs(y + 0.5) < 1.5 ? '#bfefff' : hash(x, y, z) > 0.5 ? '#1d7fe0' : '#3fb0ff',
+          0.7,
+        );
+}
+
+export const javelinGeo = javelinVox.geo(0.05);
+
+const fxMat = (c, g) => {
+  const m = voxMat(0.07, { glow: g, bev: 0 });
+  m.u.uTint.value.setRGB(0, 0, 0);
+  m.u.uFlash.value.setRGB(...LIGHT[c]).multiplyScalar(g * 0.6);
+  return m;
+};
+
+export const projectileMaterial = Object.fromEntries(
+  Object.values(ROSTER).map((f) => [f.id, fxMat(f.id, f.projectile.glow)]),
+);
+
+export function* shot(a, d, from, o = {}) {
+  // a projectile; o.miss sends it past
+  const s = o.s || 1,
+    obj = thing(PROJECTILE_SHAPE[a.K.projectile.shape], projectileMaterial[a.c]);
+  obj.scale.setScalar(a.K.projectile.size * s);
+  obj.castShadow = false;
+  const p = from.clone(),
+    t = o.to || d.chest();
+  if (o.miss) t.add(vec3(rand(-1.4, 1.4), rand(-0.8, 0.2), rand(-1.4, 1.4)));
+  const dir = t.clone().sub(p),
+    L = dir.length();
+  dir.normalize();
+  const sp = o.sp || a.K.projectile.speed;
+  sfx.shot(a.c);
+  let q = 0;
+  const end = o.miss ? L + 7 : L,
+    side = vec3(-dir.z, 0, dir.x).multiplyScalar(o.curve || 0);
+  while (q < end) {
+    const dt = yield;
+    q += sp * dt;
+    obj.position
+      .copy(p)
+      .addScaledVector(dir, q)
+      .addScaledVector(side, sin(min(1, q / L) * PI));
+    obj.lookAt(tmp.copy(obj.position).add(dir));
+    if (a.K.projectile.spins) obj.rotateZ(q * 2.2);
+    const e = obj.position;
+    for (let i = 0; i < 4; i++)
+      puff(
+        e.x + rand(-0.15, 0.15) * s,
+        e.y + rand(-0.15, 0.15) * s,
+        e.z + rand(-0.15, 0.15) * s,
+        -dir.x * 2,
+        rand(-0.4, 0.8),
+        -dir.z * 2,
+        rand(0.25, 0.6),
+        0.13 * s,
+        a.K.smoky && i % 2 ? PARTICLE.void : PARTICLE[a.c],
+        1,
+      );
+    glow(e, 1.7 * s, a.c, 0.7);
+    if (e.y < 0.1) break;
+  }
+  scene.remove(obj);
+  if (o.miss) {
+    const e = obj.position;
+    if (hypot(e.x, e.z) < 12) {
+      blast(e.clone().setY(max(0.1, e.y)), a.c, 0.6);
+      if (e.y < 1) {
+        crater(e.x, e.z, 0.9, 0.14, 1, SCORCH[a.c]);
+        rubble(e, 8);
+      }
+      sfx.boom(0.4);
+      shake(0.15);
+    }
+  } else {
+    blast(obj.position, a.c, 0.55 * s);
+    hit(a, d, { dmg: 26, pow: 1, ...o.hit });
+  }
+}
+
+const crescent = (() => {
+  const v = new Vox();
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 39 - 0.5) * 2.5;
+    for (let r = 11 - cos(a * 1.2) * 2.6; r < 12; r += 0.7)
+      v.set(floor(cos(a) * r) - 9, floor(sin(a) * r), 0, '#fff', 0.4).set(
+        floor(cos(a) * r) - 9,
+        floor(sin(a) * r),
+        -1,
+        '#fff',
+        0.4,
+      );
+  }
+  const g = v.geo(0.075);
+  g.rotateY(-PI / 2);
+  return g;
+})();
+
+const PROJECTILE_SHAPE = { volt: javelinGeo, ice: javelinGeo, wind: crescent, blood: crescent };

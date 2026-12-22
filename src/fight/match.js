@@ -1,0 +1,50 @@
+import { ROSTER } from '../fighters/roster.js';
+import { bolts } from '../fx/lightning.js';
+import { bout, left } from './bout.js';
+import { call, tally } from '../ui/hud.js';
+import { debris } from '../fx/debris.js';
+import { markPicks } from '../ui/controls.js';
+import { pick } from '../core/math.js';
+import { puffs } from '../fx/particles.js';
+import { quads } from '../fx/decals.js';
+import { run, sim, wait } from '../core/sim.js';
+import { settings } from '../core/settings.js';
+
+export const score = [0, 0];
+export const sel = ['volt', 'shade'];
+
+export function start() {
+  sim.co.length = 0;
+  puffs.n = 0;
+  debris.length = 0;
+  bolts.length = 0;
+  quads.forEach((q) => (q.visible = false));
+  call('');
+  markPicks();
+  save();
+  run(bout(...sel));
+}
+
+// Winner stays, a challenger arrives
+export function next() {
+  const w = left.hp > 0 ? 0 : 1,
+    l = 1 - w;
+  if (settings.rotate) {
+    const k = pick(Object.keys(ROSTER).filter((k) => k != sel[w]));
+    if (k != sel[l]) score[l] = 0;
+    sel[l] = k;
+    tally();
+  }
+  run(
+    (function* () {
+      yield* wait(0.1);
+      start();
+    })(),
+  );
+}
+
+export const save = () => {
+  try {
+    localStorage['modulo-eclipse'] = JSON.stringify({ sel });
+  } catch {}
+};

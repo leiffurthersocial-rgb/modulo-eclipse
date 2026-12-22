@@ -1,0 +1,46 @@
+import { LIGHT } from '../fx/elements.js';
+import { color, max, min } from '../core/math.js';
+import { settings } from '../core/settings.js';
+import { uniforms } from './uniforms.js';
+
+// Screen-space: refraction rings, flashes, impact frames, a cut through the picture
+export const screen = {
+  rings: [],
+  trauma: 0,
+  kick: 0,
+  radial: 0,
+  ca: 0,
+  impact: 0,
+  impactC: color('#fff'),
+  split: 0,
+  splitTo: 0,
+  white: 0,
+  dof: 0,
+  whiteC: color('#fff'),
+};
+
+export const warp = (p, s = 1, sp = 1.2) => {
+  if (screen.rings.length > 3) screen.rings.shift();
+  screen.rings.push({ p: p.clone(), t: 0, s, sp });
+};
+
+export const shake = (a) => {
+  screen.trauma = min(1, screen.trauma + a * (settings.calm ? 0.3 : 1));
+};
+
+export const impact = (t, c = '#ffffff') => {
+  if (!settings.calm) {
+    screen.impact = t;
+    screen.impactC.set(c);
+  }
+};
+
+export const flash = (c, a) => {
+  uniforms.uFlC.value.setRGB(...LIGHT[c]).lerp(color('#fff'), 0.35);
+  uniforms.uFl.value = max(uniforms.uFl.value, a * (settings.calm ? 0.25 : 1));
+};
+
+export const white = (a, c = '#ffffff') => {
+  screen.white = max(screen.white, a * (settings.calm ? 0.3 : 1));
+  screen.whiteC.set(c);
+};

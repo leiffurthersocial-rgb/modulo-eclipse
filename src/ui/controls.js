@@ -1,0 +1,131 @@
+import { $ } from '../core/dom.js';
+import { ROSTER } from '../fighters/roster.js';
+import { atan2, clamp, exp, hypot } from '../core/math.js';
+import { cam } from '../camera/director.js';
+import { camera, canvas } from '../render/renderer.js';
+import { score, sel, start } from '../fight/match.js';
+import { setSound } from '../audio/synth.js';
+import { settings } from '../core/settings.js';
+import { sim } from '../core/sim.js';
+import { tally } from './hud.js';
+
+const glyph = (k) =>
+  `<svg viewBox="0 0 8 8" aria-hidden="true">${ROSTER[k].glyph.map((r, y) => [...r].map((c, x) => (c == '#' ? `<path d="M${x} ${y}h1.02v1.02h-1.02z"/>` : '')).join('')).join('')}</svg>`;
+
+[0, 1].forEach((i) => {
+  const p = $('#p' + i);
+  p.innerHTML = Object.keys(ROSTER)
+    .map(
+      (k) =>
+        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${ROSTER[k].name}, ${ROSTER[k].element}" title="${ROSTER[k].name}, ${ROSTER[k].element}">${glyph(k)}</button>`,
+    )
+    .join('');
+  p.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    sel[i] = b.dataset.k;
+    setRot(false);
+    score.fill(0);
+    tally();
+    markPicks();
+    start();
+  };
+});
+
+export const markPicks = () =>
+  [0, 1].forEach((i) =>
+    $('#p' + i)
+      .querySelectorAll('button')
+      .forEach((b) => b.setAttribute('aria-pressed', b.dataset.k == sel[i])),
+  );
+
+const setRot = (v) => {
+  settings.rotate = v;
+  $('#rot').setAttribute('aria-pressed', v);
+};
+
+$('#go').onclick = () => {
+  score.fill(0);
+  tally();
+  start();
+};
+
+const toggle = (id, f) => {
+  const b = $(id);
+  b.onclick = () => {
+    const v = b.getAttribute('aria-pressed') != 'true';
+    b.setAttribute('aria-pressed', v);
+    f(v);
+  };
+};
+
+toggle('#snd', (v) => {
+  try {
+    setSound(v);
+  } catch {}
+});
+
+toggle('#rot', (v) => (settings.rotate = v));
+
+toggle('#cam', (v) => {
+  cam.free = v;
+  const d = camera.position.clone().sub(cam.l);
+  cam.az = atan2(d.x, d.z);
+  cam.dist = clamp(d.length(), 5, 16);
+});
+
+toggle('#slo', (v) => (sim.speed = v ? 0.35 : 1));
+toggle('#calm', (v) => (settings.calm = v));
+$('#calm').setAttribute('aria-pressed', settings.calm);
+
+export const tickIdle = (real) => {
+  if ((idleT += real) > 4) document.body.classList.add('idle');
+};
+
+const ptr = new Map();
+let pinch = 0;
+
+canvas.onpointerdown = (e) => {
+  ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  canvas.setPointerCapture(e.pointerId);
+  pinch = 0;
+};
+
+canvas.onpointerup = canvas.onpointercancel = (e) => ptr.delete(e.pointerId);
+
+canvas.onpointermove = (e) => {
+  const q = ptr.get(e.pointerId);
+  if (!q || !cam.free) return;
+  if (ptr.size == 1) {
+    cam.az -= (e.clientX - q[0]) * 0.006;
+    cam.el = clamp(cam.el + (e.clientY - q[1]) * 0.005, -0.02, 1.3);
+  }
+  q[0] = e.clientX;
+  q[1] = e.clientY;
+  if (ptr.size == 2) {
+    const [a, b] = [...ptr.values()],
+      d = hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) cam.dist = clamp((cam.dist * pinch) / d, 4, 26);
+    pinch = d;
+  }
+};
+
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    if (cam.free) {
+      e.preventDefault();
+      cam.dist = clamp(cam.dist * exp(e.deltaY * 0.001), 4, 26);
+    }
+  },
+  { passive: false },
+);
+
+let idleT = 0;
+
+const wake = () => {
+  idleT = 0;
+  document.body.classList.remove('idle');
+};
+
+for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake);

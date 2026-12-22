@@ -1,0 +1,47 @@
+# Modulo Eclipse: notes for future sessions
+
+A self-running voxel fighting spectacle for the browser. It is made to be watched: there is no player control, only fighter picks and view options. three.js (WebGL 2) + Vite, plain JavaScript modules.
+
+## Commands
+
+| What                                   | Command                                         |
+| -------------------------------------- | ----------------------------------------------- |
+| Dev server                             | `npm run dev`                                   |
+| Build / preview                        | `npm run build` / `npm run preview` (port 4173) |
+| Lint, format                           | `npm run lint`, `npm run format`                |
+| Unit tests                             | `npm test`                                      |
+| Everything CI's first job runs         | `npm run check`                                 |
+| Browser tests (needs a build)          | `npm run build && npm run e2e`                  |
+| Browser tests with an installed Chrome | `PW_CHANNEL=chrome npm run e2e`                 |
+
+The browser tests save a picture of every special and ultimate to `e2e/artifacts/`. **Look at them after any visual change**: a missing sky once passed every test.
+Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step with `eclipse.tick(1 / 50)`, and draw only the frames you want to see.
+
+## Map
+
+| Folder                               | Holds                                                                                                                                                       |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/fighters/<name>/`               | One fighter: `data.js` (numbers, colours, poses), `body.js` (voxels), `kit.js` (behaviour), plus any prop of their own                                      |
+| `src/fight/`                         | `bout.js` runs a match, `exchanges.js` the shared set pieces, `combat.js` hits and strikes, `Fighter.js` the rig, `replay.js`, `reactions.js`, `unbound.js` |
+| `src/camera/`                        | `director.js` scores and follows shots, `shots.js` lists them                                                                                               |
+| `src/fx/`                            | Pooled effects: particles, lightning, debris, decals, spikes, black hole                                                                                    |
+| `src/world/`                         | Sky, floor, ruins, destruction                                                                                                                              |
+| `src/render/`                        | Renderer, voxel mesher and material, moods, post-processing                                                                                                 |
+| `src/audio/`, `src/ui/`, `src/core/` | Synth and sounds, interface, maths and clock                                                                                                                |
+
+## How things work
+
+- **Choreography is generators.** Moves are `function*` that `yield` until the next frame and receive `dt`. Use `wait`, `tween`, `together` and `waitUntil` from `core/sim.js`. `run(gen)` starts one alongside the others.
+- **Time.** `sim.slowTo` is slow motion, `sim.stop` is hit-stop in real seconds. Set `slowTo` back to 1 at the end of a move.
+- **Damage never ends a bout mid-move.** Only a hit with `fin: 1` can take a fighter to zero, so give every move exactly one finishing hit, at the end.
+- **Cameras.** Ordinary cuts go through `chooseShot`, which scores candidates for framing and blocked views. Pass the fighters who must stay visible as `keep`.
+- **Body axes.** A fighter faces +Z, so their right side is -X. Pose angles are degrees; for arms and legs a negative swing goes forward.
+
+## Rules
+
+- **No fighter ids in the engine.** Never write `if (f.c === 'fire')` outside `src/fighters/`. Add a field to `data.js` or a hook to the kit. The one exception is `fight/reactions.js`, which is about pairs of elements.
+- `fighters/roster.js` and every `data.js` stay free of engine imports, because modules read them while loading. `fighters/kits.js` may only be read inside functions. Breaking this gives "Cannot access X before initialization".
+- `world/sky.js` only adds to the scene, so `main.js` imports it for its side effect.
+- No allocation in per-particle loops: use the pools and `core/scratch.js`. Never keep a scratch value across a `yield`.
+- Respect `settings.calm` (the "Less flashing" option) for anything that flashes.
+- three.js is pinned to 0.180. Later versions drop `PCFSoftShadowMap`, so upgrading needs a visual check.

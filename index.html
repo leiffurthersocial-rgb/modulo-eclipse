@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Modulo Eclipse</title>
+    <meta
+      name="description"
+      content="A voxel fighting spectacle that runs itself. Pick two of seven elemental fighters and watch."
+    />
+    <meta name="theme-color" content="#170d15" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffd2a0' d='M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z'/%3E%3Cpath fill='%23170d15' d='M6 3h4v1h2v2h1v4h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z'/%3E%3C/svg%3E"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
+    />
+  </head>
+  <body>
+    <canvas
+      id="view"
+      aria-label="Two voxel fighters duelling on a floating temple beneath an eclipse"
+    ></canvas>
+    <div class="bar t"></div>
+    <div class="bar b"></div>
+    <div id="hud">
+      <div class="side l" id="s0">
+        <div class="d"></div>
+        <div class="hp"><i></i><b></b></div>
+        <div class="en"><i></i></div>
+      </div>
+      <div class="d" id="tally" aria-label="Bouts won">0 : 0</div>
+      <div class="side r" id="s1">
+        <div class="d"></div>
+        <div class="hp"><i></i><b></b></div>
+        <div class="en"><i></i></div>
+      </div>
+    </div>
+    <div id="call" class="d" aria-live="polite"></div>
+    <div id="dock">
+      <div class="pick" id="p0" role="group" aria-label="Left fighter"></div>
+      <div class="mid">
+        <button id="go" class="d">New fight</button
+        ><button id="rot" aria-pressed="true" title="The winner stays and meets a new opponent each bout">
+          Rotate fighters</button
+        ><button id="snd" aria-pressed="false">Sound</button
+        ><button id="cam" aria-pressed="false">Free camera</button
+        ><button id="slo" aria-pressed="false">Slow motion</button
+        ><button id="calm" aria-pressed="false">Less flashing</button>
+      </div>
+      <div class="pick" id="p1" role="group" aria-label="Right fighter"></div>
+    </div>
+    <div id="load">
+      <h1>Modulo Eclipse</h1>
+      <p id="msg">Raising the arena</p>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

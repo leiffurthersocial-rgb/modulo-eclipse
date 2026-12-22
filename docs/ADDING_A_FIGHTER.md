@@ -1,0 +1,29 @@
+# Adding a fighter
+
+A fighter is one folder. The engine, the picker, the particles, the floor glow and the sky all read from it.
+
+1. **Copy the closest folder** in `src/fighters/`, for example `sival` for someone with a sword or `ovo` for someone who floats.
+2. **Edit `data.js`.** Give a new `id`, `name` and `element`. The `id` also becomes the particle name (`PARTICLE.<id>`), the light name and the scorch name (`SCORCH.<id>`). `glyph` is the 8 by 8 picker icon.
+3. **Build the body in `body.js`.** Call `g(part, vox)` for each of `pel`, `tor`, `hd`, `ua`, `fa`, `th`, `sh`, plus `cl` for cloth, `wpn` for a weapon and `drum` for halo pieces if the rig uses them. Arms and legs hang down from y = 0. A colour can carry a glow: `['#ff8a30', 3]`.
+4. **Write `kit.js`.**
+5. **Register it** in `roster.js` and `kits.js`. The order in `roster.js` is the order in the picker.
+6. **Add the id to `IDS`** in `e2e/bouts.spec.js`, and its reactions in `src/fight/reactions.js`.
+7. Run `npm run check`, then `npm run build && npm run e2e`, and look at the pictures in `e2e/artifacts/`.
+
+## The kit
+
+| Hook                        | Needed | Purpose                                                                      |
+| --------------------------- | ------ | ---------------------------------------------------------------------------- |
+| `build(g, B)`               | yes    | The body, from `body.js`                                                     |
+| `*dash(a, from, to, o)`     | yes    | How they cross the arena. Must end with `a.pos` at `to` and the body visible |
+| `*enter(f)`                 | yes    | Entrance. Must end with the body visible and in the `idle` pose              |
+| `specials`                  | yes    | A list of `function* (a, d)`; one is picked at random                        |
+| `*ultimate(a, d)`           | yes    | Plays at full energy. Start with `cine(true)` and `setMood(id)`              |
+| `sounds.hit`, `sounds.shot` | yes    | Layered over the shared hit sound, and their projectile                      |
+| `aura(f, e)`                | no     | Every frame; `e` is about 1 at 60 fps                                        |
+| `impact(p, s)`              | no     | Extra detail on every blast of their element                                 |
+| `onHit(at, n, pow)`         | no     | Extra detail on every hit                                                    |
+| `victory(f)`                | no     | Every frame of the winner's pose                                             |
+| `reset()`                   | no     | Hide the fighter's own props before a new bout                               |
+
+`a` is the attacker, `d` the defender. Damage runs from 0 to 1000 health: a normal special totals about 90 to 130, an ultimate about 270.

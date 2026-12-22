@@ -1,0 +1,215 @@
+import { EXCHANGES } from './exchanges.js';
+import { Fighter } from './Fighter.js';
+import { KITS } from '../fighters/kits.js';
+import { LIGHT } from '../fx/elements.js';
+import { PARTICLE, attractor } from '../fx/particles.js';
+import { apart, unbind } from './unbound.js';
+import { beams } from '../fx/decals.js';
+import { call, callName, cine, hud, tally } from '../ui/hud.js';
+import { cam } from '../camera/director.js';
+import { direction, recover } from './combat.js';
+import { healFloor } from '../world/floor.js';
+import { impact, screen } from '../render/screen.js';
+import { max, min, pick, rand, random, vec3 } from '../core/math.js';
+import { music } from '../audio/synth.js';
+import { next, save, score } from './match.js';
+import { props } from './projectiles.js';
+import { rebuild } from '../world/destruction.js';
+import { recorder, replay } from './replay.js';
+import { setMood } from '../render/mood.js';
+import { sfx } from '../audio/sfx.js';
+import { shots } from '../camera/shots.js';
+import { sim, together, tween, wait, waitUntil } from '../core/sim.js';
+import { uniforms } from '../render/uniforms.js';
+
+export let left = null;
+export let right = null;
+export const other = (f) => (f === left ? right : left);
+export const ghosts = [];
+
+function* enter(f, side) {
+  f.pos.set(side * 3.6, 0, 0);
+  f.face(vec3());
+  f.yaw = f.yawTo;
+  f.vis(false);
+  shots.arrive(f);
+  yield* wait(0.25);
+  yield* KITS[f.c].enter(f);
+  callName(f);
+  yield* wait(0.95);
+}
+
+export function* bout(ka, kb) {
+  for (const f of [left, right, ...ghosts]) f?.free_();
+  ghosts.length = 0;
+  props.forEach((p) => p.removeFromParent());
+  props.length = 0;
+  for (const k in KITS) KITS[k].reset?.();
+  beams.forEach((b) => (b.visible = false));
+  healFloor();
+  rebuild();
+  recorder.on = 0;
+  recorder.f.length = recorder.ev.length = 0;
+  attractor.on = 0;
+  screen.hole = null;
+  Object.assign(sim, { slowTo: 1, slow: 1, stop: 0 });
+  Object.assign(screen, { split: 0, dof: 0, impact: 0 });
+  uniforms.uDark.value = uniforms.uVor.value = 0;
+  setMood('dusk', 2);
+  cine(false);
+  document.body.classList.add('intro');
+  left = new Fighter(ka, { en: rand(10, 40) });
+  right = new Fighter(kb, { alt: ka == kb, en: rand(10, 40) });
+  left.vis(false);
+  right.vis(false);
+  hud(true);
+  music(0.35);
+  yield* enter(left, -1);
+  yield* enter(right, 1);
+  shots.face();
+  document.body.classList.remove('intro');
+  call('Fight', null);
+  sfx.gong();
+  music(1);
+  yield* wait(1);
+  let lt = null,
+    last = '',
+    lastA = null,
+    streak = 0,
+    n = 0;
+  while (left.hp > 0 && right.hp > 0) {
+    // Momentum swings toward whoever is behind, so bouts stay close without being fixed
+    const edge = (right.hp - left.hp) / 2600;
+    let a = random() < 0.5 + edge ? left : right;
+    if (a === lastA && ++streak > 2) {
+      a = other(a);
+      streak = 0;
+    } else if (a !== lastA) streak = 0;
+    lastA = a;
+    const d = other(a);
+    n++;
+    const full = [a, d].find((f) => f.en >= 100 && n > 2);
+    const low = [a, d].find((f) => f.hp < 330 && !f.unb && f.hp > 0);
+    recorder.on = 1;
+    recorder.ult = !!full;
+    if (low && !full) {
+      apart(low);
+      yield* unbind(low);
+    }
+    if (full) {
+      full.en = 0;
+      apart(full);
+      yield* KITS[full.c].ultimate(full, other(full));
+      yield* recover(other(full));
+      cine(false);
+      setMood(full.hp > 0 ? 'dusk' : 'dusk', 0.8);
+    } else {
+      let W = [
+          ['rush', 3],
+          ['juggle', 2.4],
+          ['volley', 2],
+          ['clash', 1.6],
+          ['beams', n > 3 ? 1.3 : 0],
+          ['vanish', 1.5],
+          ['counter', 1.8],
+          ['special', n > 1 ? 3.4 : 0],
+          ['chase', 2.6],
+        ].filter((q) => q[0] != last),
+        r = random() * W.reduce((s, q) => s + q[1], 0),
+        b = W[0][0];
+      for (const q of W) {
+        if ((r -= q[1]) < 0) {
+          b = q[0];
+          break;
+        }
+      }
+      if (sim.force) {
+        b = sim.force;
+        sim.force = null;
+      }
+      last = b;
+      if (b != 'beams' && b != 'clash' && b != 'vanish') shots.auto(a, d);
+      yield* EXCHANGES[b](a, d, { block: random() < 0.4 });
+      if (d.hp > 0)
+        yield* together(
+          recover(d),
+          (function* () {
+            yield* wait(0.1);
+            if (a.air) {
+              a.air = false;
+              a.pos.y = 0;
+            }
+            a.pose('idle', 160);
+          })(),
+        );
+    }
+    if (left.hp <= 0 || right.hp <= 0) break;
+    // breathe and circle
+    shots.auto(a, d);
+    a.pose('idle', 150);
+    d.pose('idle', 150);
+    const w = rand(0.35, 1),
+      s = pick([-1, 1]);
+    yield* tween(w, (_, e) => {
+      const q = min(0.05, max(0, e - (lt ?? 0)));
+      lt = e;
+      for (const f of [left, right]) {
+        const o = other(f),
+          m = direction(f.pos, o.pos);
+        f.face(o.pos);
+        f.pos.x += -m.z * s * q * 1.1;
+        f.pos.z += m.x * s * q * 1.1;
+      }
+    });
+    lt = null;
+  }
+  yield* finish(left.hp > 0 ? left : right);
+}
+
+function* finish(w) {
+  const l = other(w);
+  cine(true);
+  sim.slowTo = 0.16;
+  impact(0.12, w.K.color);
+  shots.ko(l);
+  music(0.2);
+  sfx.boom(1);
+  yield* wait(0.35);
+  sim.slowTo = 0.6;
+  yield* waitUntil(() => !l.free, 1.4);
+  l.air = false;
+  l.pos.y = 0;
+  l.pose('down', 200);
+  yield* wait(0.35);
+  sim.slowTo = 1;
+  recorder.on = 0;
+  if (!recorder.ult) yield* replay(w, l);
+  l.m.u.uDisC.value.setRGB(...LIGHT[w.c]);
+  sfx.dissolve();
+  yield* tween(1.5, (t) => {
+    l.dis(t * 1.02);
+    l.root.updateMatrixWorld();
+    l.shed(7, t > 0.3 ? PARTICLE[w.c] : PARTICLE.dust, 0.5, 1.6, 1.4, 1.2);
+  });
+  l.vis(false);
+  if (w.air) {
+    w.air = false;
+    w.pos.y = 0;
+  }
+  w.slide = 0;
+  w.pose('win', 90);
+  w.face(vec3(w.pos.x + (cam.side || 1) * 0, 0, w.pos.z + 5));
+  setMood(w.c, 1.2);
+  score[w === left ? 0 : 1]++;
+  tally();
+  shots.victor(w);
+  call(w.K.name + ' wins', w, 1);
+  sfx.gong();
+  save();
+  yield* tween(3.4, (t, e) => {
+    KITS[w.c].victory?.(w);
+  });
+  call('');
+  cine(false);
+  next();
+}

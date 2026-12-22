@@ -1,0 +1,50 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'shade',
+  name: 'Vesper',
+  element: 'Shadow',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#c07bff',
+  light: [0.55, 0.14, 1],
+  scorch: '#a02cff',
+  // Stats
+  reach: 1.95,
+  speed: 1.05,
+  power: 0.94,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.054,
+  leg: 18,
+  rim: '#4b1a80',
+  gut: ['#b050ff', 3.4],
+  alt: '#e06a80',
+  rig: {
+    shoulder: 7.5,
+    weapon: 1,
+    cloth: [{ on: 'tor', x: 0, y: 11, z: -5, links: 5, length: 6.6, parts: ['cl', 'cl', 'cl', 'cl', 'cl2'] }],
+  },
+  smoky: true,
+  darkBlade: true,
+  clash: 'sl',
+  swingPitch: 2600,
+  hover: { height: 0.1, rate: 1.7, sway: 0.05 },
+  combo: ['sl', 'sl2', 'sl', 'kick', 'sl2'],
+  projectile: { shape: 'orb', size: 1, speed: 21, glow: 0.6 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [4.5, 1.4, 9],
+      [1.5, 0.18, 3.6],
+      [0.25, 0.03, 0.7],
+      [0.02, 0.005, 0.04],
+    ],
+    sway: 2.4,
+  },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#050208', '#3b1450', '#0a0410', '#6a2f86', '#d49aff', '#c79cff', 2.0, '#6a4a90', '#1a0c26', 0.8],
+  poses: {
+    idle: pose([14, -18, 0], [-10, 16, 4], [-38, 0, 30], -26, [8, 0, 22], -30, [10, 6], 20, [-14, 6], 22),
+    win: pose([0, -16, 0], [10, 12, 0], [-54, 0, 24], -36, [12, 0, 14], -20, [2, 5], 4, [-4, 5], 6),
+  },
+  glyph: ['..####..', '.###....', '###.....', '###.....', '###....#', '.###..##', '..#####.', '...###..'],
+};

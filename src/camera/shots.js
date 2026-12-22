@@ -1,0 +1,300 @@
+import { cam, chooseShot, midpoint, portrait, setShot, sideOn } from './director.js';
+import { clamp, cos, hypot, lerp, max, min, rand, sin, smooth, vec3 } from '../core/math.js';
+import { direction } from '../fight/combat.js';
+import { left, right } from '../fight/bout.js';
+
+export const shots = {
+  auto(a, d, f) {
+    if (!f && cam.t < 2.2 && cam.fn) return;
+    const C = [];
+    for (let i = 0; i < 4; i++)
+      C.push(sideOn(a, d, rand(-0.8, 0.8), rand(0.9, 2.2), 3.2), sideOn(a, d, rand(-0.6, 0.6), 0.34, 3.2));
+    for (let i = 0; i < 2; i++)
+      C.push(sideOn(a, d, rand(-0.6, 0.6), 4.6, 4.2), sideOn(a, d, rand(-0.6, 0.6), 1.4, 3.4, 1));
+    for (const [x, y] of [
+      [a, d],
+      [d, a],
+    ])
+      for (const s of [-1, 1])
+        C.push((p, l, t) => {
+          const n = direction(y.pos, x.pos);
+          l.copy(y.pos).lerp(x.pos, 0.3).y += 1.15;
+          p.copy(x.pos)
+            .addScaledVector(n, 3.3 * portrait())
+            .add(vec3(-n.z * 1.9 * s, 2, n.x * 1.9 * s));
+          return 44;
+        });
+    chooseShot(C, [a, d], 5);
+    cam.auto = 1;
+  },
+  wide(a, d) {
+    chooseShot(
+      [...Array(8)].map(() => {
+        const g = rand(-1.2, 1.2);
+        return (p, l, t) => {
+          const m = midpoint(a, d);
+          l.set(m.x * 0.7, 1.3 + m.y * 0.8, m.z * 0.6);
+          p.set(sin(g + t * 0.12) * 11.8 * portrait(), 1.6, cos(g + t * 0.12) * 11.8 * portrait());
+          return 46;
+        };
+      }),
+      [a, d],
+      5,
+    );
+  },
+  air(a, d) {
+    const g = rand(-0.6, 0.6);
+    setShot(
+      (p, l, t) => {
+        l.copy(d.pos).lerp(a.pos, 0.4).y += 1;
+        p.set(
+          l.x + sin(g + t * 0.7) * 6 * portrait(),
+          max(0.4, l.y - 2.4),
+          l.z + cos(g + t * 0.7) * 6 * portrait(),
+        );
+        return 46;
+      },
+      false,
+      9,
+      [a, d],
+    );
+  },
+  lock(a, d) {
+    chooseShot(
+      [-0.7, -0.35, 0.35, 0.7].flatMap((z) => [sideOn(a, d, z, 0.75, 3.1), sideOn(a, d, z, 0.75, 3.1, 1)]),
+      [a, d],
+      7,
+    );
+  },
+  duel(a, d) {
+    const f = sideOn(a, d, 0.0, 0.8, 4.6);
+    setShot(
+      (p, l, t) => {
+        f(p, l, 0);
+        const n = direction(a.pos, d.pos),
+          q = smooth(clamp((t - 0.7) * 0.9));
+        p.lerp(vec3(a.pos.x - n.x * 3.6 + n.z * -1.7, 2.2, a.pos.z - n.z * 3.6 + n.x * 1.7), (1 - q) * 0.9);
+        l.lerp(vec3(d.pos.x, 1.4, d.pos.z), (1 - q) * 0.6);
+        return 42 + q * 4;
+      },
+      true,
+      6,
+      [a, d],
+    );
+  },
+  hero(f) {
+    setShot(
+      (p, l, t) => {
+        const y = f.yaw + 0.55 - t * 0.28,
+          q = f.K.scale / 0.053,
+          r = (4.3 - t * 0.45) * q * portrait();
+        l.copy(f.pos).y += 1.55 * q + f.hov;
+        p.set(f.pos.x + sin(y) * r, f.pos.y + 0.55, f.pos.z + cos(y) * r);
+        return 40;
+      },
+      true,
+      8,
+    );
+  },
+  close(f, ang, dist) {
+    setShot(
+      (p, l, t) => {
+        const y = f.yaw + ang + t * 0.12;
+        l.copy(f.pos).y += 1.6;
+        p.set(
+          f.pos.x + sin(y) * dist * portrait(),
+          max(0.3, f.pos.y + 1.1),
+          f.pos.z + cos(y) * dist * portrait(),
+        );
+        return 38;
+      },
+      true,
+      9,
+    );
+  },
+  storm(a, d) {
+    setShot(
+      (p, l, t) => {
+        l.set(a.pos.x * 0.5 + d.pos.x * 0.5, 3.4, (a.pos.z + d.pos.z) * 0.5);
+        p.set(d.pos.x * 0.3 - 3 + t * 0.8, 0.6, 12.2 * portrait());
+        return 56;
+      },
+      true,
+      6,
+      [a, d],
+    );
+  },
+  fall(a, d) {
+    const q = d.pos.clone();
+    chooseShot(
+      [0.45, -0.5, 0.9, -1, 0, 1.5, -1.5].map((g) => (p, l, t) => {
+        l.set(q.x, 1.6 + max(0, 1.2 - t) * 1.6, q.z);
+        const r = min(8 + t, 12.2) * portrait();
+        p.set(q.x * 0.4 + sin(g + t * 0.1) * r, 1.1 + t * 0.35, q.z * 0.4 + cos(g + t * 0.1) * r);
+        return 50;
+      }),
+      [d],
+      6,
+    );
+  },
+  beyond(a, d) {
+    setShot(
+      (p, l, t) => {
+        const n = direction(d.pos, a.pos);
+        l.copy(a.pos).lerp(d.pos, 0.4).y = 1.45 + d.pos.y * 0.3;
+        p.copy(a.pos)
+          .addScaledVector(n, 4.4 * portrait())
+          .add(vec3(-n.z * 2.1, 0.6, n.x * 2.1));
+        p.y = max(0.5, 0.8 + a.pos.y * 0.7);
+        return 44;
+      },
+      true,
+      8,
+      [a, d],
+    );
+  },
+  above(a, d) {
+    setShot(
+      (p, l, t) => {
+        l.set(d.pos.x * 0.5, lerp(d.pos.y, 2, 0.4), d.pos.z * 0.5);
+        p.set(1.6, 10.6 - t * 0.6, 6.2 * portrait());
+        return 60;
+      },
+      true,
+      7,
+      [a, d],
+    );
+  },
+  singular(c) {
+    setShot(
+      (p, l, t) => {
+        l.copy(c).y -= 1.2;
+        const g = 0.55 - t * 0.2;
+        p.set(sin(g) * 12.3 * portrait(), 1.2 + t * 0.5, cos(g) * 12.3 * portrait());
+        return 56;
+      },
+      true,
+      6,
+    );
+  },
+  sky(a, d) {
+    setShot(
+      (p, l, t) => {
+        l.copy(a.pos).lerp(d.pos, 0.45).y += 0.9;
+        const m = d.pos;
+        p.set(m.x + 2.6, 0.5 + max(0, t - 0.9) * 1.2, m.z + 7.5 * portrait());
+        return 54;
+      },
+      true,
+      8,
+      [a, d],
+    );
+  },
+  alone(d) {
+    setShot(
+      (p, l, t) => {
+        const g = 0.5 + t * 0.35;
+        l.copy(d.pos).y += 1.15;
+        p.set(d.pos.x + sin(g) * (6.2 - t) * portrait(), 1.7, d.pos.z + cos(g) * (6.2 - t) * portrait());
+        return 40;
+      },
+      true,
+      8,
+    );
+  },
+  grip(d) {
+    setShot(
+      (p, l, t) => {
+        l.copy(d.pos).y += 1.4;
+        p.set(d.pos.x + 2 + t * 0.6, 0.5, d.pos.z + 8.2 * portrait());
+        return 50;
+      },
+      true,
+      7,
+    );
+  },
+  dragon(h, d) {
+    setShot(
+      (p, l, t) => {
+        const q = h();
+        l.set(q.x * 0.4, clamp(q.y * 0.6, 1.8, 5.5), q.z * 0.4);
+        const g = 0.5 - t * 0.16;
+        p.set(sin(g) * 12.3 * portrait(), 1 + t * 0.5, cos(g) * 12.3 * portrait());
+        return 58;
+      },
+      true,
+      5,
+    );
+  },
+  flurry(d) {
+    setShot(
+      (p, l, t) => {
+        const g = 0.4 + t * 0.22;
+        l.copy(d.pos).y += 0.9;
+        p.set(d.pos.x + sin(g) * 7.4 * portrait(), 1.3 + t * 0.4, d.pos.z + cos(g) * 7.4 * portrait());
+        return 46;
+      },
+      true,
+      9,
+    );
+  },
+  maw(f) {
+    setShot(
+      (p, l, t) => {
+        const h = f(0.012),
+          q = f(0.085 + t * 0.012);
+        l.copy(h).y += 0.1;
+        p.copy(q);
+        const n = hypot(q.x, q.z) || 1;
+        p.x -= (q.x / n) * 2.1;
+        p.z -= (q.z / n) * 2.1;
+        p.y = max(0.6, q.y - 0.7);
+        return 58;
+      },
+      true,
+      14,
+    );
+  },
+  arrive(f) {
+    const s = f === left ? 1 : -1;
+    setShot(
+      (p, l, t) => {
+        const y = f.yaw + s * (0.62 - t * 0.13),
+          r = (4.4 - min(t, 2) * 0.5) * portrait();
+        l.copy(f.pos).setY(1.25);
+        p.set(f.pos.x + sin(y) * r, 0.75, f.pos.z + cos(y) * r);
+        return 40;
+      },
+      true,
+      8,
+    );
+  },
+  face() {
+    setShot(sideOn(left, right, 0.02, 1.1, 3.6), true, 4, [left, right]);
+  },
+  ko(l0) {
+    setShot(
+      (p, l, t) => {
+        l.copy(l0.pos).y += 0.8;
+        const g = 0.6 + t * 0.5;
+        p.set(l0.pos.x + sin(g) * 5.4 * portrait(), 0.7, l0.pos.z + cos(g) * 5.4 * portrait());
+        return 44;
+      },
+      true,
+      9,
+    );
+  },
+  victor(f) {
+    setShot(
+      (p, l, t) => {
+        const g = -0.45 + t * 0.17,
+          r = (3.7 + t * 0.28) * portrait();
+        l.copy(f.pos).y += 1.35;
+        p.set(f.pos.x + sin(g) * r, 0.55, f.pos.z + cos(g) * r);
+        return 42;
+      },
+      true,
+      8,
+    );
+  },
+};

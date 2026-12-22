@@ -1,0 +1,55 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'fire',
+  name: 'Kiln',
+  element: 'Fire',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#ff8a3c',
+  light: [1, 0.36, 0.07],
+  scorch: '#ff5a10',
+  // Stats
+  reach: 1.7,
+  speed: 0.88,
+  power: 1.12,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.062,
+  leg: 16,
+  rim: '#6e2208',
+  gut: ['#ff7a18', 4],
+  alt: '#74a0c0',
+  rig: {
+    shoulder: 12.5,
+    shoulderY: 11,
+    hipWidth: 4,
+    neck: 14,
+    neckZ: 1,
+    hand: -10,
+    cloth: [{ on: 'pel', x: 0, y: 1, z: -6, links: 3, length: 5.6 }],
+  },
+  rough: 0.8,
+  heavy: true,
+  bareFists: true,
+  rises: true,
+  phase: 1,
+  bounce: { rate: 1.7, depth: 0.05 },
+  combo: ['cross', 'jab', 'cross', 'upper', 'slam'],
+  projectile: { shape: 'orb', size: 1, speed: 21, glow: 2.4, volley: 4 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [9, 6, 2.4],
+      [7, 2.1, 0.25],
+      [2.6, 0.32, 0.03],
+      [0.09, 0.05, 0.05],
+    ],
+    sway: 3.2,
+  },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#1c0705', '#d9481a', '#3a0e08', '#ff9a4a', '#ffe0a0', '#ffab66', 4.4, '#c0785a', '#7a2a12', 1.5],
+  poses: {
+    idle: pose([14, -14, 0], [-10, 12, 0], [-30, 0, 30], -62, [-44, 0, 30], -66, [16, 16], 34, [-30, 16], 42),
+    win: pose([-22, 0, 0], [-26, 0, 0], [-40, 0, 86], -96, [-40, 0, 86], -96, [6, 18], 10, [-6, 18], 10),
+  },
+  glyph: ['...#....', '...##...', '..###.#.', '.#######', '.#######', '###..###', '##....##', '.##..##.'],
+};
