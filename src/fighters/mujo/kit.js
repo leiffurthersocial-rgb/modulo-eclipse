@@ -232,6 +232,9 @@ export const kit = {
       for (let i = 0; i < 6; i++) {
         const o = C[i];
         o.out();
+        // pinched out, one after the other
+        a.face(o.position);
+        a.pose(i % 2 ? 'castW' : 'cast', 1100);
         sfx.tick(1);
         blast(o.position.clone().setY(0.5), 'death', 0.5);
         crater(o.position.x, o.position.z, 0.8, 0.1, 1, SCORCH.death);
@@ -241,10 +244,13 @@ export const kit = {
       }
       // the last one jumps back up by itself
       const l = C[6];
+      a.face(d.pos);
+      a.pose('up1', 500);
       shots.lock(a, d);
       sim.slowTo = 0.5;
       yield* tween(0.2, (t) => l.burn(1.4 + t * 3));
       sim.slowTo = 1;
+      a.pose('slam', 1800);
       C.forEach((o) => o.removeFromParent());
       impact(0.07, a.K.color);
       for (let i = 0; i < 7; i++)

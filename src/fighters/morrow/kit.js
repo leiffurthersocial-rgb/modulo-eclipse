@@ -123,25 +123,44 @@ export const kit = {
       call('Garden of Needles', a);
       a.pose('cast', 500);
       sfx.sink();
-      const p = d.pos.clone();
+      const p = d.pos.clone(),
+        N = 14,
+        turn = (i, q) => (i / N) * PI * 2 + q,
+        needle = (i, r, len, q) => {
+          const g = turn(i, q),
+            y = 1.1 + sin(i * 2.4) * 0.55,
+            from = vec3(p.x + cos(g) * (r + len), y + 0.25, p.z + sin(g) * (r + len)),
+            to = vec3(p.x + cos(g) * r, y, p.z + sin(g) * r);
+          thread(from, to, 0.05, 0.11);
+          return to;
+        };
       crater(p.x, p.z, 3, 0, 1.5, SCORCH.blood);
-      yield* wait(0.35);
-      d.pose('block', 500);
+      yield* wait(0.2);
+      d.pose('guard', 500);
       shots.lock(a, d);
-      for (let r = 0; r < 3; r++) {
-        for (let i = 0; i < 12 - r * 3; i++) {
-          const g = (i / (12 - r * 3)) * 6.28 + r;
-          spike(
-            'blood',
-            vec3(p.x + cos(g) * (2.7 - r * 0.9), 0, p.z + sin(g) * (2.7 - r * 0.9)),
-            1.1 + r * 0.55,
-            { a: g + PI, tilt: 0.75, life: 1.3 - r * 0.18 },
-          );
+      // they rise as drops, draw out into needles, and wait
+      yield* tween(0.55, (t) => {
+        for (let i = 0; i < N; i++) {
+          const q = needle(i, 2.9, 0.15 + t * 0.9, t * 0.5);
+          if (random() < 0.12) puff(q.x, 0.1, q.z, 0, 3, 0, 0.4, 0.09, PARTICLE.blood, -2);
         }
+      });
+      yield* tween(0.35, (t) => {
+        for (let i = 0; i < N; i++) needle(i, 2.9 + t * 0.35, 1.05, 0.5);
+      });
+      // three at a time, then all that are left
+      for (let r = 0; r < 3; r++) {
+        a.pose(r % 2 ? 'cast2' : 'cast', 1500);
+        yield* tween(0.1, (t) => {
+          for (let i = 0; i < N; i++)
+            if (i % 3 >= r) needle(i, i % 3 == r ? 3.25 * (1 - t) + 0.2 : 3.25, 1.05, 0.5);
+        });
         sfx.slice();
         shake(0.2);
         hit(a, d, { dmg: 22, pow: 1 });
-        yield* wait(0.15);
+        yield* tween(0.09, () => {
+          for (let i = 0; i < N; i++) if (i % 3 > r) needle(i, 3.25, 1.05, 0.5);
+        });
       }
       hit(a, d, { dmg: 66, pow: 3, fin: 1, vel: [3, 12] });
       yield* wait(0.5);

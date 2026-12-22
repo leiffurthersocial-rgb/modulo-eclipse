@@ -164,6 +164,7 @@ export function* hail(a, d) {
       miss = !last && o.i % 3 == 1,
       to = miss ? d.pos.clone().add(vec3(rand(-1.6, 1.6), 0, rand(-1.6, 1.6))) : d.chest();
     if (miss) slip(d, a, o.i);
+    a.pose(last ? 'slam' : o.i % 2 ? 'cast' : 'cast2', 1600);
     if (last) {
       sim.slowTo = 0.4;
       o.scale.setScalar(1.7);

@@ -7,7 +7,7 @@ import { arc, beam, beams } from '../../fx/decals.js';
 import { blast } from '../../fx/blast.js';
 import { bolt, strikeBolt } from '../../fx/lightning.js';
 import { call, cine } from '../../ui/hud.js';
-import { clampToArena, direction, hit } from '../../fight/combat.js';
+import { clampToArena, conduct, direction, hit } from '../../fight/combat.js';
 import { cos, easeIn, easeOut, max, pick, rand, random, sin, smooth, vec3 } from '../../core/math.js';
 import { crater, wave } from '../../world/floor.js';
 import { flash, impact, screen, shake, white } from '../../render/screen.js';
@@ -128,6 +128,10 @@ export const kit = {
           10,
         );
         strikeBolt(p);
+        // called down one by one, on the way there
+        a.face(d.pos);
+        a.pose(i % 2 ? 'up1' : 'slam', 1300);
+        run(conduct(a, 0.14, [i % 2 ? 'up1' : 'slam'], 0.14, a.pos.distanceTo(d.pos) > 3 ? 0.8 : 0));
         shake(0.3);
         if (i == 5) hit(a, d, { dmg: 112, pow: 3, fin: 1, vel: [4, 11] });
         yield* wait(0.15);
@@ -170,12 +174,15 @@ export const kit = {
     a.pose('up1', 260);
     sfx.charge(0.7);
     for (let i = 0; i < 4; i++) {
-      strikeBolt(a.pos, 0.1 + i * 0.04);
+      if (i % 3 == 0) strikeBolt(a.pos, 0.1 + i * 0.04);
+      let n = 0;
       yield* tween(0.2 - i * 0.03, () =>
-        bolt(a.at(a.handR), d.chest().add(vec3(rand(-0.4, 0.4), rand(-0.6, 0.6), 0)), {
-          w: 0.05,
-          life: 0.06,
-        }),
+        n++ % 3
+          ? 0
+          : bolt(a.at(a.handR), d.chest().add(vec3(rand(-0.4, 0.4), rand(-0.6, 0.6), 0)), {
+              w: 0.05,
+              life: 0.06,
+            }),
       );
       d.pose(i % 2 ? 'hang' : 'open', 900);
       d.shakeT = 0.1;
@@ -183,7 +190,7 @@ export const kit = {
     }
     a.pose('windR', 260);
     sim.slowTo = 0.4;
-    yield* tween(0.2, (t) => glow(a.at(a.handR), 1 + t * 4, 'volt', 1));
+    yield* tween(0.2, (t) => glow(a.at(a.handR), 1 + t * 2, 'volt', 1));
     sim.slowTo = 1;
     a.pose('cross', 4200);
     yield* wait(0.05);

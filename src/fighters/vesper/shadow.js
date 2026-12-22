@@ -1,10 +1,10 @@
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, cos, easeIn, easeOut, min, rand, random, sin, vec3 } from '../../core/math.js';
-import { sim, tween, wait } from '../../core/sim.js';
+import { run, sim, tween, wait } from '../../core/sim.js';
 import { Fighter } from '../../fight/Fighter.js';
 import { ghosts } from '../../fight/bout.js';
-import { clampToArena, direction, hit, parried, strike } from '../../fight/combat.js';
+import { clampToArena, conduct, direction, hit, parried, strike } from '../../fight/combat.js';
 import { descend, launch, ruin, summon } from '../../fight/finale.js';
 import { eyes } from './hands.js';
 import { afterimage } from '../../fx/afterimage.js';
@@ -134,8 +134,9 @@ export function* crows(a, d) {
   }));
   const from = a.chest();
   let n = 0;
+  // every flight is thrown
+  run(conduct(a, 1.9, ['cast2', 'castW', 'cast', 'up'], 0.42, 0.25));
   yield* tween(1.95, (_, e) => {
-    if (e > 0.4) a.pose('cast2', 500);
     const to = d.chest(),
       m = direction(a.pos, d.pos);
     for (const c of C) {

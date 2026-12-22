@@ -59,8 +59,8 @@ const each = (...a) => a.flatMap(([n, v]) => Array(n).fill(v));
 const STIFF = each([3, 1.3], [3, 0.6], [3, 1], [1, 0.72], [3, 1], [1, 0.72], [6, 1.1], [6, 1.2]);
 const DAMP = each([3, 0.78], [3, 0.58], [3, 0.7], [1, 0.58], [3, 0.7], [1, 0.58], [6, 0.85], [6, 0.8]);
 
-// How far the wrist turns a weapon into the blow, so that the blade points where the arm goes
-const WRIST = { sl: 65 * RAD, sl2: 65 * RAD, cross: 60 * RAD, slam: 35 * RAD };
+// How far the wrist turns a weapon into the blow, in degrees. `wrist` in data.js overrides it
+const WRIST = { sl: 65, sl2: 65, cross: 60 };
 
 export class Fighter {
   constructor(kind, o = {}) {
@@ -405,7 +405,9 @@ export class Fighter {
       R.hd.rotation.x -= 0.2 * r;
     }
     if (this.scy) {
-      this.wrist += ((WRIST[this.poseName] || 0) - this.wrist) * (1 - exp(-25 * dt));
+      this.wrist +=
+        ((this.K.wrist?.[this.poseName] ?? WRIST[this.poseName] ?? 0) * RAD - this.wrist) *
+        (1 - exp(-25 * dt));
       this.handR.rotation.x = this.wrist;
     }
     const S = this.K.scale,

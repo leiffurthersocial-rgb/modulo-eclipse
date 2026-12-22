@@ -181,6 +181,7 @@ export const kit = {
       for (let i = 0; i < 9; i++) {
         const q = M[(i * 3) % 8].position,
           b = beams[i % 4];
+        if (i % 3 == 0) a.pose(['cast', 'castW', 'cast2'][i / 3], 1300);
         yield* tween(0.075, (t) => beam(b, p, p.clone().lerp(q, min(1, t * 1.4)), 0.07, 'sun'));
         glow(q, 2, 'sun', 1, 0.2);
         sfx.chime(700 + i * 90);

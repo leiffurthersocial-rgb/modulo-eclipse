@@ -20,6 +20,9 @@ import { left, right } from '../fight/bout.js';
 
 // How the last ultimate opened
 let vow = 0;
+let grim = 0;
+// How much bigger than most a fighter is, so that every head fits the picture
+const size = (f) => f.tall / 2.1;
 
 export const shots = {
   auto(a, d, f) {
@@ -52,11 +55,13 @@ export const shots = {
   wide(a, d) {
     chooseShot(
       [...Array(8)].map(() => {
-        const g = rand(-1.2, 1.2);
+        const g = rand(-1.2, 1.2),
+          // As close as the two of them allow
+          r = clamp(6.2 + a.pos.distanceTo(d.pos) * 0.55, 7.6, 11.8) * portrait();
         return (p, l, t) => {
           const m = midpoint(a, d);
-          l.set(m.x * 0.7, 1.3 + m.y * 0.8, m.z * 0.6);
-          p.set(sin(g + t * 0.12) * 11.8 * portrait(), 1.6, cos(g + t * 0.12) * 11.8 * portrait());
+          l.set(m.x * 0.85, 1.3 + m.y * 0.8, m.z * 0.85);
+          p.set(m.x * 0.6 + sin(g + t * 0.12) * r, 1.4, m.z * 0.6 + cos(g + t * 0.12) * r);
           return 46;
         };
       }),
@@ -235,17 +240,29 @@ export const shots = {
     );
   },
   // From the side at arm's length, turning slowly
+  /** Before an execution. Three ways to look at it, in turn. */
   grim(a, d) {
+    grim = (grim + 1) % 3;
+    const way = grim;
     chooseShot(
-      [0, 0.45, -0.45].flatMap((z) =>
+      (way == 1 ? [0.5, -0.5, 0.75, -0.75] : [0, 0.45, -0.45]).flatMap((z) =>
         [0, 1].map((k) => (p, l, t) => {
           const m = midpoint(a, d),
             n = direction(a.pos, d.pos),
             s = k ? -1 : 1,
-            g = atan2(-n.z * s, n.x * s) + z + t * 0.16,
-            r = (3.5 + a.pos.distanceTo(d.pos) * 0.3) * portrait();
+            gap = a.pos.distanceTo(d.pos);
           l.copy(m).y += 1;
-          p.set(m.x + sin(g) * r, m.y + 0.75, m.z + cos(g) * r);
+          if (way == 1) {
+            // from behind the one on one knee, up at the other
+            const g = atan2(n.x, n.z) + z,
+              r = (gap * 0.5 + 2.9 - min(t, 2) * 0.2) * portrait();
+            l.y += 0.35;
+            p.set(m.x + sin(g) * r, m.y + 0.4, m.z + cos(g) * r);
+            return 46;
+          }
+          const g = atan2(-n.z * s, n.x * s) + z + (way ? 0 : t * 0.16),
+            r = (3.5 + gap * 0.3 + (way ? 1.4 - min(t, 1.6) * 1.25 : 0)) * portrait();
+          p.set(m.x + sin(g) * r, m.y + (way ? 1.3 : 0.75), m.z + cos(g) * r);
           return 40;
         }),
       ),
@@ -388,8 +405,8 @@ export const shots = {
     setShot(
       (p, l, t) => {
         const y = f.yaw + s * (0.62 - t * 0.13),
-          r = (4.4 - min(t, 2) * 0.5) * portrait();
-        l.copy(f.pos).setY(1.25);
+          r = (5 - min(t, 2) * 0.35) * size(f) * portrait();
+        l.copy(f.pos).setY(0.58 * f.tall);
         p.set(f.pos.x + sin(y) * r, 0.75, f.pos.z + cos(y) * r);
         return 40;
       },
@@ -401,14 +418,36 @@ export const shots = {
     setShot(sideOn(left, right, 0.02, 1.1, 3.6), true, 4, [left, right]);
   },
   ko(l0) {
-    setShot(
-      (p, l, t) => {
+    const w = l0 == left ? right : left,
+      side = random() < 0.5 ? -1 : 1,
+      orbit = (g0) => (p, l, t) => {
         l.copy(l0.pos).y += 0.8;
-        const g = 0.6 + t * 0.5;
+        const g = g0 + side * t * 0.4;
         p.set(l0.pos.x + sin(g) * 5.4 * portrait(), 0.7, l0.pos.z + cos(g) * 5.4 * portrait());
         return 44;
-      },
-      true,
+      };
+    chooseShot(
+      [
+        ...[0.6, -0.6, 1.5, -1.5].map(orbit),
+        // past the one who did it
+        ...[-1, 1].map((s) => (p, l, t) => {
+          const n = direction(l0.pos, w.pos);
+          l.copy(l0.pos).y += 0.9;
+          p.copy(w.pos).addScaledVector(n, 2.6 * portrait());
+          p.x += -n.z * 2.3 * s;
+          p.z += n.x * 2.3 * s;
+          p.y = 1 + t * 0.15;
+          return 46;
+        }),
+        // and from above
+        ...[0.4, -0.7].map((g0) => (p, l, t) => {
+          l.copy(l0.pos).y += 0.5;
+          const g = g0 + side * t * 0.2;
+          p.set(l0.pos.x + sin(g) * 4.6 * portrait(), 4.5, l0.pos.z + cos(g) * 4.6 * portrait());
+          return 44;
+        }),
+      ],
+      [l0],
       9,
     );
   },
@@ -416,8 +455,8 @@ export const shots = {
     setShot(
       (p, l, t) => {
         const g = -0.45 + t * 0.17,
-          r = (3.7 + t * 0.28) * portrait();
-        l.copy(f.pos).y += 1.35;
+          r = (4 + t * 0.2) * size(f) * portrait();
+        l.copy(f.pos).y += 0.62 * f.tall;
         p.set(f.pos.x + sin(g) * r, 0.55, f.pos.z + cos(g) * r);
         return 42;
       },

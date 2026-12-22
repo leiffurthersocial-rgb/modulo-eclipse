@@ -30,6 +30,8 @@ export default {
   clash: 'sl',
   swingPitch: 2600,
   hover: { height: 0.1, rate: 1.7, sway: 0.05 },
+  // Keeps the weapon out of the floor
+  wrist: { slam: -30 },
   combo: ['sl', 'sl2', 'sl', 'kick', 'sl2'],
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 0.6 },
   // Colour over life, bright to spent, in HDR

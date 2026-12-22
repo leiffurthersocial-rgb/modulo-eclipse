@@ -24,7 +24,7 @@ import { blast } from '../../fx/blast.js';
 import { call, cine } from '../../ui/hud.js';
 import { crater, floorUniforms, wave } from '../../world/floor.js';
 import { debrisMesh, rubble } from '../../fx/debris.js';
-import { direction, hit } from '../../fight/combat.js';
+import { conduct, direction, hit } from '../../fight/combat.js';
 import { hole } from '../../fx/blackHole.js';
 import { impact, screen, shake, warp, white } from '../../render/screen.js';
 import { orbGeo, thing } from '../../fight/projectiles.js';
@@ -33,7 +33,7 @@ import { ring } from '../../fx/decals.js';
 import { setMood } from '../../render/mood.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
-import { sim, tween, wait, waitUntil } from '../../core/sim.js';
+import { run, sim, tween, wait, waitUntil } from '../../core/sim.js';
 import { sound, tone } from '../../audio/synth.js';
 import { topple } from '../../world/destruction.js';
 import { uniforms } from '../../render/uniforms.js';
@@ -172,6 +172,7 @@ export const kit = {
       });
       shots.wide(a, d);
       sfx.drone();
+      run(conduct(a, 1.45, ['cast2', 'castW', 'up'], 0.36));
       let q = 0;
       yield* tween(1.5, (t, e) => {
         const g = g0 + t * t * 13,

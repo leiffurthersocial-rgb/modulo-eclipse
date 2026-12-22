@@ -1,3 +1,4 @@
+import { cam } from '../../camera/director.js';
 import { hillHasHands } from './hands.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
@@ -291,7 +292,11 @@ export const kit = {
       const c = d.pos.clone().setY(0),
         W = walls(c, 5, 1.7, 1.15);
       a.pose('up', 700);
-      shots.wide(a, d);
+      shots.lock(a, d);
+      // whoever is watching gets to look over the nearest wall
+      const eye = direction(c, cam.wp),
+        near = W.reduce((x, o) => (o.dir.dot(eye) > x.dir.dot(eye) ? o : x));
+      near.scale.y *= 0.42;
       sfx.crumble();
       yield* tween(0.34, (t) => {
         W.forEach((o) => {

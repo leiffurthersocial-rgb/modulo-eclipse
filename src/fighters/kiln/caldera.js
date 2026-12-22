@@ -217,6 +217,10 @@ export function* bellows(a, d) {
     const v = d.chest().sub(m),
       l = v.length();
     v.normalize();
+    // it pushes back
+    a.pos.x -= v.x * 0.5 * sim.dt;
+    a.pos.z -= v.z * 0.5 * sim.dt;
+    a.shakeT = 0.04;
     for (let i = 0; i < 26; i++) {
       const s = rand(13, 19),
         w = 2.6;

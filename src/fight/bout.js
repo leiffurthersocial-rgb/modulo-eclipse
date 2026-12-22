@@ -8,14 +8,14 @@ import { EXCHANGES } from './exchanges.js';
 import { Fighter } from './Fighter.js';
 import { KITS } from '../fighters/kits.js';
 import { LIGHT } from '../fx/elements.js';
-import { PARTICLE, attractor } from '../fx/particles.js';
+import { PARTICLE, attractor, burst } from '../fx/particles.js';
 import { apart, unbind } from './unbound.js';
 import { beams } from '../fx/decals.js';
 import { call, callName, cine, endCombo, hud, tally } from '../ui/hud.js';
 import { cam } from '../camera/director.js';
 import { clampToArena, direction, recover } from './combat.js';
-import { healFloor, pave } from '../world/floor.js';
-import { impact, screen } from '../render/screen.js';
+import { healFloor, pave, wave } from '../world/floor.js';
+import { impact, screen, shake } from '../render/screen.js';
 import { deal } from './deck.js';
 import { PI, min, rand, random, sin, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
@@ -210,7 +210,21 @@ function* finish(w) {
     l.free = l.air = true;
     l.v.set(0, 0, 0);
   }
-  yield* waitUntil(() => !l.free, 3);
+  // Weightless for a moment, then down at full speed
+  let hung = 0;
+  const flew = l.free;
+  yield* waitUntil(() => {
+    if ((hung += sim.dt) > 0.22) sim.slowTo = 1;
+    return !l.free;
+  }, 3);
+  if (flew) {
+    sim.slowTo = 0.3;
+    wave(l.pos, 0.45);
+    burst(l.pos.clone().setY(0.1), 40, PARTICLE.dust, 5, { size: 0.3, life: 1.3, grav: -1 });
+    sfx.thud(1.3);
+    shake(0.5);
+    yield* wait(0.07);
+  }
   l.fallen = true;
   l.free = l.air = false;
   l.pos.y = 0;

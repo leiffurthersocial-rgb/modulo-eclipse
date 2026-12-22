@@ -8,7 +8,21 @@ import * as THREE from 'three';
 import { KITS } from '../fighters/kits.js';
 import { TINT } from '../fx/elements.js';
 import { PARTICLE, burst } from '../fx/particles.js';
-import { PI, cos, hypot, max, min, pick, rand, random, sin, smooth, sqrt, vec3 } from '../core/math.js';
+import {
+  PI,
+  cos,
+  floor,
+  hypot,
+  max,
+  min,
+  pick,
+  rand,
+  random,
+  sin,
+  smooth,
+  sqrt,
+  vec3,
+} from '../core/math.js';
 import { arc, ring } from '../fx/decals.js';
 import { glow } from '../fx/halos.js';
 import { lamp } from '../render/lights.js';
@@ -161,6 +175,27 @@ export const evade = (d, a) => {
     ),
   );
 };
+
+/** Keeps a body busy while its power does the work: a pose per beat, and a step with it. Start it with `run`. */
+export function* conduct(a, time, poses, every = 0.35, step = 0) {
+  let t = 0,
+    i = -1;
+  while (t < time && !a.free && a.hp > 0) {
+    if (floor(t / every) > i) {
+      i++;
+      a.pose(poses[i % poses.length], 700);
+    }
+    const u = (t % every) / every;
+    if (step)
+      a.pos.copy(
+        clampToArena(
+          a.pos.clone().addScaledVector(a.fwd(), (step / every) * sin(u * PI) * 1.57 * sim.dt),
+          10,
+        ),
+      );
+    t += yield;
+  }
+}
 
 export function* recover(d) {
   // The beaten stay where they fall

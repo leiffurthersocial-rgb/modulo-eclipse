@@ -136,6 +136,9 @@ export const kit = {
       const swing = (dt) => {
         o.position.set(a.pos.x, 0.45, a.pos.z);
         o.rotation.set(PI / 2, g + q, 0);
+        // he turns with it, blade out
+        a.yawTo = g + q;
+        if (a.poseName != 'cast') a.pose('cast', 300);
         const X = sin(g + q),
           Z = cos(g + q);
         for (let i = 0; i < 5; i++) {
@@ -264,6 +267,9 @@ export const kit = {
             PARTICLE.time,
             0,
           );
+        // he has the other end of it
+        const beat = cos(t * PI * 3) > 0 ? 'castW' : 'cast2';
+        if (a.poseName != beat) a.pose(beat, 90);
         const i = floor(t * 3 + 0.5) - 1;
         if (i >= done && done < 2) {
           done++;

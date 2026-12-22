@@ -28,6 +28,8 @@ export default {
     ],
   },
   bounce: { rate: 3.8, depth: 0.045, hop: true },
+  // Keeps the weapon out of the floor
+  wrist: { slam: -45 },
   combo: ['kick', 'sl2', 'sl', 'kick', 'upper'],
   projectile: { shape: 'crescent', size: 1, speed: 21, glow: 1.6, spins: true },
   // Colour over life, bright to spent, in HDR
