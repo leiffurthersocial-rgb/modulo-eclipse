@@ -18,7 +18,7 @@ const material = new THREE.ShaderMaterial({
   vertexShader:
     'attribute vec4 aQ;uniform vec3 uC;varying vec4 q;void main(){q=aQ;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec4 q;uniform vec3 uC;${GLSL_NOISE}
-void main(){float s=floor(q.x*7.)/7.,u=floor(q.y*30.)/30.;float a=q.z*(.12+pow(s,2.5)*1.5)*step(h2(vec2(s*31.,u*57.)),q.z*1.3);
+void main(){float s=floor(q.x*7.)/7.,u=floor(q.y*30.)/30.;float a=q.z*(.12+pow(max(s,0.),2.5)*1.5)*step(h2(vec2(s*31.,u*57.)),q.z*1.3);
  if(a<.01)discard;gl_FragColor=vec4((uC*2.4+vec3(.22)*step(.84,s))*a,1.);}`,
 });
 

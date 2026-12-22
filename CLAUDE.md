@@ -49,5 +49,6 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 - `world/sky.js` only adds to the scene, so `main.js` imports it for its side effect.
 - No allocation in per-particle loops: use the pools and `core/scratch.js`. Never keep a scratch value across a `yield`.
 - Light that is added on top of the picture uses `TINT`, not `LIGHT`, or pale elements turn it white.
+- In shaders, never give `pow` a base that can fall below 0 (wrap it in `max(x,0.)`) or `normalize` a vector that can be zero. Graphics cards may answer NaN, and the bloom turns one such pixel into a black square. The software renderer hides it; `e2e/pixels.spec.js` does not.
 - Respect `settings.calm` (the "Less flashing" option) for anything that flashes.
 - three.js is pinned to 0.180. Later versions drop `PCFSoftShadowMap`, so upgrading needs a visual check.

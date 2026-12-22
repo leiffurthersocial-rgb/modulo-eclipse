@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { camera, mirror, renderer, scene } from './renderer.js';
-import { GLSL_NOISE, SUN, uniforms } from './uniforms.js';
+import { GLSL_NOISE, GLSL_SANE, SUN, uniforms } from './uniforms.js';
 import { PI, clamp, color, easeOut, floor, max, min, sqrt, vec3 } from '../core/math.js';
 import { floorUniforms, reflectionTarget } from '../world/floor.js';
 import { screen } from './screen.js';
@@ -40,7 +40,7 @@ const pass = (m, t) => {
 
 const mDn = fs(
   { t: { value: null }, px: { value: new THREE.Vector2() }, f: { value: 0 } },
-  `uniform sampler2D t;uniform vec2 px;uniform float f;vec3 s(float x,float y){vec3 c=texture2D(t,u+px*vec2(x,y)).rgb;return f>.5?min(c,vec3(24.))/(1.+max(c.r,max(c.g,c.b))*.06):c;}
+  `uniform sampler2D t;uniform vec2 px;uniform float f;${GLSL_SANE}vec3 s(float x,float y){vec3 c=sane(texture2D(t,u+px*vec2(x,y)).rgb);return f>.5?min(c,vec3(24.))/(1.+max(c.r,max(c.g,c.b))*.06):c;}
 void main(){gl_FragColor=vec4(s(0.,0.)*.125+(s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.))*.125+(s(-2.,0.)+s(2.,0.)+s(0.,2.)+s(0.,-2.))*.0625+(s(-2.,-2.)+s(2.,-2.)+s(-2.,2.)+s(2.,2.))*.03125,1.);}`,
 );
 
@@ -62,8 +62,8 @@ const mAux = fs(
 float Z(vec2 p){float z=texture2D(d,p).r*2.-1.;return pr.w/(z+pr.z);}
 vec3 P(vec2 p){float z=Z(p);return vec3((p*2.-1.)*pr.xy*z,-z);}
 void main(){float ig=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
- vec3 p=P(u);float ao=1.;if(p.z>-60.){vec3 n=normalize(cross(dFdx(p),dFdy(p)));float R=.55,s=0.;
-  for(int i=0;i<10;i++){float k=(float(i)+ig)/10.,a=float(i)*2.4+ig*6.28;vec2 o=vec2(cos(a),sin(a)*asp)*k*R/(-p.z*pr.x)*.5;vec3 q=P(u+o)-p;float l=length(q);s+=max(dot(q/l,n)-.12,0.)*smoothstep(R*1.6,0.,l);}ao=clamp(1.-s*.24,0.,1.);}
+ vec3 p=P(u);float ao=1.;if(p.z>-60.){vec3 n=cross(dFdx(p),dFdy(p));n/=max(length(n),1e-12);float R=.55,s=0.;
+  for(int i=0;i<10;i++){float k=(float(i)+ig)/10.,a=float(i)*2.4+ig*6.28;vec2 o=vec2(cos(a),sin(a)*asp)*k*R/(-p.z*pr.x)*.5;vec3 q=P(u+o)-p;float l=max(length(q),1e-5);s+=max(dot(q/l,n)-.12,0.)*smoothstep(R*1.6,0.,l);}ao=clamp(1.-s*.24,0.,1.);}
  vec3 g=vec3(0.);if(sp.z>0.){vec2 e=(sp.xy-u)*.92;for(int i=0;i<20;i++){vec2 q=u+e*(float(i)+ig)/20.;g+=min(texture2D(t,q).rgb,vec3(3.))*step(.99999,texture2D(d,q).r)*(1.-float(i)/26.);}g*=sp.z/20.;}
  gl_FragColor=vec4(g,ao);}`,
 );
@@ -95,18 +95,18 @@ const finalUniforms = {
 
 const mFin = fs(
   finalUniforms,
-  `uniform sampler2D t,b,s,x,d;uniform vec2 px,ctr;uniform vec4 R[4],pr,ho;uniform float asp,uT,ca,rad,imp,spl,wh,dof,fz,sat;uniform vec3 impC,whC;${GLSL_NOISE}
+  `uniform sampler2D t,b,s,x,d;uniform vec2 px,ctr;uniform vec4 R[4],pr,ho;uniform float asp,uT,ca,rad,imp,spl,wh,dof,fz,sat;uniform vec3 impC,whC;${GLSL_NOISE}${GLSL_SANE}
 vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
 void main(){vec2 p=u;
  if(spl>0.){vec2 q=(p-.5)*vec2(asp,1.);float sd=sign(q.y-q.x*.32);p+=vec2(.95,.3)*sd*spl*.05;}
  for(int i=0;i<4;i++){vec2 q=(p-R[i].xy)*vec2(asp,1.);float l=length(q),k=l-R[i].z;p-=normalize(q+1e-5)/vec2(asp,1.)*R[i].w*exp(-k*k*260.);}
  if(ho.w>0.){vec2 q=(p-ho.xy)*vec2(asp,1.);float l=length(q)+1e-4;p-=q/l/vec2(asp,1.)*ho.w*ho.z*ho.z/max(l,ho.z*.75)*smoothstep(ho.z*6.,ho.z,l);}
  vec2 e=p-.5,o=e*(.0012+ca*.02)*(.3+dot(e,e)*4.);
- vec3 c=vec3(texture2D(t,p+o).r,texture2D(t,p).g,texture2D(t,p-o).b);
+ vec3 c=sane(vec3(texture2D(t,p+o).r,texture2D(t,p).g,texture2D(t,p-o).b));
  float z=texture2D(d,p).r*2.-1.;z=pr.w/(z+pr.z);
  float bl=dof*clamp(smoothstep(fz*1.35,fz*3.+5.,z)+smoothstep(fz*.62,fz*.3,z),0.,1.);c=mix(c,texture2D(s,p).rgb*.5+texture2D(s,p+px*5.).rgb*.25+texture2D(s,p-px*5.).rgb*.25,bl);
  float hk=ho.w>0.?smoothstep(ho.z*.86,ho.z*.99,length((u-ho.xy)*vec2(asp,1.))):1.;c*=hk;
- if(rad>.01){vec3 a=c;for(int i=1;i<9;i++)a+=min(texture2D(t,mix(p,ctr,float(i)*.012*rad)).rgb,vec3(9.));c=a/9.;}
+ if(rad>.01){vec3 a=c;for(int i=1;i<9;i++)a+=min(sane(texture2D(t,mix(p,ctr,float(i)*.012*rad)).rgb),vec3(9.));c=a/9.;}
  vec4 xx=(texture2D(x,p+px*vec2(1.5,.5))+texture2D(x,p+px*vec2(-.5,1.5))+texture2D(x,p+px*vec2(-1.5,-.5))+texture2D(x,p+px*vec2(.5,-1.5)))*.25;
  c*=mix(vec3(.1,.07,.13),vec3(1.),mix(1.,xx.a,1.-bl));
  vec3 st=vec3(0.);for(int i=1;i<9;i++){float o=(float(i)-.5)*.021;float w=1.-float(i)/9.;st+=(max(texture2D(s,p+vec2(o,0.)).rgb-1.6,0.)+max(texture2D(s,p-vec2(o,0.)).rgb-1.6,0.))*w;}

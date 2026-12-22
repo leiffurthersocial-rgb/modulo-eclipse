@@ -168,7 +168,7 @@ normal=normalize(normal+normalMatrix*(smoothstep(.33,.5,abs(fr))*sign(fr)*(1.-ab
       .replace(
         '#include <emissivemap_fragment>',
         `totalEmissiveRadiance+=vColor.rgb*vE*uGlow*(.78+.3*sin(uT*4.+hs*25.))+uFlash
-+uDisC*(1.-smoothstep(0.,.18,hs-uDis))*step(.001,uDis)*4.+uRim*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.5);`,
++uDisC*(1.-smoothstep(0.,.18,hs-uDis))*step(.001,uDis)*4.+uRim*pow(max(1.-abs(dot(normal,normalize(vViewPosition))),0.),2.5);`,
       );
   };
   m.customProgramCacheKey = () => 'vox';

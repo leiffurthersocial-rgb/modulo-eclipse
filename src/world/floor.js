@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { scene } from '../render/renderer.js';
-import { GLSL_NOISE, uniforms } from '../render/uniforms.js';
+import { GLSL_NOISE, GLSL_SANE, uniforms } from '../render/uniforms.js';
 import { PI, abs, atan2, clamp, color, exp, floor, hash, hypot, max, min } from '../core/math.js';
 import { ROSTER } from '../fighters/roster.js';
 
@@ -61,7 +61,7 @@ transformed.y+=yy;vH=aFx.y*exp(-max(uT-aFx.z,0.)*.33);vK=aFx.w;vG=aG;vLp=positio
       .replace(
         '#include <common>',
         `#include <common>
-varying float vH,vK,vG;varying vec3 vLp,vLn;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune,uFp[2],uFc[2];uniform float uT,uRf;vec3 pert;${GLSL_NOISE}`,
+varying float vH,vK,vG;varying vec3 vLp,vLn;uniform mat3 normalMatrix;uniform sampler2D tR;uniform mat4 uRM;uniform vec3 uK[${Object.keys(ROSTER).length}],uRune,uFp[2],uFc[2];uniform float uT,uRf;vec3 pert;${GLSL_NOISE}${GLSL_SANE}`,
       )
       .replace(
         '#include <normal_fragment_begin>',
@@ -83,8 +83,8 @@ totalEmissiveRadiance+=kc*vH*(.25+3.*smoothstep(.45,.9,cr))*(vLn.y>.5?1.:2.2)+rn
         '#include <opaque_fragment>',
         `#include <opaque_fragment>
 if(vLn.y>.5&&uRf>.5){vec4 rp=uRM*vec4(vFW,1.);vec2 ru=rp.xy/rp.w+pert.xz*.012;vec3 rc=vec3(0.);
-for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)-.5)*mix(.018,.004,wet);rc+=min(texture2D(tR,ru+o).rgb,vec3(6.));}
-float fz=pow(1.-max(dot(normalize(cameraPosition-vFW),vec3(0,1,0)),0.),4.);gl_FragColor.rgb+=rc*.25*mix(.05,.8,fz)*mix(.3,1.,wet);}`,
+for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)-.5)*mix(.018,.004,wet);rc+=min(sane(texture2D(tR,ru+o).rgb),vec3(6.));}
+float fz=pow(clamp(1.-dot(normalize(cameraPosition-vFW),vec3(0,1,0)),0.,1.),4.);gl_FragColor.rgb+=rc*.25*mix(.05,.8,fz)*mix(.3,1.,wet);}`,
       );
   };
   floorMesh = new THREE.InstancedMesh(g, m, n);

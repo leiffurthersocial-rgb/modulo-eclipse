@@ -19,7 +19,7 @@ void main(){vec3 r=normalize(d);vec3 S=${GLSL_SUN};
  float band=fb(cp*vec2(.045,.17)+vec2(uT*.02,0.));
  c=mix(c,uHor*1.25,smoothstep(.46,.78,band)*.65*smoothstep(.75,.05,e));
  c+=uCor*exp(-a*3.2)*.55*(1.-uDark*.7);
- vec2 st=floor(sp*vec2(230.,300.));float sr=h2(st);c+=step(.9965,sr)*(.4+.6*sin(uT*2.+sr*900.))*smoothstep(.12,.5,e)*vec3(1.,.9,.85);
+ vec2 st=floor(sp*vec2(230.,300.));float sr=h2(st);c+=step(.9965,sr)*(.55+.45*sin(uT*2.+sr*900.))*smoothstep(.12,.5,e)*vec3(1.,.9,.85);
  float an=atan(q.y,q.x),R=.155,ry=.5+.5*fb(vec2(an*4.+3.,uT*.12))+.35*n2(vec2(an*17.,uT*.3));
  float k=a-R;
  c+=uCor*ry*(1.+uFlare*1.6)*(exp(-max(k,0.)*26.)*3.2+exp(-max(k,0.)*(8.-4.*uFlare))*.9)*step(0.,k)*(1.-uDark*.45);

@@ -16,7 +16,7 @@ const imageMaterial = (c, dark) =>
     vertexShader:
       'varying vec3 n,v,l;void main(){l=position;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
     fragmentShader: `varying vec3 n,v,l;uniform vec3 uC;uniform float uA,uB;${GLSL_NOISE}
-void main(){if(h2(floor(l.xy*19.)+floor(l.z*19.)*7.)>uA*1.3)discard;float f=pow(1.-abs(dot(normalize(n),normalize(v))),1.5);
+void main(){if(h2(floor(l.xy*19.)+floor(l.z*19.)*7.)>uA*1.3)discard;float f=pow(max(1.-abs(dot(normalize(n),normalize(v))),0.),1.5);
  gl_FragColor=uB>.5?vec4(uC*f*2.,uA*.8):vec4(uC*(.22+f*1.7)*uA,1.);}`,
   });
 

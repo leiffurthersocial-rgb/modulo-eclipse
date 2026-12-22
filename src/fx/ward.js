@@ -30,13 +30,13 @@ export const wards = [...Array(6)].map(() => {
         'varying vec3 n,w;void main(){n=position;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
       fragmentShader: `varying vec3 n,w;uniform vec3 uC,uD;uniform float uCut,uA,uHit,uK,uCrack,uT;${GLSL_NOISE}
 void main(){vec3 q=normalize(floor(n*13.)+.5);float d=dot(q,uD);if(d<uCut)discard;
- float an=atan(q.z,q.x),f=pow(1.-abs(dot(normalize(n),normalize(cameraPosition-w))),1.7),k;
+ float an=atan(q.z,q.x),f=pow(max(1.-abs(dot(normalize(n),normalize(cameraPosition-w))),0.),1.7),k;
  if(uK<.5){vec3 g=abs(fract(n*6.5)-.5);k=smoothstep(.36,.5,max(g.x,max(g.y,g.z)));}
  else if(uK<1.5)k=smoothstep(.55,.75,fb(vec2(an*2.+uT*2.6,q.y*5.-uT*1.4)));
  else if(uK<2.5)k=smoothstep(.75,.95,sin(acos(clamp(d,-1.,1.))*16.-uT*9.)*.5+.5);
  else if(uK<3.5)k=.8*h2(floor(vec2(an*3.,q.y*4.+floor(an*3.)*.5)));
  else k=smoothstep(.62,.8,n2(vec2(an*9.+sin(q.y*5.+uT*3.)*.6,q.y*1.4-uT*1.8)));
- float a=acos(clamp(d,-1.,1.)),r=exp(-pow((a-uHit*5.)*3.2,2.))*max(0.,1.-uHit*1.6);
+ float a=acos(clamp(d,-1.,1.)),rd=(a-uHit*5.)*3.2,r=exp(-rd*rd)*max(0.,1.-uHit*1.6);
  float c=step(1.-uCrack*.45,n2(q.xy*7.+q.z*5.));
  float e=uCut>-.9?smoothstep(uCut,uCut+.25,d):1.;
  gl_FragColor=vec4(uC*(f*1.2+k*(.35+f)+r*3.+c*2.)*uA*e,1.);}`,
