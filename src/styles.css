@@ -518,18 +518,22 @@ body.idle #dock:not(:focus-within) {
     gap: 3px;
   }
 }
-body.replay::after {
-  content: 'Replay';
+body.paused :is(#hud, #call, #hud *) {
+  animation-play-state: paused;
+}
+body.paused:not(.bare)::after {
+  content: 'Paused';
   position: fixed;
-  top: calc(9vh + 14px);
-  left: clamp(14px, 4vw, 56px);
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 2;
-  font:
-    700 clamp(13px, 1.3vw, 17px)/1 'Pixelify Sans',
-    monospace;
-  color: #f6ebdf;
-  border-left: 5px solid #ff4d4d;
-  padding-left: 8px;
+  padding: 3px 9px;
+  background: #1f121c;
+  box-shadow:
+    inset 2px 2px 0 #ffffff24,
+    inset -2px -2px 0 #0006;
+  pointer-events: none;
 }
 
 body.calm :is(.en, .hp) i:not(.pop) {

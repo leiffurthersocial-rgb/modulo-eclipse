@@ -27,7 +27,7 @@ A voxel fighting spectacle that runs itself in the browser. Pick two of twelve e
 | Hagane  | Metal     | Empty armour that commands swords and iron sand        | Domain: Ten Thousand Swords, The Iron Remembers      |
 | Naja    | Poison    | An assassin under a cobra's hood, fights from the fog  | Domain: The Jar, "Eight Heads, One Hunger"           |
 
-The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
+**Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
 
 Everyone also has three specials. Fighters parry, slip, deflect shots, raise shields and grapple, and each pair of elements reacts in its own way when beams collide.
 

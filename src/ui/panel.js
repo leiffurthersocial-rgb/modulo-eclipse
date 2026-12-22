@@ -9,6 +9,7 @@ import { KITS } from '../fighters/kits.js';
 import { debris } from '../fx/debris.js';
 import { bolts } from '../fx/lightning.js';
 import { puffs } from '../fx/particles.js';
+import { holdSound } from '../audio/synth.js';
 import { resize, setQuality } from '../render/post.js';
 import { renderer } from '../render/renderer.js';
 // The settings panel. Every row is described once below; the page builds itself from that.
@@ -162,8 +163,11 @@ const beat = (f) => f && f.hp > 0 && hit(other(f), f, { dmg: 2000, pow: 3, fin: 
 const stats = el('dl', { id: 'stats' });
 const pause = act('Pause', () => setPaused(!settings.paused));
 
-function setPaused(v) {
+export function setPaused(v) {
   settings.paused = v;
+  document.body.classList.toggle('paused', v);
+  holdSound(v);
+  $('#pau').textContent = v ? 'Resume' : 'Pause';
   pause.textContent = v ? 'Resume' : 'Pause';
 }
 const step = () => {
@@ -196,7 +200,6 @@ panel.append(
       get: () => bare,
       set: (v) => document.body.classList.toggle('bare', (bare = v)),
     }),
-    check({ ...flag('replays'), label: 'Slow-motion replays' }),
     slide(0, 1.5, 0.1, { ...flag('shake'), label: 'Camera shake', show: percent }),
     choose(
       [

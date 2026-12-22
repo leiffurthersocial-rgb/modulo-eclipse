@@ -7,7 +7,6 @@ export const settings = {
   quality: 2,
   scale: min(devicePixelRatio || 1, 1.75),
   rotate: true,
-  replays: true,
   // How strongly the camera shakes
   shake: 1,
   // Whether resolution and effects drop by themselves when frames take too long

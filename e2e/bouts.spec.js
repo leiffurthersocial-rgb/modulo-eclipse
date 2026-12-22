@@ -199,8 +199,7 @@ test('the beaten fighter stays down until they fade', async ({ page }) => {
           for (let t = 0; t < 60; t += 1 / 50) {
             e.tick(1 / 50);
             const f = e.right;
-            // The replay shows the last blow again, so it does not count
-            if (f.fallen && !f.rp) {
+            if (f.fallen) {
               if (poses.at(-1) !== f.poseName) poses.push(f.poseName);
               high = Math.max(high, f.pos.y);
             }
@@ -212,6 +211,30 @@ test('the beaten fighter stays down until they fade', async ({ page }) => {
       );
       expect(seen, `${id} ${list} ${i + 1}`).toEqual({ poses: ['down'], high: 0 });
     }
+  expect(errors).toEqual([]);
+});
+
+test('the fight can be paused by button and by key', async ({ page }) => {
+  const errors = await open(page, '?debug');
+  await brisk(page);
+  const now = () => page.evaluate(() => window.eclipse.sim.time);
+  const button = page.locator('#pau');
+  await button.click({ timeout: 30_000 });
+  await expect(button).toHaveText('Resume');
+  const time = await now();
+  await page.waitForTimeout(1000);
+  expect(await now()).toBe(time);
+  await button.click();
+  await expect.poll(now).toBeGreaterThan(time);
+  await button.blur();
+  await page.keyboard.press('Space');
+  await expect(button).toHaveText('Resume');
+  await page.keyboard.press('p');
+  await expect(button).toHaveText('Pause');
+  // A new fight never starts frozen
+  await button.click();
+  await page.locator('#go').click();
+  await expect(button).toHaveText('Pause');
   expect(errors).toEqual([]);
 });
 

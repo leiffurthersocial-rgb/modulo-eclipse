@@ -21,7 +21,6 @@ import { music } from '../audio/synth.js';
 import { next, save, score } from './match.js';
 import { props } from './projectiles.js';
 import { rebuild } from '../world/destruction.js';
-import { recorder, replay } from './replay.js';
 import { setHome, setMood } from '../render/mood.js';
 import { sfx } from '../audio/sfx.js';
 import { shots } from '../camera/shots.js';
@@ -61,8 +60,6 @@ export function* bout(ka, kb) {
   setHome(arena);
   hideColossus();
   rebuild();
-  recorder.on = 0;
-  recorder.f.length = recorder.ev.length = 0;
   setDome(0);
   attractor.on = 0;
   screen.hole = null;
@@ -71,7 +68,6 @@ export function* bout(ka, kb) {
   uniforms.uDark.value = uniforms.uVor.value = uniforms.uFlare.value = 0;
   setMood('home', 2);
   cine(false);
-  document.body.classList.remove('replay');
   document.body.classList.add('intro');
   left = new Fighter(ka, { en: rand(20) });
   right = new Fighter(kb, { alt: ka == kb, en: rand(20) });
@@ -112,8 +108,6 @@ export function* bout(ka, kb) {
     n++;
     const full = order ? order.list == 'ultimates' && a : [a, d].find((f) => f.en >= 100 && n > 2);
     const low = [a, d].find((f) => f.hp < 330 && !f.unb && f.hp > 0);
-    recorder.on = 1;
-    recorder.ult = !!full;
     const down = !order && !full && [a, d].find((f) => f.stun >= 100 && f.hp > 0);
     sim.tame = false;
     if (low && !full && !order && !down) {
@@ -260,8 +254,6 @@ function* finish(w) {
   l.pos.y = 0;
   yield* wait(0.35);
   sim.slowTo = 1;
-  recorder.on = 0;
-  if (!recorder.ult && settings.replays) yield* replay(w, l);
   l.m.u.uDisC.value.setRGB(...LIGHT[w.c]);
   sfx.dissolve();
   yield* tween(1.5, (t) => {

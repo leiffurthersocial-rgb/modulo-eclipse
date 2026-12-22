@@ -20,7 +20,6 @@ import { cine, hud } from './ui/hud.js';
 import { clamp, exp, lerp, max, min, rand, random } from './core/math.js';
 import { draw, resize, setQuality } from './render/post.js';
 import { ghosts, left, other, right } from './fight/bout.js';
-import { record } from './fight/replay.js';
 import { run, sim } from './core/sim.js';
 import { score, sel, start } from './fight/match.js';
 import { screen } from './render/screen.js';
@@ -109,7 +108,6 @@ function tick(real) {
   stepChunks(wt);
   stepWards(dt);
   stepImages(dt);
-  record();
   stepWaves(dt);
   stepHeal(real);
   stepHalos();

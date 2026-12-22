@@ -12,7 +12,6 @@ import { PI, cos, hypot, max, min, pick, rand, random, sin, smooth, sqrt, vec3 }
 import { arc, ring } from '../fx/decals.js';
 import { glow } from '../fx/halos.js';
 import { lamp } from '../render/lights.js';
-import { recorder } from './replay.js';
 import { screen, shake, warp } from '../render/screen.js';
 import { sfx } from '../audio/sfx.js';
 import { sim, tween, wait, waitUntil } from '../core/sim.js';
@@ -52,7 +51,6 @@ export function hit(a, d, o = {}) {
   const { dmg = 40, fin = 0, at = d.chest(), c = a.c, quiet, stop } = o,
     n = direction(a.pos, d.pos);
   let { pow = 1, vel } = o;
-  recorder.ev.push({ t: sim.time, at: at.clone(), c, pow, n });
   if (d.blocking && !fin) {
     sfx.block();
     plate(d, n.clone().negate());

@@ -6,7 +6,7 @@ import { camera, canvas } from '../render/renderer.js';
 import { score, sel, start } from '../fight/match.js';
 import { setSound } from '../audio/synth.js';
 import { settings } from '../core/settings.js';
-import { setSpeed } from './panel.js';
+import { setPaused, setSpeed } from './panel.js';
 import { tally } from './hud.js';
 import { glyph } from './glyph.js';
 
@@ -26,6 +26,7 @@ import { glyph } from './glyph.js';
     score.fill(0);
     tally();
     markPicks();
+    setPaused(false);
     start();
   };
 });
@@ -42,7 +43,17 @@ const setRot = (v) => {
   $('#rot').setAttribute('aria-pressed', v);
 };
 
+$('#pau').onclick = () => setPaused(!settings.paused);
+addEventListener('keydown', (e) => {
+  // Space presses a focused button and P may be typed into a list, so leave those alone
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input, select')) return;
+  if (e.code !== 'Space' && e.key.toLowerCase() !== 'p') return;
+  e.preventDefault();
+  setPaused(!settings.paused);
+});
+
 $('#go').onclick = () => {
+  setPaused(false);
   score.fill(0);
   tally();
   start();
