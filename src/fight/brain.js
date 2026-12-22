@@ -10,24 +10,24 @@ export const CHOICES = ['light', 'heavy', 'grab', 'block', 'parry', 'dodge', 'sh
 /** What each option is worth against each choice, near enough to touch. Order as in CHOICES. */
 const NEAR = {
   light: [0.05, 0.8, 0.8, -0.15, -0.9, -0.4, 0.8, 0.9, 0.45],
-  heavy: [-0.7, 0.1, 0.4, 0.35, -1.1, -0.9, 0.5, 0.5, 0.45],
-  launch: [-0.35, 0.5, 0.9, -0.6, -0.9, -0.7, 0.8, 0.9, 0.6],
-  grab: [-0.8, -0.6, 0, 1, 1, -0.7, 0.5, 0.6, 0.45],
-  feint: [-0.6, -0.4, -0.4, 0.2, 0.9, 0.8, 0, 0, 0.05],
-  block: [0.25, 0, -1, -0.1, 0, 0, 0.2, -0.5, 0],
+  heavy: [-0.4, 0.4, 0.7, 0.65, -0.8, -0.6, 0.8, 0.8, 0.75],
+  launch: [-0.13, 0.72, 1.12, -0.38, -0.68, -0.48, 1.02, 1.12, 0.82],
+  grab: [-0.72, -0.52, 0.08, 1.08, 1.08, -0.62, 0.58, 0.68, 0.53],
+  feint: [-0.35, -0.15, -0.15, 0.45, 1.15, 1.05, 0.25, 0.25, 0.3],
+  block: [0.55, 0.3, -1, -0.1, 0, 0, 0.2, -0.5, 0],
   parry: [0.8, 1.1, -1, -0.25, 0, -0.2, 0.4, -0.5, -0.3],
-  dodge: [0.25, 1, 0.9, -0.1, 0, 0, 0.6, 0.9, -0.15],
+  dodge: [0.17, 0.92, 0.82, -0.18, -0.08, -0.08, 0.52, 0.82, -0.23],
   back: [0.4, 0.55, 0.8, 0, 0.1, 0, -0.3, -0.2, 0],
 };
 
 /** The same from further away, where getting there is part of the question. */
 const FAR = {
-  lunge: [0, -0.3, 0.6, -0.15, -0.9, -0.5, 0.7, 1, 0.4],
+  lunge: [0.15, -0.15, 0.75, 0, -0.75, -0.35, 0.85, 1.15, 0.55],
   shoot: [0.4, 0.5, 0.5, 0, -0.5, -0.4, 0.1, 0.7, 0.35],
   special: [0.4, 0.5, 0.6, 0.45, 0.5, -1, 0.6, 0.2, 0.4],
-  close: [-0.1, -0.2, 0.2, 0.3, 0.3, 0.2, -0.3, -0.2, 0.15],
+  close: [0.05, -0.05, 0.35, 0.45, 0.45, 0.35, -0.15, -0.05, 0.3],
   back: [0.3, 0.4, 0.3, 0, 0, 0, -0.2, -0.3, 0],
-  circle: [0.1, 0.2, 0.1, 0.1, 0.1, 0.1, 0.45, 0.2, 0.05],
+  circle: [-0.05, 0.05, -0.05, -0.05, -0.05, -0.05, 0.3, 0.05, -0.1],
   dodge: [0.1, 0.4, 0.3, -0.2, -0.2, -0.1, 0.7, 1, -0.3],
   block: [0.1, 0, -0.5, -0.2, -0.2, 0, 0.35, -0.3, -0.15],
 };
@@ -35,7 +35,7 @@ const FAR = {
 /** Breath each option takes. Someone out of breath has fewer ideas. */
 export const COST = {
   light: 5,
-  heavy: 15,
+  heavy: 11,
   launch: 13,
   grab: 12,
   feint: 7,
@@ -173,7 +173,8 @@ export class Brain {
 
   /** Every few seconds: is this working? `me` and `foe` as in `choose`. */
   replan(t, me, foe) {
-    if (t - this.planned < 2.4 + this.mind.patience * 2 && me.breath > 18) return this.plan;
+    const rested = this.plan == 'breathe' && me.breath > 55;
+    if (t - this.planned < 2.4 + this.mind.patience * 2 && me.breath > 18 && !rested) return this.plan;
     this.worth[this.plan] = this.worth[this.plan] * 0.6 + this.score / 90;
     this.score = 0;
     this.planned = t;
@@ -182,11 +183,11 @@ export class Brain {
       late = 1 - Math.min(me.hp, foe.hp) / 1000,
       V = {
         press: m.attack * 1.1 + (foe.breath < 35 ? 0.5 : 0) + (foe.stun > 60 ? 0.4 : 0),
-        zone: m.range * 1.1 + lead * 0.6 - (me.edge > 0.7 ? 0.5 : 0),
+        zone: m.range * 1.4 + lead * 0.6 - (me.edge > 0.7 ? 0.5 : 0),
         bait: m.patience * 0.8 + m.cunning * 0.3 + lead * 0.5,
         corner: m.attack * 0.4 + (foe.edge > 0.65 ? 0.7 : -0.3),
-        breathe: me.breath < 30 ? 1.3 : -0.6,
-        gamble: m.nerve * 0.5 - lead * 1.2 + late * 0.5 - 0.35,
+        breathe: me.breath < 25 ? 1.3 : -0.6,
+        gamble: m.nerve * 0.5 - lead * 1.2 + late * 0.5 - 0.1,
       };
     let best = -9;
     for (const p in V) {
@@ -255,7 +256,7 @@ export class Brain {
     this.answered = id;
     const m = this.mind,
       // Seeing it is not the same as believing it
-      calm = 0.5 + m.nerve * 0.2 + m.cunning * 0.12 - (me.hp < 250 ? 0.12 : 0) - (me.breath < 25 ? 0.15 : 0);
+      calm = 0.62 + m.nerve * 0.2 + m.cunning * 0.12 - (me.hp < 250 ? 0.12 : 0) - (me.breath < 25 ? 0.15 : 0);
     if (left < 0.03 || this.random() > calm) return null;
     const V = {
       block: kind == 'grab' ? -1 : kind == 'special' ? -1 : 0.45 + m.patience * 0.2,

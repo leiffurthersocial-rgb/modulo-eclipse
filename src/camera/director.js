@@ -163,12 +163,15 @@ export const midpoint = (a, b) => a.pos.clone().lerp(b.pos, 0.5);
 
 // Prefers the side that keeps the eclipse behind the fight
 export function sideOn(a, d, az, h, pad, flip) {
+  const last = vec3();
   return (p, l, t) => {
     const m = midpoint(a, d),
       n = direction(a.pos, d.pos);
     let s = vec3(-n.z, 0, n.x);
-    if (s.z < 0) s.negate();
-    if (flip) s.negate();
+    // Which side is decided once per shot. After that it only follows them round, even if they change places
+    if (t && last.lengthSq()) s.dot(last) < 0 && s.negate();
+    else if (s.z < 0 != !!flip) s.negate();
+    last.copy(s);
     const dd = a.pos.distanceTo(d.pos),
       r = clamp(dd * 0.72 + pad, 5.7, 12) * portrait(),
       g =

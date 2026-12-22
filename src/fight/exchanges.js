@@ -94,11 +94,13 @@ export const EXCHANGES = {
       rest: 0.3,
     });
   },
-  *juggle(a, d) {
+  *juggle(a, d, { up } = {}) {
     // up into the sky, meet them there, spike them down
-    yield* dash(a, strikeSpot(a, d), { look: d.pos });
-    yield* strike(a, d, 'jab', { dmg: 18, pow: 0 });
-    yield* strike(a, d, 'upper', { dmg: 34, pow: 2, rest: 0.02 });
+    if (!up) {
+      yield* dash(a, strikeSpot(a, d), { look: d.pos });
+      yield* strike(a, d, 'jab', { dmg: 18, pow: 0 });
+      yield* strike(a, d, 'upper', { dmg: 34, pow: 2, rest: 0.02 });
+    }
     d.air = d.free = true;
     d.v.set(0, 14.5, 0);
     d.pose('fly', 200);
@@ -437,12 +439,14 @@ export const EXCHANGES = {
     d.face(a.pos);
     yield* strike(a, d, a.K.bareFists ? 'cross' : 'sl', { dmg: 92, pow: 3, fin: 1, vel: [12, 6], rest: 0.3 });
   },
-  *chase(a, d) {
+  *chase(a, d, { up } = {}) {
     // hit them, outrun them, hit them again, put them through a pillar
-    yield* dash(a, strikeSpot(a, d), { look: d.pos });
-    yield* strike(a, d, a.K.combo[0], { dmg: 22, pow: 1 });
+    if (!up) {
+      yield* dash(a, strikeSpot(a, d), { look: d.pos });
+      yield* strike(a, d, a.K.combo[0], { dmg: 22, pow: 1 });
+    }
     shots.wide(a, d);
-    yield* strike(a, d, 'kick', { dmg: 30, pow: 2, vel: [13, 5], rest: 0.02 });
+    if (!up) yield* strike(a, d, 'kick', { dmg: 30, pow: 2, vel: [13, 5], rest: 0.02 });
     yield* wait(0.13);
     for (let i = 0; i < 2; i++) {
       const n = vec3(d.v.x, 0, d.v.z).normalize();

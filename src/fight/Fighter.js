@@ -655,6 +655,7 @@ export class Fighter {
         p = q;
       }
     }
+    if (!p) return;
     let V = best.V;
     if (!V) {
       V = new Vox();

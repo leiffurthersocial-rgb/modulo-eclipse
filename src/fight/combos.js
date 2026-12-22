@@ -160,9 +160,12 @@ export const COMBOS = {
   },
 
   // From one side of the arena to the other, without being allowed to land
-  *ricochet(a, d) {
-    yield* dash(a, strikeSpot(a, d), { look: d.pos });
-    yield* strike(a, d, 'kick', { dmg: 22, pow: 2, rest: 0.02 });
+  *ricochet(a, d, { up } = {}) {
+    if (!up) {
+      yield* dash(a, strikeSpot(a, d), { look: d.pos });
+      yield* strike(a, d, 'kick', { dmg: 22, pow: 2, rest: 0.02 });
+    }
+    d.free = false;
     shots.wide(a, d);
     a.air = d.air = true;
     let g = atan2(d.pos.z - a.pos.z, d.pos.x - a.pos.x);
@@ -203,9 +206,13 @@ export const COMBOS = {
   },
 
   // Up, down, and since the floor sends them back up: again
-  *bounce(a, d) {
-    yield* dash(a, strikeSpot(a, d), { look: d.pos });
-    yield* strike(a, d, 'upper', { dmg: 22, pow: 2, rest: 0 });
+  *bounce(a, d, { up } = {}) {
+    if (!up) {
+      yield* dash(a, strikeSpot(a, d), { look: d.pos });
+      yield* strike(a, d, 'upper', { dmg: 22, pow: 2, rest: 0 });
+    }
+    d.free = false;
+    const y0 = d.pos.y;
     a.air = d.air = true;
     shots.air(a, d);
     const c = d.pos.clone(),
@@ -214,7 +221,7 @@ export const COMBOS = {
         d.pos.set(c.x, y, c.z);
         a.pos.set(c.x - n.x * 1.2, y, c.z - n.z * 1.2);
       };
-    yield* tween(0.2, (t) => top(3.2 * t), easeOut);
+    yield* tween(0.2, (t) => top(y0 + (3.2 - y0) * t), easeOut);
     const rounds = 2 + floor(random() * 2);
     for (let i = 0; i < rounds; i++) {
       for (let k = 0; k < 2; k++) {

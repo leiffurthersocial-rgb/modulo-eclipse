@@ -31,14 +31,16 @@ import { wave } from '../world/floor.js';
 
 /** start: until it lands. rest: after it. stun: how long the other one is out. guard: what blocking it costs. */
 const MOVES = {
-  light: { start: 0.13, rest: 0.17, reach: 0.4, dmg: 12, pow: 0, stun: 0.36, guard: 10 },
-  heavy: { start: 0.44, rest: 0.36, reach: 0.8, dmg: 34, pow: 2, stun: 0.6, guard: 38 },
-  launch: { start: 0.27, rest: 0.4, reach: 0.4, dmg: 22, pow: 2, stun: 0.7, guard: 14 },
-  grab: { start: 0.24, rest: 0.45, reach: 0.15, dmg: 26, pow: 1, stun: 0.6, guard: 0 },
+  light: { start: 0.18, rest: 0.17, reach: 0.4, dmg: 17, pow: 0, stun: 0.36, guard: 10 },
+  heavy: { start: 0.44, rest: 0.36, reach: 0.8, dmg: 46, pow: 2, stun: 0.6, guard: 38 },
+  launch: { start: 0.27, rest: 0.4, reach: 0.4, dmg: 30, pow: 2, stun: 0.7, guard: 14 },
+  grab: { start: 0.24, rest: 0.45, reach: 0.15, dmg: 34, pow: 1, stun: 0.6, guard: 0 },
 };
 const ATTACKS = Object.keys(MOVES);
 /** Breath a set piece takes. */
-const SCENE = 34;
+const SCENE = 42;
+/** Seconds of plain fighting before anything larger may start. */
+const OPENING = 2.6;
 
 /** What an opening can turn into. */
 const SCENES = {
@@ -79,7 +81,10 @@ class Actor {
     this.hurt = -9;
     this.known = 0;
     this.next = null;
-    this.moving = false;
+    /** Halfway through a lunge. It has to be finished, or the body stays in pieces. */
+    this.dashing = false;
+    // What was seen before the last set piece is old news
+    this.brain.past.length = 0;
   }
   get busy() {
     return !!this.act;
@@ -93,7 +98,9 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     both = [L, R];
   L.foe = R;
   R.foe = L;
-  let clock = 0,
+  // Bout time, not the time of this duel: minds last longer than one
+  const from = left.age;
+  let clock = from,
     quiet = 0,
     over = null;
   const end = (a, d, play) => {
@@ -115,7 +122,8 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
   const stop = (A) => {
     A.act = A.doing = A.goal = A.next = null;
     A.block = A.f.blocking = false;
-    A.parry = 0;
+    A.parry = A.stunned = 0;
+    A.dazed = false;
     A.string = 0;
     A.f.run = A.f.flip = 0;
     A.f.vis(true);
@@ -160,15 +168,18 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       dmg = M.dmg * (early ? 1.35 : 1) * max(0.5, 1 - A.string * 0.12),
       // The last blow of a bout looks like one
       last = dmg * a.K.power * a.pw * settings.damage * 0.9 > d.hp && !settings.endless,
-      vel = last ? [13, 7] : o.vel;
-    hit(a, d, { dmg, pow: last ? 3 : M.pow, fin: 1, vel, react: o.react, c: a.c });
+      // Someone on their knees stays there: they are waiting for something worse
+      kneels = D.dazed && !last,
+      vel = last ? [13, 7] : kneels ? null : o.vel;
+    hit(a, d, { dmg, pow: last ? 3 : M.pow, fin: 1, vel, react: kneels ? ['kneel'] : o.react, c: a.c });
     won(A, hp - d.hp);
     if (early && !last) {
       tag(a, 'Counter');
       a.breath = min(100, a.breath + 8);
     }
+    if (kneels) return 'dazed';
     if (vel) knock(D);
-    else stun(D, M.stun + (early ? 0.22 : 0) - A.string * 0.03);
+    else stun(D, M.stun + (early ? 0.22 : 0) - A.string * 0.06);
     return early ? 'counter' : 'hit';
   };
 
@@ -307,7 +318,12 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       yield* wait(M.rest + 0.05);
       return;
     }
-    if (d.hp <= 0) return yield* wait(0.3);
+    // Down, or about to be on one knee
+    if (d.hp <= 0 || D.dazed || d.stun >= 100) {
+      A.string = 0;
+      A.think = 0.12;
+      return yield* wait(d.hp <= 0 ? 0.3 : 0.12);
+    }
     A.string++;
     const how = r == 'broken' || r == 'counter' || r == 'grab' ? r : kind == 'launch' ? 'launch' : 'string';
     yield* wait(0.07);
@@ -347,12 +363,13 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
         parried: 0.7,
         string: 0.1 + 0.16 * A.string,
       }[how];
-    if (over || a.breath < SCENE || D.f.hp <= 0) return false;
+    if (over || clock - from < OPENING || a.breath < SCENE || D.f.hp <= 0) return false;
     const thrift = A.brain.mind.patience * 0.2,
       kill = D.f.hp < 160 ? 0.3 : 0;
     if (random() > good - thrift + kill) return false;
     if (a.ready.special <= clockOf(a) && random() < 0.22) {
       a.breath -= SCENE;
+      a.ready.special = clockOf(a) + 9;
       end(A, D, 'special');
       return true;
     }
@@ -375,11 +392,11 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     yield* wait(0.2);
     A.doing.done = true;
     a.pose('idle', 900);
-    yield* wait(0.05);
+    yield* wait(0.24);
     A.think = 0.02;
     // Did they fall for it?
-    const D = A.foe;
-    if (D.doing && (D.doing.kind == 'parry' || D.doing.kind == 'dodge')) {
+    const saw = A.brain.seen(clock);
+    if (saw?.kind == 'parry' || saw?.kind == 'dodge') {
       tag(a, 'Baited');
       A.earned = 'open';
     }
@@ -394,7 +411,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       time -= dt;
       A.f.face(A.foe.f.pos);
       // Hold it for as long as something is on its way
-      const v = A.foe.doing;
+      const v = A.brain.seen(clock);
       if (time <= 0 && v && !v.done && v.lands - clock < 0.4 && ATTACKS.includes(v.kind)) time = 0.1;
     }
     A.block = false;
@@ -445,11 +462,13 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       begin(A, 'move', 0.4).done = true;
     }
     A.inv = 9;
+    A.dashing = true;
     a.run = 0;
     yield* dash(a, strikeSpot(a, A.foe.f).setY(0), { look: A.foe.f.pos });
     A.inv = 0;
+    A.dashing = false;
     a.vis(true);
-    if (then) A.act = attack(A, then);
+    if (then && !over) A.act = attack(A, then);
   }
 
   function* shoot(A) {
@@ -534,7 +553,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     if (kind == 'ultimate') {
       // Theirs is ready too, and they have the nerve to answer it
       const answer =
-        D.f.en >= 100 && !D.down && !(D.stunned > 0) && random() < 0.25 + D.brain.mind.nerve * 0.4;
+        D.f.en >= 100 && !D.down && !(D.stunned > 0) && random() < 0.1 + D.brain.mind.nerve * 0.35;
       return end(A, D, answer ? 'both' : 'ultimate');
     }
     a.ready.special = clockOf(a) + 9;
@@ -595,6 +614,10 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       if (cash(A, 'parried')) return;
       return start(A, near ? pick(['heavy', 'launch', 'light']) : 'lunge');
     }
+    if (A.earned == 'open') {
+      A.earned = null;
+      return start(A, near ? pick(['launch', 'light', 'grab']) : 'lunge');
+    }
     A.earned = null;
     // The great one: when they cannot stop it, or when waiting any longer would be a waste
     if (a.en >= 100) {
@@ -604,10 +627,10 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       if (g < 4.5 && random() < 0.25) return start(A, 'back');
     }
     const lean = {},
-      eager = min(0.7, quiet * 0.09);
+      eager = min(0.7, quiet * 0.14);
     for (const o of ['light', 'heavy', 'grab', 'launch', 'lunge', 'shoot', 'special']) lean[o] = eager;
     // They missed, or are still picking themselves up
-    if (saw?.open && D.doing?.open) {
+    if (saw?.open) {
       lean.light = lean.launch = 0.9;
       lean.heavy = 0.7;
       lean.lunge = 1;
@@ -630,7 +653,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       ? ['light', 'heavy', 'launch', 'grab', 'feint', 'block', 'parry', 'dodge', 'back']
       : ['close', 'circle', 'back', 'lunge', 'dodge', 'block'];
     if (!near && a.ready.shoot <= clockOf(a) && g > 2.6) opts.push('shoot');
-    if (a.ready.special <= clockOf(a) && (!near || random() < 0.3)) {
+    if (clock - from > OPENING && a.ready.special <= clockOf(a) && (!near || random() < 0.3)) {
       opts.push('special');
       lean.special = (lean.special || 0) + (near ? -0.4 : 0.25);
     }
@@ -688,7 +711,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     v.x += -n.z * A.side * (far ? 0.12 : 0.55);
     v.z += n.x * A.side * (far ? 0.12 : 0.55);
     // The rim is a bad place to be
-    if (edge(a) > 0.72) v.addScaledVector(vec3(-a.pos.x, 0, -a.pos.z).normalize(), (edge(a) - 0.72) * 5);
+    if (edge(a) > 0.6) v.addScaledVector(vec3(-a.pos.x, 0, -a.pos.z).normalize(), (edge(a) - 0.6) * 4);
     A.vel.lerp(v.multiplyScalar(s), 1 - Math.exp(-9 * dt));
     a.pos.addScaledVector(A.vel, dt);
     a.face(d.pos);
@@ -700,7 +723,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
   // ---- frame by frame
 
   for (const f of [left, right]) f.pose('idle', 200);
-  shots.auto(left, right);
+  shots.auto(left, right, 1);
   while (!over) {
     const dt = yield;
     clock += dt;
@@ -711,14 +734,14 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       const f = A.f;
       f.age += dt;
       A.inv = max(0, A.inv - dt);
-      const rest = A.busy ? 6 : A.goal == 'back' || A.goal == 'circle' ? 19 : 13;
+      const rest = A.busy ? 8 : A.goal == 'back' || A.goal == 'circle' ? 23 : 16;
       f.breath = min(100, f.breath + rest * dt);
       A.guard = min(100, A.guard + (A.block ? 0 : 14) * dt);
       if (f.stun < 100) f.stun = max(0, f.stun - 1.6 * dt);
       watch(A);
-      if (f.stun >= 100 && !A.dazed && !A.down && f.hp > 0) {
-        A.dazed = true;
+      if (f.stun >= 100 && !A.dashing && !A.dazed && !A.down && f.hp > 0) {
         stop(A);
+        A.dazed = true;
         sfx.gong();
         tag(A.foe.f, 'Staggered');
         A.act = (function* () {
@@ -734,6 +757,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
         const g = A.act;
         if (g.next(dt).done && A.act === g) {
           A.act = null;
+          if (A.doing) A.doing.open = false;
           A.f.run = 0;
         }
       } else if (f.hp > 0) {
@@ -748,7 +772,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     }
     // Two bodies, two places
     const g = gap(),
-      room = 1.05;
+      room = max(1.05, (left.wide + right.wide) * 0.95);
     if (g < room && !left.air && !right.air && !left.free && !right.free && L.inv < 1 && R.inv < 1) {
       const n = direction(left.pos, right.pos);
       left.pos.addScaledVector(n, (g - room) / 2);
@@ -760,6 +784,10 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       if (sim.force) over ??= { play: null };
       else if (low) end(low, low.foe, 'unbind');
     }
+  }
+  while (L.dashing || R.dashing) {
+    const dt = yield;
+    for (const A of both) if (A.dashing) A.act.next(dt);
   }
   for (const A of both) {
     A.f.guardLeft = A.guard;

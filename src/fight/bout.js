@@ -18,7 +18,7 @@ import { recover } from './combat.js';
 import { healFloor, pave } from '../world/floor.js';
 import { impact, screen } from '../render/screen.js';
 import { deal } from './deck.js';
-import { floor, rand, random, vec3 } from '../core/math.js';
+import { floor, min, rand, random, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
 import { next, save, score } from './match.js';
 import { props } from './projectiles.js';
@@ -112,7 +112,9 @@ export function* bout(ka, kb) {
       play = { ultimates: 'ultimate', specials: 'special' }[order.list] || order.i;
     } else if (n === giant) play = 'awaken';
     if (!play) continue;
-    yield* together(land(a), land(d));
+    // Already in the air: these take them from there
+    const up = !order && d.free && d.hp > 0 && ['juggle', 'bounce', 'ricochet', 'chase'].includes(play);
+    yield* up ? land(a) : together(land(a), land(d));
     if (play == 'terrain') joined = true;
     if (EXCHANGES[play] && play != 'special') recent.push(play);
     if (recent.length > 7) recent.shift();
@@ -146,11 +148,13 @@ export function* bout(ka, kb) {
       if (order?.list == 'specials') {
         const list = KITS[a.c].specials;
         yield* list[order.i % list.length](a, d);
-      } else yield* EXCHANGES[play](a, d, {});
+      } else yield* EXCHANGES[play](a, d, { up });
       // It worked, or it did not: both of them will remember
       a.brain.result((before - d.hp) / 3);
       d.brain.result((d.hp - before) / 3);
     }
+    // The last step towards an execution has to be earned in the open
+    for (const f of [a, d]) f.stun = min(f.stun, 80);
     yield* together(recover(d), recover(a));
     cine(false);
     if (play == 'ultimate' || play == 'both') setMood('home', 0.8);
