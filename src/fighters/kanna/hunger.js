@@ -88,16 +88,20 @@ export function* theHungryOne(a, d) {
     skull = thing(skullGeo, boneMat),
     jaw = thing(jawGeo, boneMat),
     C = [-1, 1].map((s) => Object.assign(thing(clawGeo, boneMat), { s })),
-    home = vec3(c.x, 5.2, -8.5),
+    BIG = 1.7,
+    home = vec3(c.x, 6.4, -8.5),
     at = home.clone().setY(-6),
     place = (gape = 0, nod = 0) => {
       skull.position.copy(at);
       skull.rotation.set(nod, atan2(c.x - at.x, c.z - at.z), sin(sim.time * 1.3) * 0.06);
       jaw.position.copy(at);
-      jaw.position.y -= 1 + gape * 1.3;
+      jaw.position.y -= BIG + gape * 1.9;
       jaw.rotation.set(nod + gape * 0.35, skull.rotation.y, skull.rotation.z);
       if (random() < 0.7) wisp(at.clone().add(vec3(rand(-2, 2), rand(-1, 3), rand(1, 2))), 1.1);
     };
+  skull.scale.setScalar(BIG);
+  jaw.scale.setScalar(BIG);
+  C.forEach((o) => o.scale.setScalar(1.25));
   d.pos.copy(c);
   a.pos.copy(clampToArena(c.clone().add(vec3(5.5, 0, 1)), 10));
   a.face(c);
@@ -110,7 +114,7 @@ export function* theHungryOne(a, d) {
     o.position.set(c.x + o.s * 4.6, -4, -5.4);
   });
   yield* tween(1.4, (t) => {
-    at.lerpVectors(home.clone().setY(-6), home, easeOut(t));
+    at.lerpVectors(home.clone().setY(-8), home, easeOut(t));
     place(t * 0.4);
     C.forEach((o) => {
       o.position.y = -4 + 4.8 * easeOut(clamp(t * 1.6 - 0.4));
@@ -159,7 +163,7 @@ export function* theHungryOne(a, d) {
   // up to where it can see them properly
   const o = C[1],
     p = o.position.clone(),
-    e = vec3(c.x, 4.4, -4.6);
+    e = vec3(c.x, 5, -3.6);
   d.air = true;
   sfx.charge(0.9);
   shots.giant(vec3(c.x, 1, -4), 4.4, -0.45);
@@ -204,10 +208,11 @@ export function* theHungryOne(a, d) {
   ruin(a, d, d.pos.clone(), 158, { frame: '#d8fff4', r: 4 });
   launch(d, rand(-3, 3), 9, 9);
   // nobody left to remember them, again
-  const all = [skull, jaw, ...C];
+  const all = [skull, jaw, ...C],
+    size = all.map((q) => q.scale.x);
   yield* tween(0.8, (t) => {
-    all.forEach((q) => {
-      q.scale.setScalar(1 - t * t);
+    all.forEach((q, i) => {
+      q.scale.setScalar(size[i] * (1 - t * t));
       if (random() < 0.7) wisp(q.position.clone().add(vec3(rand(-2, 2), rand(-1, 3), rand(-2, 2))), 1.2);
     });
   });

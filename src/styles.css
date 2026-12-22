@@ -501,7 +501,7 @@ body.idle #dock:not(:focus-within) {
 }
 @media (min-width: 761px) and (max-width: 1240px) {
   .pick {
-    flex-basis: calc(50% - 20px);
+    flex: 0 1 312px;
   }
   .pick button {
     width: 34px;
