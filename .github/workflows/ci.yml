@@ -27,9 +27,14 @@ jobs:
       - run: npm run check
 
   bouts:
-    name: Bouts in Chromium
+    # Every fighter plays every move, which is too much for one machine
+    name: Bouts in Chromium (${{ matrix.part }} of 4)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,10 +44,10 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.part }}/4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bout-pictures
+          name: bout-pictures-${{ matrix.part }}
           path: e2e/artifacts
           retention-days: 14

@@ -5,6 +5,8 @@ export default defineConfig({
   testDir: 'e2e',
   timeout: 240_000,
   workers: 1,
+  // Lets CI deal the tests of one file to several machines
+  fullyParallel: true,
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:4173',
