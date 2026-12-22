@@ -1,0 +1,63 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'death',
+  name: 'Mujo',
+  element: 'Death',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#ff5b34',
+  light: [1, 0.15, 0.025],
+  scorch: '#d83a14',
+  // Stats
+  reach: 2.3,
+  speed: 0.94,
+  power: 1.06,
+  mass: 1.1,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.06,
+  leg: 21,
+  rim: '#6a3428',
+  gut: ['#ff4a18', 2.6],
+  alt: '#8fb0c8',
+  rig: {
+    shoulder: 7.4,
+    neck: 12,
+    neckZ: 3,
+    hipWidth: 2.6,
+    weapon: 1,
+    cloth: [
+      { on: 'pel', x: 0, y: 2, z: -4, links: 5, length: 5 },
+      { on: 'pel', x: 0, y: 2, z: 4, links: 3, length: 5, parts: ['tag'] },
+      { on: 'hd', x: 0, y: 5, z: -5, links: 5, length: 5, parts: ['mane'] },
+    ],
+  },
+  rough: 0.75,
+  // The cut is black, only its edge burns
+  darkBlade: true,
+  phase: 3,
+  bounce: { rate: 1.2, depth: 0.03 },
+  combo: ['sl', 'cross', 'sl2', 'upper', 'slam'],
+  projectile: { shape: 'crescent', size: 1.15, speed: 24, glow: 1.6 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [9, 4.4, 1.6],
+      [6, 0.9, 0.12],
+      [1.1, 0.06, 0.02],
+      [0.03, 0.025, 0.03],
+    ],
+    sway: 1.4,
+  },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'rings',
+  weather: { kind: 'death', rate: 14, from: 5, fall: -0.7, drift: 0.4, life: 4, size: 0.05 },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#0a0708', '#7a2014', '#170d0f', '#a83420', '#ff8a5a', '#ffb090', 3.4, '#6a4a48', '#34140e', 1.2],
+  // A room with no walls and a great many candles
+  domain: ['#020102', '#20100a', '#050304', '#3a160c', '#1a0a06', '#ffa060', 2.6, '#3a2620', '#40200e', 1.1],
+  poses: {
+    idle: pose([20, -20, 0], [-4, 18, 4], [18, 0, 18], -4, [-34, 10, 10], -96, [8, 6], 12, [-18, 7], 22),
+    win: pose([14, 0, 0], [14, 0, 0], [-34, 0, 8], -20, [-84, -10, 0], -70, [4, 5], 6, [-6, 5], 10),
+  },
+  glyph: ['##....##', '.##..##.', '..####..', '...##...', '..####..', '.##..##.', '#..##..#', '.##..##.'],
+};

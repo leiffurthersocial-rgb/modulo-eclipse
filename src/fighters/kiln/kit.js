@@ -252,6 +252,48 @@ export const kit = {
     bellows,
   ],
 
+  // One hand on the face, and the furnace door opened behind it
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('grab', 900);
+    yield* wait(0.12);
+    sfx.thud(1);
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['hang'] });
+    const n = direction(a.pos, d.pos);
+    d.air = true;
+    a.pose('cast', 200);
+    sfx.charge(0.9);
+    yield* tween(0.95, (t) => {
+      d.pose('hang', 160);
+      d.pos.copy(a.pos).addScaledVector(n, 1.35).y = smooth(t) * 0.9;
+      const p = d.at(d.b.hd);
+      glow(p, 1 + t * 4, 'fire', 0.9);
+      for (let i = 0; i < 3 + t * 9; i++)
+        puff(
+          p.x,
+          p.y + 0.2,
+          p.z,
+          n.x * rand(2, 9) + rand(-2, 2),
+          rand(-1, 4),
+          n.z * rand(2, 9) + rand(-2, 2),
+          rand(0.3, 0.6),
+          rand(0.12, 0.3),
+          PARTICLE.fire,
+          2,
+        );
+      d.shakeT = 0.05;
+      screen.trauma = max(screen.trauma, 0.1 + t * 0.25);
+    });
+    // shut
+    yield* wait(0.12);
+    a.pose('slam', 3000);
+    const q = d.pos.clone();
+    yield* tween(0.09, (t) => (d.pos.y = q.y * (1 - t)));
+    crater(d.pos.x, d.pos.z, 2.6, 0.5, 1.7, SCORCH.fire);
+    rubble(d.pos, 46, 8, 10);
+    last({ vel: [9, 11] });
+  },
+
   ultimates: [
     function* (a, d) {
       cine(true);

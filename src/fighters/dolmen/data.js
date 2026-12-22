@@ -1,0 +1,58 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'earth',
+  name: 'Dolmen',
+  element: 'Earth',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#6fcf4e',
+  light: [0.15, 0.56, 0.09],
+  scorch: '#58b83c',
+  // Stats
+  reach: 1.75,
+  speed: 0.84,
+  power: 1.12,
+  mass: 1.55,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.064,
+  leg: 14,
+  rim: '#5c7a52',
+  gut: ['#8cff50', 3],
+  alt: '#c89a70',
+  rig: {
+    shoulder: 13.5,
+    shoulderY: 10,
+    hipWidth: 4.4,
+    neck: 16,
+    neckZ: 2,
+    hand: -12,
+    cloth: [{ on: 'pel', x: 0, y: 1, z: 6, links: 2, length: 5 }],
+  },
+  rough: 0.95,
+  heavy: true,
+  bareFists: true,
+  phase: 2,
+  bounce: { rate: 1.3, depth: 0.045 },
+  combo: ['cross', 'slam', 'jab', 'upper', 'slam'],
+  projectile: { shape: 'orb', size: 1.25, speed: 20, glow: 0.12, volley: 4 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [2, 6, 1.2],
+      [0.5, 1.6, 0.35],
+      [0.2, 0.24, 0.2],
+      [0.11, 0.11, 0.1],
+    ],
+    spin: 2,
+  },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'facets',
+  weather: { kind: 'dust', rate: 40, from: 0.2, fall: -1.2, drift: 0.4, life: 3, size: 0.09 },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#101a16', '#8a9468', '#26302a', '#b8b88a', '#e8ffd0', '#e8f0c8', 3.7, '#8aa088', '#3c3a28', 1.4],
+  poses: {
+    idle: pose([12, -10, 0], [-8, 8, 0], [-14, 0, 22], -26, [-22, 0, 22], -32, [10, 16], 30, [-24, 16], 36),
+    win: pose([-10, 0, 0], [-10, 0, 0], [-150, 0, 34], -40, [-150, 0, 34], -40, [6, 18], 12, [-6, 18], 12),
+  },
+  glyph: ['........', '########', '########', '.##..##.', '.##..##.', '.##..##.', '.##..##.', '########'],
+};

@@ -397,7 +397,7 @@ body.idle #dock:not(:focus-within) {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  flex: 0 1 284px;
+  flex: 0 1 380px;
 }
 #p1 {
   justify-content: flex-end;

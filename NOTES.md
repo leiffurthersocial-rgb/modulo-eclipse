@@ -1,0 +1,23 @@
+# Notes
+
+Decisions and preferences worth remembering between sessions. How the code works is in [CLAUDE.md](CLAUDE.md), ideas are in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## What the owner wants
+
+- Fighters who **decide for themselves**: two CPUs with some intelligence, not a scripted fight.
+- **Variety above all**: several ultimates for everyone, and never the same ones back to back.
+- Favourite designs are the first five: Raika, Vesper, Kiln, Sival, Suzu. What they share: a dark, quiet body, one glowing hue, one emblem, glowing eyes and an outline nobody else has.
+- Everything looks made of cubes, the interface included.
+- Small text during fights.
+- Inspiration from anime (Jujutsu Kaisen, Naruto, Demon Slayer), God of War and Minecraft Dungeons. Original characters, never copies.
+
+## Tried and removed. Do not bring back
+
+- The flower fighter and the sound fighter: the powers did not fit the rest.
+- The replay after a knockout.
+- The relic chest.
+- Beaten fighters standing up again before they fade.
+
+## Never checked on a real device
+
+Frame rate and sound. All testing so far was without a graphics card or speakers.

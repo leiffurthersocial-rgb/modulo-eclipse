@@ -255,6 +255,45 @@ export const kit = {
     },
   ],
 
+  // The sword goes up, and morning comes down it
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('up1', 200);
+    sfx.chime(660);
+    const c = d.pos.clone();
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['kneel'] });
+    yield* tween(0.95, (t) => {
+      const r = 0.05 + t * t * 0.3;
+      beam(beams[0], vec3(c.x, 22, c.z), vec3(c.x, 0, c.z), r, 'sun');
+      beam(beams[1], vec3(c.x, 22, c.z), vec3(c.x, 0, c.z), r * 2.2, 'sun', 0.2);
+      glow(a.at(a.handR), 1 + t * 2, 'sun', 0.8);
+      d.pose('kneel', 200);
+      d.shakeT = 0.03;
+      burst(c.clone().setY(0.2), 2, PARTICLE.sun, 4, { size: 0.1, life: 0.6 });
+    });
+    a.pose('slam', 3400);
+    yield* wait(0.05);
+    beams[0].visible = beams[1].visible = false;
+    arc(d.chest(), 3.6, 'sun', [-PI / 2, 0, 0], 0.35);
+    sfx.slice();
+    // a line of light where the blade went, and then the rest of it
+    d.pose('open', 200);
+    const n = direction(a.pos, d.pos),
+      p = d.chest();
+    yield* tween(0.4, (t) => {
+      bolt(p.clone().add(vec3(0, 1.4, 0)), p.clone().add(vec3(0, -1.2, 0)), {
+        w: 0.03 + t * 0.05,
+        j: 0.01,
+        fork: 0,
+        life: 0.05,
+        c: 'sun',
+      });
+      glow(p, 1 + t * 3, 'sun', 0.6);
+    });
+    ring(p.addScaledVector(n, 0.2), 3.4, 'sun', 0.4, false);
+    last({ vel: [10, 9] });
+  },
+
   ultimates: [endlessNoon, sunComesDown],
 
   reset: () => (star.visible = false),

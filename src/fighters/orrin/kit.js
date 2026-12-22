@@ -285,5 +285,48 @@ export const kit = {
     },
   ],
 
+  // Six blows in no time at all. Then the time for them
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('seal', 400);
+    sfx.gong();
+    ring(d.pos, 5, 'time', 0.6);
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['open'] });
+    yield* wait(0.12);
+    hold(d);
+    const c = d.pos.clone(),
+      p = a.pos.clone().sub(c),
+      g0 = atan2(p.z, p.x),
+      r = p.length(),
+      cuts = [];
+    yield* tween(0.2, (t) => (screen.sat = 1 - t));
+    for (let i = 0; i < 6; i++) {
+      const g = g0 + i * 1.047;
+      afterimage(a, 0.7);
+      a.pos.set(c.x + cos(g) * r, 0, c.z + sin(g) * r);
+      a.face(c);
+      a.yaw = a.yawTo;
+      a.pose(['sl', 'cross', 'sl2'][i % 3], 3600);
+      sfx.tick(1);
+      cuts.push([rand(-1, 1), rand(6), rand(6)]);
+      yield* wait(0.12);
+    }
+    a.pos.set(c.x + cos(g0) * r, 0, c.z + sin(g0) * r);
+    a.face(c.clone().addScaledVector(p, 4));
+    a.pose('idle', 160);
+    yield* wait(0.45);
+    sfx.tick(1);
+    screen.sat = 1;
+    d.rp = null;
+    for (const q of cuts) {
+      arc(d.chest(), 2.4, 'time', q, 0.3);
+      d.pose(random() < 0.5 ? 'hit' : 'gut', 2600);
+      burst(d.chest(), 18, PARTICLE.time, 8, { size: 0.12, life: 0.6 });
+      sfx.slice();
+      yield* wait(0.03);
+    }
+    last({ vel: [9, 9] });
+  },
+
   ultimates: [twelfthHour, onceMore],
 };

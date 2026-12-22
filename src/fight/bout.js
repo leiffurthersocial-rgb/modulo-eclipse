@@ -89,8 +89,8 @@ export function* bout(ka, kb) {
     streak = 0,
     n = 0;
   // What this bout has in store, and when
-  const chest = 3 + floor(random() * 4),
-    giant = random() < 0.5 ? 7 + floor(random() * 4) : 0;
+  let joined = false;
+  const giant = random() < 0.5 ? 7 + floor(random() * 4) : 0;
   while (left.hp > 0 && right.hp > 0) {
     // Momentum swings toward whoever is behind, so bouts stay close without being fixed
     const edge = (right.hp - left.hp) / 2600;
@@ -160,6 +160,15 @@ export function* bout(ka, kb) {
           ['grapple', 2],
           ['barrage', 1.8],
           ['cross', 1.6 + late],
+          ['flash', 1.7],
+          ['swap', 1.5],
+          ['ricochet', 1.8],
+          ['bounce', 1.8],
+          ['even', 1.4 + late],
+          ['quake', 1.5],
+          ['feint', 1.6],
+          ['trade', 1.8],
+          ['terrain', n > 3 && !joined ? 2.6 : 0],
           ['recall', a.scy ? 2.2 : 0],
           ['wreck', a.mass > 1.2 ? 2.2 : 1.1],
         ].filter((q) => !recent.includes(q[0])),
@@ -171,13 +180,13 @@ export function* bout(ka, kb) {
           break;
         }
       }
-      if (n === chest) b = 'relic';
       if (n === giant) b = 'awaken';
+      if (b == 'terrain') joined = true;
       if (order) b = order.list == 'specials' ? 'special' : order.i;
       recent.push(b);
       if (recent.length > (b == 'special' ? 3 : 4)) recent.shift();
       endCombo();
-      if (!['beams', 'clash', 'vanish', 'ward', 'cross', 'relic', 'awaken'].includes(b)) shots.auto(a, d);
+      if (!['beams', 'clash', 'vanish', 'ward', 'cross', 'awaken', 'terrain'].includes(b)) shots.auto(a, d);
       if (b == 'special' || order) sim.tame = false;
       if (order?.list == 'specials') {
         const list = KITS[a.c].specials;

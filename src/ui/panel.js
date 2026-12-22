@@ -102,11 +102,15 @@ side.setAttribute('aria-label', 'Attacker');
 move.setAttribute('aria-label', 'Move');
 let listed = '';
 const NAMES = {
-  relic: 'Relic chest',
   awaken: 'Arena giant',
   recall: 'Throw and recall',
   wreck: 'Tear up the arena',
   execute: 'Execution',
+  terrain: 'The arena joins in',
+  flash: 'Flawless blow',
+  swap: 'Trading places',
+  even: 'Both at once',
+  trade: 'Blow for blow',
 };
 
 function listMoves() {

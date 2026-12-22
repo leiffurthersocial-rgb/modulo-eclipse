@@ -13,6 +13,10 @@ const IDS = [
   'sun',
   'metal',
   'venom',
+  'earth',
+  'ink',
+  'ghost',
+  'death',
 ];
 
 async function open(page, query = '?manual') {

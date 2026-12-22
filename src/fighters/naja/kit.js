@@ -274,6 +274,62 @@ export const kit = {
     },
   ],
 
+  // Two small cuts, and a walk. It is only a matter of counting
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    for (let i = 0; i < 2; i++) {
+      a.pose(i ? 'sl2W' : 'slW', 700);
+      yield* wait(0.1);
+      a.pose(i ? 'sl2' : 'sl', 3800);
+      yield* wait(0.05);
+      sfx.slice();
+      spit(d.chest(), 16, 0.8);
+      d.pose(i ? 'hit2' : 'hit', 1500);
+      yield* wait(0.1);
+    }
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['winded'] });
+    const n = direction(d.pos, a.pos),
+      p = a.pos.clone(),
+      far = clampToArena(p.clone().addScaledVector(n, 1.8));
+    a.face(far.clone().addScaledVector(n, 3));
+    let k = 0;
+    yield* tween(1.15, (t) => {
+      a.pos.lerpVectors(p, far, t);
+      a.run = t * 8 + 0.01;
+      d.pose(k % 2 ? 'gut' : 'kneel', 300);
+      const c = d.chest();
+      puff(
+        c.x + rand(-0.4, 0.4),
+        c.y + rand(-0.6, 0.6),
+        c.z + rand(-0.4, 0.4),
+        0,
+        0.6,
+        0,
+        0.7,
+        0.14,
+        PARTICLE.venom,
+        0,
+      );
+      if (t > k * 0.27) {
+        k++;
+        sfx.heart(1);
+        glow(c, 1 + k, 'venom', 0.7, 0.15);
+        d.shakeT = 0.1;
+      }
+    });
+    a.run = 0;
+    a.pose('taunt', 400);
+    yield* wait(0.1);
+    spit(d.chest(), 90, 1.8);
+    for (let i = 0; i < 9; i++)
+      spike('venom', vec3(d.pos.x + cos(i * 0.7) * 0.6, 0, d.pos.z + sin(i * 0.7) * 0.6), rand(1, 1.9), {
+        a: i * 0.7,
+        tilt: 0.6,
+        life: 1.2,
+      });
+    last({ vel: [4, 12] });
+  },
+
   ultimates: [theJar, eightHeads],
 
   reset: calmBrood,

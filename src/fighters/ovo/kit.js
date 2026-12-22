@@ -210,6 +210,43 @@ export const kit = {
     satellites,
   ],
 
+  // Two fingers down. The rest of the world does as it is told
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    const c = d.pos.clone();
+    for (let i = 0; i < 3; i++) {
+      a.pose('up1', 500);
+      yield* wait(0.2);
+      a.pose('cast', 1600);
+      d.pose(i ? 'down' : 'kneel', 900);
+      crater(c.x, c.z, 1.6 + i * 0.6, 0.35, 0.7, SCORCH.grav);
+      wave(c, 0.4 + i * 0.15);
+      ring(c, 3 - i * 0.5, 'grav', 0.35);
+      rubble(c, 12 + i * 8, 4, 6);
+      sfx.thud(1 + i * 0.2);
+      shake(0.4 + i * 0.1);
+      if (!i) hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['kneel'] });
+    }
+    yield* wait(0.2);
+    // and up, into something the size of a coin
+    d.air = true;
+    a.pose('up', 200);
+    const q = c.clone().setY(2.9);
+    yield* tween(0.75, (t) => {
+      d.pos.y = smooth(t) * 1.6;
+      d.pose('hang', 200);
+      d.spin = t * 5;
+      hole(q, 0.15 + t * 0.5);
+      burst(q, 3, PARTICLE.grav, 5, { size: 0.1, life: 0.4 });
+      if (random() < 0.3) rubble(c, 1, 1, 9);
+    });
+    hole(q, 0);
+    d.spin = 0;
+    a.pose('cross', 3600);
+    yield* wait(0.08);
+    last({ vel: [18, 3] });
+  },
+
   ultimates: [
     function* (a, d) {
       cine(true);

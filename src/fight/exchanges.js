@@ -1,4 +1,6 @@
-import { awaken, recall, relic, wreck } from './events.js';
+import { COMBOS } from './combos.js';
+import { terrain } from './terrain.js';
+import { awaken, recall, wreck } from './events.js';
 import { execute, reverse } from './executions.js';
 import { deal } from './deck.js';
 import { descend, launch } from './finale.js';
@@ -50,7 +52,8 @@ import { tmp } from '../core/scratch.js';
 const turned = (d) => d.hp > 0 && random() < 0.2;
 
 export const EXCHANGES = {
-  relic,
+  ...COMBOS,
+  terrain,
   awaken,
   recall,
   wreck,

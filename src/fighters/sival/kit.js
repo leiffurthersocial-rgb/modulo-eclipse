@@ -196,6 +196,38 @@ export const kit = {
     hail,
   ],
 
+  // Frozen where they kneel. A walk around it, and one fingertip
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('cast', 200);
+    sfx.sink();
+    d.pose('kneel', 300);
+    yield* wait(0.2);
+    encase(d, 1);
+    sfx.glass(0.4);
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['kneel'] });
+    yield* tween(0.35, (t) => coffin.r.scale.setScalar(easeOut(t)));
+    const c = d.pos.clone(),
+      p = a.pos.clone().sub(c),
+      g0 = atan2(p.z, p.x),
+      r = max(1.6, p.length());
+    a.pose('taunt', 200);
+    yield* tween(0.85, (t) => {
+      const g = g0 + smooth(t) * PI;
+      a.pos.set(c.x + cos(g) * r, 0, c.z + sin(g) * r);
+      a.face(c);
+      a.run = t * 9 + 0.01;
+      puff(c.x + rand(-0.8, 0.8), rand(2), c.z + rand(-0.8, 0.8), 0, -0.4, 0, 1, 0.08, PARTICLE.snow, 0);
+    });
+    a.run = 0;
+    a.pose('cast', 500);
+    yield* wait(0.3);
+    sfx.chime(1320);
+    yield* wait(0.28);
+    crackIce(d.chest(), 1.2);
+    last({ vel: [10, 8] });
+  },
+
   ultimates: [
     function* (a, d) {
       // stillness, then everything breaks at once

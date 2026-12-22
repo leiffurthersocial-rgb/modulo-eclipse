@@ -163,6 +163,44 @@ export const kit = {
     cage,
   ],
 
+  // A fist up, and every drum answers
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('up1', 260);
+    sfx.charge(0.7);
+    for (let i = 0; i < 4; i++) {
+      strikeBolt(a.pos, 0.1 + i * 0.04);
+      yield* tween(0.2 - i * 0.03, () =>
+        bolt(a.at(a.handR), d.chest().add(vec3(rand(-0.4, 0.4), rand(-0.6, 0.6), 0)), {
+          w: 0.05,
+          life: 0.06,
+        }),
+      );
+      d.pose(i % 2 ? 'hang' : 'open', 900);
+      d.shakeT = 0.1;
+      if (i == 1) hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['open'] });
+    }
+    a.pose('windR', 260);
+    sim.slowTo = 0.4;
+    yield* tween(0.2, (t) => glow(a.at(a.handR), 1 + t * 4, 'volt', 1));
+    sim.slowTo = 1;
+    a.pose('cross', 4200);
+    yield* wait(0.05);
+    const n = direction(a.pos, d.pos),
+      p = d.chest();
+    for (let i = 0; i < 5; i++)
+      bolt(
+        p,
+        p
+          .clone()
+          .addScaledVector(n, rand(5, 9))
+          .add(vec3(rand(-2, 2), rand(-1, 3), rand(-2, 2))),
+        { w: 0.12, life: 0.4 },
+      );
+    sfx.thunder(1);
+    last({ vel: [17, 6] });
+  },
+
   ultimates: [
     function* (a, d) {
       cine(true);

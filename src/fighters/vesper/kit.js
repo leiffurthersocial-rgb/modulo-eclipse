@@ -231,6 +231,42 @@ export const kit = {
     crows,
   ],
 
+  // The floor takes them to the waist. The scythe goes round once, low
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('castW', 260);
+    well(d.pos, 2.6, 3);
+    sfx.sink();
+    yield* tween(0.7, (t) => {
+      d.hov = -0.95 * smooth(t);
+      d.pose('open', 200);
+      burst(d.pos.clone().setY(0.1), 2, PARTICLE.void, 2, { size: 0.2, life: 0.8, grav: 2 });
+      uniforms.uDark.value = t * 0.6;
+    });
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['open'] });
+    const c = d.pos.clone(),
+      p = a.pos.clone().sub(c),
+      g0 = atan2(p.z, p.x),
+      r = p.length();
+    a.pose('slW', 300);
+    yield* wait(0.3);
+    a.pose('sl', 1400);
+    sfx.whoosh(1);
+    // all the way round, dragging it
+    yield* tween(0.42, (t) => {
+      const g = g0 + smooth(t) * PI * 2;
+      a.pos.set(c.x + cos(g) * r, 0, c.z + sin(g) * r);
+      a.face(c);
+      a.yaw = a.yawTo;
+      if (random() < 0.6) arc(c.clone().setY(0.9), 2.2, 'shade', [-PI / 2, 0, g], 0.22);
+    });
+    sfx.heart(1);
+    yield* wait(0.3);
+    uniforms.uDark.value = 0;
+    d.hov = 0;
+    last({ vel: [4, 13] });
+  },
+
   ultimates: [
     function* (a, d) {
       cine(true);

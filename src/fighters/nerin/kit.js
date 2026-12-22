@@ -267,6 +267,52 @@ export const kit = {
     },
   ],
 
+  // A sea with room for one, and the trident straight through it
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('up', 240);
+    sfx.splash(1);
+    const c = d.pos.clone(),
+      ball = (r) => {
+        for (let i = 0; i < 22; i++) {
+          const g = rand(PI * 2),
+            y = rand(-1, 1),
+            q = Math.sqrt(1 - y * y) * r,
+            s = 3.4;
+          puff(
+            d.pos.x + cos(g) * q,
+            d.pos.y + 1.1 + y * r,
+            d.pos.z + sin(g) * q,
+            -sin(g) * s,
+            0,
+            cos(g) * s,
+            rand(0.15, 0.3),
+            rand(0.12, 0.24),
+            i % 6 ? PARTICLE.tide : PARTICLE.snow,
+            0,
+          );
+        }
+      };
+    d.air = true;
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['hang'] });
+    yield* tween(1, (t) => {
+      d.pos.copy(c).y = smooth(t) * 1.2 + sin(t * 9) * 0.06;
+      d.pose('hang', 60);
+      d.spin = sin(t * 5) * 0.4;
+      ball(1.5);
+    });
+    a.pose('slW', 500);
+    yield* tween(0.25, () => ball(1.5));
+    a.pose('cross', 4200);
+    sfx.slice();
+    yield* tween(0.06, () => ball(1.1));
+    d.spin = 0;
+    burst(d.chest(), 130, PARTICLE.tide, 12, { size: 0.18, life: 1.2, grav: -14 });
+    burst(d.chest(), 40, PARTICLE.snow, 9, { size: 0.14, life: 0.9, grav: -10 });
+    sfx.splash(1);
+    last({ vel: [14, 7] });
+  },
+
   ultimates: [moonTide, leviathan],
 
   reset: calmSea,

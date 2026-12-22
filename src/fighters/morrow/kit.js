@@ -191,6 +191,43 @@ export const kit = {
     leash,
   ],
 
+  // Their own blood is asked to stand up
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('cast', 240);
+    sfx.heart(1);
+    const T = [...Array(6)].map((_, i) =>
+        vec3(d.pos.x + cos(i * 1.05) * 2.4, 3.4 + sin(i * 2) * 0.6, d.pos.z + sin(i * 1.05) * 2.4),
+      ),
+      strings = () =>
+        T.forEach((p) => thread(p, d.chest().add(vec3(rand(-0.3, 0.3), rand(-0.5, 0.5), 0)), 0.05, 0.03));
+    yield* tween(0.4, strings);
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['open'] });
+    d.air = true;
+    let k = 0;
+    yield* tween(0.9, (t) => {
+      d.pos.y = smooth(t) * 1.3;
+      d.pose(floor(t * 5) % 2 ? 'open' : 'hang', 700);
+      a.pose(floor(t * 5) % 2 ? 'cast' : 'castW', 500);
+      strings();
+      if (t > k * 0.2) {
+        k++;
+        sfx.heart(1);
+      }
+    });
+    a.pose('seal', 2600);
+    yield* wait(0.14);
+    for (let i = 0; i < 12; i++)
+      spike('blood', vec3(d.pos.x + cos(i * 0.52) * 0.7, 0, d.pos.z + sin(i * 0.52) * 0.7), rand(1.6, 2.8), {
+        a: i * 0.52 + PI,
+        tilt: 0.35,
+        life: 1.2,
+        g: 0.05,
+      });
+    sfx.slice();
+    last({ vel: [5, 9] });
+  },
+
   ultimates: [
     function* (a, d) {
       cine(true);

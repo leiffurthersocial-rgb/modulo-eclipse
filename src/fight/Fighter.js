@@ -111,8 +111,9 @@ export class Fighter {
       m = (this.m = voxMat(s, { rim: this.K.rim, rough: this.K.rough ?? 0.6 }));
     if (o.alt) m.u.uTint.value.set(this.K.alt);
     if (o.ghost) {
-      m.u.uTint.value.set('#0a0610');
-      m.u.uRim.value.set('#a030ff');
+      const [tint, rim] = o.tint || ['#0a0610', '#a030ff'];
+      m.u.uTint.value.set(tint);
+      m.u.uRim.value.set(rim);
       m.u.uGlow.value = 1.5;
     }
     this.root = new THREE.Group();

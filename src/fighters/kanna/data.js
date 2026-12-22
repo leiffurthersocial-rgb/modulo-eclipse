@@ -1,0 +1,62 @@
+import { pose } from '../../fight/poseFormat.js';
+
+export default {
+  id: 'ghost',
+  name: 'Kanna',
+  element: 'Ghost',
+  // Interface colour, light colour (linear RGB), scorch colour on the floor
+  color: '#35dcc0',
+  light: [0.03, 0.78, 0.62],
+  scorch: '#28c0a4',
+  // Stats
+  reach: 1.8,
+  speed: 1.06,
+  power: 0.98,
+  mass: 0.8,
+  // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
+  scale: 0.057,
+  leg: 18,
+  rim: '#1c7a70',
+  gut: ['#30ffd8', 3],
+  alt: '#d0a0e0',
+  rig: {
+    shoulder: 5.6,
+    neck: 12,
+    hipWidth: 1.4,
+    weapon: 1,
+    cloth: [
+      { on: 'pel', x: 0, y: 0, z: -3, links: 5, length: 5 },
+      { on: 'pel', x: 0, y: 0, z: 3, links: 4, length: 5 },
+      { on: 'hd', x: 0, y: 1, z: -4, links: 5, length: 5, parts: ['hair'] },
+      { on: 're', x: 0, y: -3, z: -1, links: 4, length: 4, parts: ['slv'] },
+      { on: 'le', x: 0, y: -3, z: -1, links: 4, length: 4, parts: ['slv'] },
+    ],
+  },
+  rough: 0.85,
+  hover: { height: 0.34, rate: 1.3, sway: 0.1, always: true },
+  bounce: { rate: 1.1, depth: 0.02 },
+  combo: ['cross', 'sl2', 'sl', 'upper', 'sl'],
+  projectile: { shape: 'orb', size: 0.8, speed: 19, glow: 2.2, volley: 7 },
+  // Colour over life, bright to spent, in HDR
+  particle: {
+    ramp: [
+      [2.4, 8, 6.4],
+      [0.2, 4.6, 3.4],
+      [0.03, 1.5, 1.3],
+      [0.02, 0.16, 0.2],
+    ],
+    sway: 2.6,
+  },
+  // Shield pattern, and what fills the air while the sky is theirs
+  ward: 'flow',
+  weather: { kind: 'ghost', rate: 16, from: 0.6, fall: 0.9, drift: 0.3, life: 3.4, size: 0.06 },
+  // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
+  mood: ['#04100f', '#1d5a54', '#0a1c1c', '#3a8a80', '#a8ffe8', '#b8f0e4', 3.1, '#4a7a78', '#16302e', 1.2],
+  // The road the dead take, and the fog on both sides of it
+  domain: ['#020807', '#2c6e66', '#07100f', '#4aa090', '#c8fff0', '#a0ffe8', 2.9, '#3c6c68', '#0c2220', 1.2],
+  poses: {
+    idle: pose([16, -12, 5], [20, 8, 10], [-22, 0, 16], -10, [-18, 0, 12], -14, [8, 2], 16, [-6, 2], 34),
+    win: pose([8, 0, -4], [26, 0, -16], [-86, 0, 10], -10, [-10, 0, 10], -10, [6, 2], 14, [-8, 2], 30),
+  },
+  glyph: ['..####..', '.######.', '.#.##.#.', '.######.', '.######.', '.######.', '.#.##.#.', '...#....'],
+};

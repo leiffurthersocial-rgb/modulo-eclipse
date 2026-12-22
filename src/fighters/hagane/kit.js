@@ -17,7 +17,7 @@ import {
   vec3,
 } from '../../core/math.js';
 import { tmp } from '../../core/scratch.js';
-import { sim, tween, wait } from '../../core/sim.js';
+import { run, sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, direction, hit, parried } from '../../fight/combat.js';
 import { bladeGeo, projectileMaterial, thing } from '../../fight/projectiles.js';
 import { ironGiant, sheathe, tenThousand } from './swords.js';
@@ -383,6 +383,52 @@ export const kit = {
       yield* wait(0.45);
     },
   ],
+
+  // Eight swords, eight directions, one point they all agree on
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    const B = blades(8),
+      c = d.chest();
+    a.pose('seal', 300);
+    sfx.hum(0.8, 80, 500);
+    const seat = (i, r, t) => {
+      const g = (i / 8) * PI * 2 + t;
+      return vec3(c.x + cos(g) * r, c.y + sin(g * 2) * 0.5 + 0.5, c.z + sin(g) * r);
+    };
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['kneel'] });
+    yield* tween(0.85, (t) =>
+      B.forEach((o, i) => {
+        o.scale.setScalar(clamp(t * 6 - i * 0.4));
+        o.position.copy(seat(i, 2.9, t * t * 5));
+        o.lookAt(c);
+        if (random() < 0.15) thread(o.position, a.at(a.handR), 0.06, 0.02, 'metal');
+      }),
+    );
+    yield* wait(0.22);
+    a.pose('win', 2600);
+    for (let k = 0; k < 2; k++) {
+      const from = B.map((o) => o.position.clone());
+      sfx.parry(0);
+      yield* tween(0.08, (t) =>
+        B.forEach((o, i) => i % 2 == k && o.position.lerpVectors(from[i], c, t * 0.86)),
+      );
+      sfx.slice();
+      d.pose(k ? 'open' : 'hang', 2200);
+      d.shakeT = 0.15;
+      burst(c, 30, PARTICLE.gold, 9, { size: 0.06, life: 0.5, grav: -12 });
+      yield* wait(0.2);
+    }
+    // north, south
+    const from = B.map((o) => o.position.clone());
+    a.pose('open', 2600);
+    run(
+      (function* () {
+        yield* tween(0.25, (t) => B.forEach((o, i) => o.position.lerpVectors(from[i], seat(i, 9, 0), t)));
+        B.forEach((o) => o.removeFromParent());
+      })(),
+    );
+    last({ vel: [6, 11] });
+  },
 
   ultimates: [tenThousand, ironGiant],
 

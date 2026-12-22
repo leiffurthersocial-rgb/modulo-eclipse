@@ -2,7 +2,7 @@
 
 Ideas so far, not promises.
 
-- **More arenas.** There are four. A new one is an entry in `ARENAS` in `src/world/arenas.js`, plus a giant in `src/world/colossus.js`.
+- **More arenas.** There are four. A new one is an entry in `ARENAS` in `src/world/arenas.js`, plus a giant in `src/world/colossus.js` and a hazard in `src/fight/terrain.js`.
 - **Tournament.** A bracket that plays itself out, with a champion.
 - **Two against two.** `left` and `right` in `fight/bout.js` are single fighters, so this starts there.
 - **More fighters.** See [ADDING_A_FIGHTER.md](ADDING_A_FIGHTER.md). The names of their reactions go in `src/fight/pairs.js`.

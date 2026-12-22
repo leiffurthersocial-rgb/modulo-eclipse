@@ -197,6 +197,44 @@ export const kit = {
     flock.visible = false;
   },
 
+  // Up in a spiral, cut at every turn, and one fan to send the leaves home
+  *execution(a, d, last) {
+    shots.grim(a, d);
+    a.pose('upper', 900);
+    hit(a, d, { dmg: 40, pow: 1, quiet: 1, mercy: 1, react: ['fly'] });
+    const c = d.pos.clone();
+    a.air = d.air = true;
+    sfx.whoosh(1);
+    let k = 0;
+    yield* tween(1.05, (t) => {
+      const g = t * t * 15,
+        y = smooth(t) * 3.6;
+      twister(c, y + 1.6, 1.6, 9);
+      d.pos.set(c.x + cos(g) * 0.25, y, c.z + sin(g) * 0.25);
+      d.yawTo = d.yaw = g;
+      d.pose('hang', 300);
+      a.pos.set(c.x + cos(-g) * 1.9, y + 0.1, c.z + sin(-g) * 1.9);
+      a.face(c);
+      a.yaw = a.yawTo;
+      if (t > k * 0.13) {
+        a.pose(k % 2 ? 'sl' : 'sl2', 3000);
+        arc(d.chest(), 2.2, 'wind', [rand(-1, 1), rand(6), rand(6)], 0.25);
+        petals(d.chest(), 10, PARTICLE.wind);
+        d.shakeT = 0.06;
+        sfx.slice();
+        k++;
+      }
+    });
+    a.pose('slamW', 700);
+    a.pos.set(c.x, d.pos.y + 1.1, c.z);
+    yield* wait(0.18);
+    a.pose('slam', 3200);
+    yield* wait(0.05);
+    last({ vel: [0, -20] });
+    const y = a.pos.y;
+    yield* tween(0.35, (t) => (a.pos.y = y * (1 - t)));
+  },
+
   ultimates: [
     function* (a, d) {
       cine(true);

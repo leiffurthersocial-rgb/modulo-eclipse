@@ -1,28 +1,21 @@
 // Behaviour for every fighter: body, movement, attacks and sounds. Read it only from inside functions.
 
 import { kit as raika } from './raika/kit.js';
-
 import { kit as vesper } from './vesper/kit.js';
-
 import { kit as kiln } from './kiln/kit.js';
-
 import { kit as sival } from './sival/kit.js';
-
 import { kit as suzu } from './suzu/kit.js';
-
 import { kit as morrow } from './morrow/kit.js';
-
 import { kit as ovo } from './ovo/kit.js';
-
 import { kit as nerin } from './nerin/kit.js';
-
 import { kit as aurel } from './aurel/kit.js';
-
 import { kit as hagane } from './hagane/kit.js';
-
 import { kit as naja } from './naja/kit.js';
-
 import { kit as orrin } from './orrin/kit.js';
+import { kit as dolmen } from './dolmen/kit.js';
+import { kit as sumi } from './sumi/kit.js';
+import { kit as kanna } from './kanna/kit.js';
+import { kit as mujo } from './mujo/kit.js';
 
 export const KITS = {
   volt: raika,
@@ -37,4 +30,8 @@ export const KITS = {
   sun: aurel,
   metal: hagane,
   venom: naja,
+  earth: dolmen,
+  ink: sumi,
+  ghost: kanna,
+  death: mujo,
 };
