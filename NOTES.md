@@ -4,7 +4,7 @@ Decisions and preferences worth remembering between sessions. How the code works
 
 ## What the owner wants
 
-- Fighters who **decide for themselves**: two CPUs with some intelligence, not a scripted fight.
+- **Entertaining fights** come first. Two CPUs with some intelligence, not a scripted fight, but they need not play perfectly and must be able to lose.
 - **Variety above all**: several ultimates for everyone, and never the same ones back to back.
 - Favourite designs are the first five: Raika, Vesper, Kiln, Sival, Suzu. What they share: a dark, quiet body, one glowing hue, one emblem, glowing eyes and an outline nobody else has.
 - Everything looks made of cubes, the interface included.

@@ -215,8 +215,8 @@ test('the page runs on its own and every control works', async ({ page }) => {
   await brisk(page);
   for (const id of ['#snd', '#cam', '#slo', '#calm', '#rot', '#go', '#p0ice', '#p1grav'])
     await page.locator(id).click({ timeout: 30_000 });
-  await expect(page.locator('#s0 .d:not(.tag)')).toHaveText('Sival');
-  await expect(page.locator('#s1 .d:not(.tag)')).toHaveText('Ovo');
+  await expect(page.locator('#s0 span.d')).toHaveText('Sival');
+  await expect(page.locator('#s1 span.d')).toHaveText('Ovo');
   await page.waitForTimeout(3000);
   expect(await page.evaluate(() => window.eclipse.sim.time)).toBeGreaterThan(before);
   expect(errors).toEqual([]);

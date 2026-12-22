@@ -76,6 +76,8 @@ export class Fighter {
       slide: 0,
       stagger: 0,
       run: 0,
+      // Which side their health bar is on: -1 left, 1 right
+      home: o.home ?? 0,
       ghost: !!o.ghost,
       sway: 0,
       lastPos: vec3(),
