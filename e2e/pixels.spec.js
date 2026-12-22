@@ -58,7 +58,7 @@ async function open(page) {
 
 for (const [n, id] of IDS.entries())
   test(`${id}: no invalid pixels on a strict graphics card`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const errors = await open(page);
     const found = await page.evaluate(
       ([id, foe]) => {
@@ -70,6 +70,7 @@ for (const [n, id] of IDS.entries())
           ['specials', 2],
           ['ultimates', 0],
           ['ultimates', 1],
+          ['ultimates', 2],
         ]) {
           e.sel.splice(0, 2, id, foe);
           e.start();

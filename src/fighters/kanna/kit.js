@@ -1,3 +1,4 @@
+import { theHungryOne } from './hunger.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, cos, easeIn, easeOut, floor, max, rand, random, sin, smooth, vec3 } from '../../core/math.js';
@@ -292,7 +293,7 @@ export const kit = {
     },
   ],
 
-  ultimates: [before, procession],
+  ultimates: [before, procession, theHungryOne],
 
   // Out of the body, a good look at it, and back in far too fast
   *execution(a, d, last) {

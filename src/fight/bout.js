@@ -1,3 +1,5 @@
+import { Brain } from './brain.js';
+import { duel } from './duel.js';
 import { quarry } from '../fx/debris.js';
 import { ARENAS, arena, raise } from '../world/arenas.js';
 import { hideColossus } from '../world/colossus.js';
@@ -12,11 +14,11 @@ import { apart, unbind } from './unbound.js';
 import { beams } from '../fx/decals.js';
 import { call, callName, cine, endCombo, hud, tally } from '../ui/hud.js';
 import { cam } from '../camera/director.js';
-import { dash, direction, evade, recover } from './combat.js';
+import { recover } from './combat.js';
 import { healFloor, pave } from '../world/floor.js';
 import { impact, screen } from '../render/screen.js';
 import { deal } from './deck.js';
-import { floor, max, min, pick, rand, random, vec3 } from '../core/math.js';
+import { floor, rand, random, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
 import { next, save, score } from './match.js';
 import { props } from './projectiles.js';
@@ -83,162 +85,84 @@ export function* bout(ka, kb) {
   sfx.gong();
   music(1);
   yield* wait(1);
-  let lt = null,
-    recent = [],
-    lastA = null,
-    streak = 0,
+  for (const f of [left, right])
+    Object.assign(f, {
+      brain: new Brain(f.K.mind),
+      breath: 100,
+      // Bout time, and when their larger moves are ready again
+      age: 0,
+      ready: { special: rand(3, 6), shoot: rand(0, 2) },
+    });
+  const recent = [];
+  const giant = random() < 0.5 ? 6 + floor(random() * 4) : 0;
+  let joined = false,
     n = 0;
-  // What this bout has in store, and when
-  let joined = false;
-  const giant = random() < 0.5 ? 7 + floor(random() * 4) : 0;
   while (left.hp > 0 && right.hp > 0) {
-    // Momentum swings toward whoever is behind, so bouts stay close without being fixed
-    const edge = (right.hp - left.hp) / 2600;
-    let a = random() < 0.5 + edge ? left : right;
+    sim.tame = false;
+    endCombo();
+    let { a, d, play } = sim.force ? {} : yield* duel(left, right, { recent, place: !joined && n > 2 });
+    if (left.hp <= 0 || right.hp <= 0) break;
+    n++;
     // The settings panel can ask for a certain move
     const order = sim.force;
-    if (!settings.repeat) sim.force = null;
-    if (order) a = order.side ? right : left;
-    else if (a === lastA && ++streak > 2) {
-      a = other(a);
-      streak = 0;
-    } else if (a !== lastA) streak = 0;
-    lastA = a;
-    const d = other(a);
-    n++;
-    const full = order ? order.list == 'ultimates' && a : [a, d].find((f) => f.en >= 100 && n > 2);
-    const low = [a, d].find((f) => f.hp < 330 && !f.unb && f.hp > 0);
-    const down = !order && !full && [a, d].find((f) => f.stun >= 100 && f.hp > 0);
-    sim.tame = false;
-    if (low && !full && !order && !down) {
-      apart(low);
-      yield* unbind(low);
+    if (order) {
+      if (!settings.repeat) sim.force = null;
+      a = order.side ? right : left;
+      d = other(a);
+      play = { ultimates: 'ultimate', specials: 'special' }[order.list] || order.i;
+    } else if (n === giant) play = 'awaken';
+    if (!play) continue;
+    yield* together(land(a), land(d));
+    if (play == 'terrain') joined = true;
+    if (EXCHANGES[play] && play != 'special') recent.push(play);
+    if (recent.length > 7) recent.shift();
+    if (play == 'unbind') {
+      apart(a);
+      yield* unbind(a);
+      continue;
     }
-    if (full) {
-      const o = other(full);
-      if (o.en >= 100 && !order) {
-        // Both are ready at once: everything they have, in one collision
-        full.en = o.en = 0;
-        full.ults++;
-        o.ults++;
-        apart(full);
-        yield* EXCHANGES.beams(a, d, { over: true });
+    if (play == 'ultimate' || play == 'both') {
+      apart(a);
+      a.held = 0;
+      a.ults++;
+      a.en = 0;
+      // Both ready at once: everything they have, in one collision
+      if (play == 'both') {
+        d.ults++;
+        d.en = 0;
+        const [x, y] = a.breath + rand(60) > d.breath + rand(60) ? [a, d] : [d, a];
+        yield* EXCHANGES.beams(x, y, { over: true });
       } else {
-        full.en = 0;
-        full.ults++;
-        apart(full);
-        const list = KITS[full.c].ultimates;
-        yield* list[(order?.i ?? deal(full.c + ' ultimate', list.length)) % list.length](full, o);
+        const list = KITS[a.c].ultimates;
+        yield* list[(order?.i ?? deal(a.c + ' ultimate', list.length)) % list.length](a, d);
       }
-      yield* together(recover(left), recover(right));
-      cine(false);
-      setMood('home', 0.8);
-    } else if (down) {
-      endCombo();
-      yield* EXCHANGES.execute(other(down), down);
-      yield* together(recover(left), recover(right));
     } else {
-      // Feeling each other out, then everything, then no more patience
-      const all = left.hp + right.hp,
-        early = all > 1450 ? 0 : 1,
-        late = all < 800 ? 1 : 0;
-      sim.tame = !late && random() < 0.6;
-      let W = [
-          ['rush', 3],
-          ['juggle', 2.4],
-          ['volley', 2],
-          ['clash', 1.6],
-          ['beams', early * 1.3],
-          ['vanish', 1.5],
-          ['counter', 1.8],
-          ['special', n > 1 ? 7 : 0],
-          ['chase', 2.4],
-          ['parry', 2.2],
-          ['weave', 1.9],
-          ['deflect', 1.8],
-          ['ward', early * 1.6],
-          ['grapple', 2],
-          ['barrage', 1.8],
-          ['cross', 1.6 + late],
-          ['flash', 1.7],
-          ['swap', 1.5],
-          ['ricochet', 1.8],
-          ['bounce', 1.8],
-          ['even', 1.4 + late],
-          ['quake', 1.5],
-          ['feint', 1.6],
-          ['trade', 1.8],
-          ['terrain', n > 3 && !joined ? 2.6 : 0],
-          ['recall', a.scy ? 2.2 : 0],
-          ['wreck', a.mass > 1.2 ? 2.2 : 1.1],
-        ].filter((q) => !recent.includes(q[0])),
-        r = random() * W.reduce((s, q) => s + q[1], 0),
-        b = W[0][0];
-      for (const q of W) {
-        if ((r -= q[1]) < 0) {
-          b = q[0];
-          break;
-        }
-      }
-      if (n === giant) b = 'awaken';
-      if (b == 'terrain') joined = true;
-      if (order) b = order.list == 'specials' ? 'special' : order.i;
-      recent.push(b);
-      if (recent.length > (b == 'special' ? 3 : 4)) recent.shift();
-      endCombo();
-      if (!['beams', 'clash', 'vanish', 'ward', 'cross', 'awaken', 'terrain'].includes(b)) shots.auto(a, d);
-      if (b == 'special' || order) sim.tame = false;
+      const own = ['beams', 'clash', 'vanish', 'ward', 'cross', 'awaken', 'terrain', 'execute'];
+      if (!own.includes(play)) shots.auto(a, d);
+      const before = d.hp;
+      // Only some of them end in the greatest blow there is
+      sim.tame =
+        !order && play != 'special' && play != 'execute' && left.hp + right.hp > 800 && random() < 0.6;
       if (order?.list == 'specials') {
         const list = KITS[a.c].specials;
         yield* list[order.i % list.length](a, d);
-      } else yield* EXCHANGES[b](a, d, { block: random() < 0.4 });
-      if (d.hp > 0)
-        yield* together(
-          recover(d),
-          (function* () {
-            yield* wait(0.1);
-            yield* recover(a);
-          })(),
-        );
+      } else yield* EXCHANGES[play](a, d, {});
+      // It worked, or it did not: both of them will remember
+      a.brain.result((before - d.hp) / 3);
+      d.brain.result((d.hp - before) / 3);
     }
-    if (left.hp <= 0 || right.hp <= 0) break;
-    // breathe and circle
-    shots.auto(a, d);
-    a.pose('idle', 150);
-    d.pose('idle', 150);
-    if (random() < 0.3) yield* manners(a, d);
-    // A full bar stays full: that fighter is executed next
-    for (const f of [left, right]) if (f.stun < 100) f.stun = max(0, f.stun - 4);
-    const w = rand(0.35, 1) * (left.hp + right.hp < 800 ? 0.6 : 1),
-      // Round each other, straight in, or a wary step back
-      s = pick([-1, 1]),
-      z = pick([0, 0, 0.9, -0.7]);
-    yield* tween(w, (_, e) => {
-      const q = min(0.05, max(0, e - (lt ?? 0)));
-      lt = e;
-      for (const f of [left, right]) {
-        const o = other(f),
-          m = direction(f.pos, o.pos);
-        f.face(o.pos);
-        const y = o.pos.distanceTo(f.pos) > 3 || z < 0 ? z : 0;
-        f.pos.x += (-m.z * s * 1.1 + m.x * y) * q;
-        f.pos.z += (m.x * s * 1.1 + m.z * y) * q;
-      }
-    });
-    lt = null;
+    yield* together(recover(d), recover(a));
+    cine(false);
+    if (play == 'ultimate' || play == 'both') setMood('home', 0.8);
   }
   yield* finish(left.hp > 0 ? left : right);
 }
 
-// What they do with a free moment depends on how the fight is going
-function* manners(a, d) {
-  if (d.hp < 300) d.pose('winded', 90);
-  if (a.hp > d.hp + 120) a.pose('taunt', 130);
-  else if (a.pos.distanceTo(d.pos) < 3) yield* dash(d, evade(d, a), { look: a.pos });
-  else a.pose('guard', 130);
-  yield* wait(0.5);
-  a.pose('idle', 130);
-  d.pose('idle', 130);
+/** Feet on the floor before a set piece takes over. */
+function* land(f) {
+  if (f.free) yield* recover(f);
+  if (f.pos.y > 0.02 && !f.hov) f.pos.y = 0;
+  f.air = false;
 }
 
 function* finish(w) {

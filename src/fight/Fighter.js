@@ -103,6 +103,9 @@ export class Fighter {
       // How close they are to losing their footing for good, see executions.js
       stun: 0,
       executed: 0,
+      breath: 100,
+      age: 0,
+      ready: { special: 0, shoot: 0 },
       still: 0,
       fidget: 0,
     });

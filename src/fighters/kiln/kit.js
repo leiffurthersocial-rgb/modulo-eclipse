@@ -1,3 +1,4 @@
+import { threeBlows } from './anvil.js';
 import { bellows, caldera } from './caldera.js';
 import { build } from './body.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
@@ -444,6 +445,7 @@ export const kit = {
       yield* wait(0.6);
     },
     caldera,
+    threeBlows,
   ],
 
   reset() {

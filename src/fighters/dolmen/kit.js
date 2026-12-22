@@ -1,3 +1,4 @@
+import { hillHasHands } from './hands.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import {
@@ -342,7 +343,7 @@ export const kit = {
     },
   ],
 
-  ultimates: [circle, floorIsMine],
+  ultimates: [circle, floorIsMine, hillHasHands],
 
   // Both palms, one of them on either side
   *execution(a, d, last) {

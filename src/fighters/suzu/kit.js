@@ -1,3 +1,4 @@
+import { threeMoons } from './fan.js';
 import { flock, longCut, sparrowParade } from './sparrows.js';
 import { build } from './body.js';
 import { PARTICLE, attractor, burst, petals, puff } from '../../fx/particles.js';
@@ -337,5 +338,6 @@ export const kit = {
       yield* wait(0.3);
     },
     sparrowParade,
+    threeMoons,
   ],
 };

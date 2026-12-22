@@ -1,3 +1,4 @@
+import { hourOfSand } from './glass.js';
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
@@ -328,5 +329,5 @@ export const kit = {
     last({ vel: [9, 9] });
   },
 
-  ultimates: [twelfthHour, onceMore],
+  ultimates: [twelfthHour, onceMore, hourOfSand],
 };

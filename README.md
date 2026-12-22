@@ -10,26 +10,38 @@ A voxel fighting spectacle that runs itself in the browser. Pick two of sixteen 
 | ![Naja's Eight Heads, One Hunger](docs/media/eight-heads.jpg) | ![Hagane's Ten Thousand Swords](docs/media/ten-thousand-swords.jpg) | ![Aurel's The Sun Comes Down](docs/media/sun.jpg) |
 | ------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------- |
 
+## Nobody writes the script
+
+Both fighters think for themselves, at the same time, in real time. Each one:
+
+- sees what the other does a fraction of a second late, so a heavy blow can be answered and a quick one has to be expected,
+- counts what the opponent tends to do in each situation and picks what pays best against it,
+- follows a plan, such as pressing, keeping away or waiting for a mistake, and drops it when it keeps losing,
+- has limited breath, so nobody attacks for ever,
+- and has a character: Kiln swings first, Dolmen waits, Naja reads you.
+
+Combos, specials and ultimates start only from an opening somebody earned, and all of them can be stopped before that. The line under the health bars shows what each fighter is up to and what they expect.
+
 ## The fighters
 
-| Fighter | Element   | Style                                                                                   | Ultimates                                            |
-| ------- | --------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Raika   | Lightning | Turns into a bolt to move, thunder drums on the back                                    | Eight Drums Break Heaven, The Sky Lets Go of Its Dog |
-| Vesper  | Shadow    | Sinks through the floor, throws a scythe that returns                                   | The Long Night, Your Own Shadow                      |
-| Kiln    | Fire      | A magma brute who moves like a rocket                                                   | First Kiln Dragon, Caldera                           |
-| Sival   | Ice       | Skates in on frost with a glacier greatsword                                            | Absolute Winter, The Glacier Draws Its Sword         |
-| Suzu    | Wind      | Straw hat, twin fans, curving flights                                                   | Eye of the Storm, A Thousand Paper Sparrows          |
-| Morrow  | Blood     | Travels as red threads, heals by landing hits                                           | Harvest of the Red Moon, The Second Heart            |
-| Ovo     | Gravity   | A floating stone golem                                                                  | Collapse, Moonfall                                   |
-| Nerin   | Water     | A breaking wave worn as armour, falls apart into water                                  | "High Tide, No Shore", Something Older Than the Sea  |
-| Orrin   | Time      | A walking astronomical clock with sand in the waist                                     | The Twelfth Hour, "Once More, From the Start"        |
-| Aurel   | Sun       | Blindfolded swordsman with an eclipse behind the head                                   | Domain: Endless Noon, The Sun Comes Down             |
-| Hagane  | Metal     | Empty armour that commands swords and iron sand                                         | Domain: Ten Thousand Swords, The Iron Remembers      |
-| Naja    | Poison    | An assassin under a cobra's hood, fights from the fog                                   | Domain: The Jar, "Eight Heads, One Hunger"           |
-| Dolmen  | Earth     | A walking grave with eyes in the doorway, raises walls                                  | Old Stones, The Floor Is Mine                        |
-| Sumi    | Ink       | Paints strokes that cut and tigers that bite                                            | Domain: The Blank Page, "One Breath, One Circle"     |
-| Kanna   | Ghost     | A burial robe with a lantern, borrows other bodies                                      | The Ones Before You, Domain: Night Procession        |
-| Mujo    | Death     | A shinigami whose shoulders are an altar of candles, with shears for the thread of life | Domain: The Room of Candles, Everything Has an End   |
+| Fighter | Element   | Style                                                                                   | Ultimates                                                                    |
+| ------- | --------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Raika   | Lightning | Turns into a bolt to move, thunder drums on the back                                    | Eight Drums Break Heaven, The Sky Lets Go of Its Dog, Everywhere I Have Been |
+| Vesper  | Shadow    | Sinks through the floor, throws a scythe that returns                                   | The Long Night, Your Own Shadow, The Moon Is Only a Blade                    |
+| Kiln    | Fire      | A magma brute who moves like a rocket                                                   | First Kiln Dragon, Caldera, Hit It Until It Listens                          |
+| Sival   | Ice       | Skates in on frost with a glacier greatsword                                            | Absolute Winter, The Glacier Draws Its Sword, Nine Cold Mirrors              |
+| Suzu    | Wind      | Straw hat, twin fans, curving flights                                                   | Eye of the Storm, A Thousand Paper Sparrows, Open the Whole Fan              |
+| Morrow  | Blood     | Travels as red threads, heals by landing hits                                           | Harvest of the Red Moon, The Second Heart, Give It Back                      |
+| Ovo     | Gravity   | A floating stone golem                                                                  | Collapse, Moonfall, Down Is Where I Say                                      |
+| Nerin   | Water     | A breaking wave worn as armour, falls apart into water                                  | "High Tide, No Shore", Something Older Than the Sea, Everything Runs Down    |
+| Orrin   | Time      | A walking astronomical clock with sand in the waist                                     | The Twelfth Hour, "Once More, From the Start", As Long as It Takes           |
+| Aurel   | Sun       | Blindfolded swordsman with an eclipse behind the head                                   | Domain: Endless Noon, The Sun Comes Down, The Long Way Round                 |
+| Hagane  | Metal     | Empty armour that commands swords and iron sand                                         | Domain: Ten Thousand Swords, The Iron Remembers, A Suit in Your Size         |
+| Naja    | Poison    | An assassin under a cobra's hood, fights from the fog                                   | Domain: The Jar, "Eight Heads, One Hunger", What Lives Under the Floor       |
+| Dolmen  | Earth     | A walking grave with eyes in the doorway, raises walls                                  | Old Stones, The Floor Is Mine, The Hill Has Hands                            |
+| Sumi    | Ink       | Paints strokes that cut and tigers that bite                                            | Domain: The Blank Page, "One Breath, One Circle", Read It to the End         |
+| Kanna   | Ghost     | A burial robe with a lantern, borrows other bodies                                      | The Ones Before You, Domain: Night Procession, The Hungry One                |
+| Mujo    | Death     | A shinigami whose shoulders are an altar of candles, with shears for the thread of life | Domain: The Room of Candles, Everything Has an End, "Weighed, and Wanting"   |
 
 **Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
 
@@ -57,7 +69,7 @@ npm run dev
 
 - [three.js](https://threejs.org) on WebGL 2 with its own post-processing: bloom, ambient occlusion, light shafts, screen distortion.
 - No model, texture or sound files. Bodies are built from cubes in code and all sound is synthesised. The only outside asset is the font, [Pixelify Sans](https://fontsource.org/fonts/pixelify-sans).
-- Fights are choreographed exchanges picked at random, weighted so bouts stay close.
+- Two independent minds (`src/fight/brain.js`) fight by the same rules (`src/fight/duel.js`). Nothing is decided in advance and nobody gets hidden help. The set pieces an opening leads to are choreographed.
 - **A fighter is one folder.** See [docs/ADDING_A_FIGHTER.md](docs/ADDING_A_FIGHTER.md).
 
 More: [notes for contributors](CLAUDE.md), [roadmap](docs/ROADMAP.md).

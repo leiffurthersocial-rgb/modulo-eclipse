@@ -138,7 +138,7 @@ for (const [i, id] of IDS.entries()) {
       const kit = window.eclipse.KITS[id];
       return ['ultimates', 'specials'].flatMap((list) => kit[list].map((_, i) => [list, i]));
     }, id);
-    expect(moves.filter(([list]) => list === 'ultimates').length).toBeGreaterThanOrEqual(2);
+    expect(moves.filter(([list]) => list === 'ultimates').length).toBeGreaterThanOrEqual(3);
     expect(moves.filter(([list]) => list === 'specials').length).toBeGreaterThanOrEqual(3);
     for (const [list, i] of moves) {
       await face(page, id, foe);
@@ -151,6 +151,47 @@ for (const [i, id] of IDS.entries()) {
     expect(errors).toEqual([]);
   });
 }
+
+test('both fighters decide for themselves, and it shows', async ({ page }) => {
+  const errors = await open(page);
+  const seen = await page.evaluate(() => {
+    const e = window.eclipse,
+      plans = [new Set(), new Set()],
+      poses = [new Set(), new Set()];
+    let together = 0,
+      free = 0;
+    for (const pair of [
+      ['fire', 'time'],
+      ['wind', 'metal'],
+    ]) {
+      e.sel.splice(0, 2, ...pair);
+      e.start();
+      for (let t = 0; t < 60; t += 1 / 50) {
+        e.tick(1 / 50);
+        const F = [e.left, e.right];
+        if (!F[0]?.thought || !F[1]?.thought) continue;
+        free++;
+        F.forEach((f, i) => {
+          plans[i].add(f.thought.plan);
+          poses[i].add(f.poseName);
+        });
+        // Nobody waits for their turn
+        if (F.every((f) => f.poseName != 'idle')) together++;
+      }
+    }
+    return {
+      plans: plans.map((s) => s.size),
+      poses: poses.map((s) => s.size),
+      together: together / free,
+      free,
+    };
+  });
+  expect(seen.free).toBeGreaterThan(1000);
+  for (const n of seen.plans) expect(n).toBeGreaterThan(2);
+  for (const n of seen.poses) expect(n).toBeGreaterThan(12);
+  expect(seen.together).toBeGreaterThan(0.08);
+  expect(errors).toEqual([]);
+});
 
 test('every shared exchange runs to its end', async ({ page }) => {
   const errors = await open(page);
@@ -188,6 +229,7 @@ test('the beaten fighter stays down until they fade', async ({ page }) => {
       ['specials', n % 3],
       ['ultimates', 0],
       ['ultimates', 1],
+      ['ultimates', 2],
     ]) {
       const seen = await page.evaluate(
         ([id, foe, list, i]) => {

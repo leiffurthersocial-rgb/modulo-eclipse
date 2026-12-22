@@ -129,7 +129,7 @@ export function hit(a, d, o = {}) {
   }
 }
 
-function slash(a, rot, size = 1.6, at) {
+export function slash(a, rot, size = 1.6, at) {
   const y = a.yaw,
     p = at || a.chest().addScaledVector(a.fwd(), 0.55);
   const o = arc(p, size, a.c, [0, 0, 0]);
@@ -198,7 +198,7 @@ export function* recover(d) {
 }
 
 // Where a blow lands decides how the body answers
-const REACT = {
+export const REACT = {
   jab: ['hit', 'hitUp'],
   cross: ['hit', 'hit2'],
   upper: ['hitUp'],
@@ -208,7 +208,7 @@ const REACT = {
   slam: ['hit2'],
 };
 
-const STRIKES = {
+export const STRIKES = {
   jab: ['windR', 'jab', 0.07],
   cross: ['windR', 'cross', 0.1],
   upper: ['upW', 'upper', 0.12],

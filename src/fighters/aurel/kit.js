@@ -1,3 +1,4 @@
+import { longWayRound } from './morning.js';
 import { sfx } from '../../audio/sfx.js';
 import { sound } from '../../audio/synth.js';
 import { shots } from '../../camera/shots.js';
@@ -294,7 +295,7 @@ export const kit = {
     last({ vel: [10, 9] });
   },
 
-  ultimates: [endlessNoon, sunComesDown],
+  ultimates: [endlessNoon, sunComesDown, longWayRound],
 
   reset: () => (star.visible = false),
 };

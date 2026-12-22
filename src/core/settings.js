@@ -19,4 +19,6 @@ export const settings = {
   endless: false,
   damage: 1,
   stats: false,
+  // What each fighter is thinking, under their bars
+  minds: true,
 };

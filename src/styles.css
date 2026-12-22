@@ -283,6 +283,13 @@ i.pop {
   color: var(--ink);
   opacity: 0;
 }
+.side .mind {
+  font-size: calc(clamp(11px, 0.9vw, 13px) * var(--text, 1));
+  margin-top: 5px;
+  color: var(--ink);
+  opacity: 0.6;
+  min-height: 1.2em;
+}
 .tag.count {
   animation: tag 1.1s both;
 }
@@ -490,6 +497,19 @@ body.idle #dock:not(:focus-within) {
     --h: 7px;
     --d: 2px;
     gap: 2px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1240px) {
+  .pick {
+    flex-basis: calc(50% - 20px);
+  }
+  .pick button {
+    width: 34px;
+    height: 34px;
+  }
+  .mid {
+    order: 1;
+    flex: 1 0 100%;
   }
 }
 @media (max-width: 760px) {

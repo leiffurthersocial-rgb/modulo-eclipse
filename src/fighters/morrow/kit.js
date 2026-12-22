@@ -1,3 +1,4 @@
+import { everyDrop } from './rain.js';
 import { leash, secondHeart } from './heart.js';
 import { build } from './body.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
@@ -370,5 +371,6 @@ export const kit = {
       yield* wait(0.3);
     },
     secondHeart,
+    everyDrop,
   ],
 };

@@ -1,3 +1,4 @@
+import { whereIHaveBeen } from './web.js';
 import { cage, thunderHound } from './wolf.js';
 import { build } from './body.js';
 import { PARTICLE, puff } from '../../fx/particles.js';
@@ -338,5 +339,6 @@ export const kit = {
       uniforms.uVor.value = 0;
     },
     thunderHound,
+    whereIHaveBeen,
   ],
 };

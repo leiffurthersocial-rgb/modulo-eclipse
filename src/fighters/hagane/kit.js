@@ -1,3 +1,4 @@
+import { yourSize } from './suit.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import {
@@ -430,7 +431,7 @@ export const kit = {
     last({ vel: [6, 11] });
   },
 
-  ultimates: [tenThousand, ironGiant],
+  ultimates: [tenThousand, ironGiant, yourSize],
 
   reset: sheathe,
 };

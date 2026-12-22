@@ -1,3 +1,4 @@
+import { lastPage } from './book.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, cos, easeIn, easeOut, floor, max, pick, rand, random, sin, vec3 } from '../../core/math.js';
@@ -303,7 +304,7 @@ export const kit = {
     },
   ],
 
-  ultimates: [blankPage, oneBreath],
+  ultimates: [blankPage, oneBreath, lastPage],
 
   // Painted over, line by line, and signed
   *execution(a, d, last) {

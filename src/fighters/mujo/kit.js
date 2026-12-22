@@ -1,3 +1,4 @@
+import { weighed } from './scales.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import {
@@ -324,7 +325,7 @@ export const kit = {
     },
   ],
 
-  ultimates: [roomOfCandles, bothBlades],
+  ultimates: [roomOfCandles, bothBlades, weighed],
 
   // On one knee, facing away from it. They hear them open
   *execution(a, d, last) {

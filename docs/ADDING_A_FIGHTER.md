@@ -28,6 +28,8 @@ A fighter is one folder. The engine, the picker, the particles, the floor glow a
 
 `a` is the attacker, `d` the defender. Damage runs from 0 to 1000 health: a normal special totals about 90 to 130, an ultimate about 270.
 
+`mind` in `data.js` is their character, see the top of `src/fight/brain.js`; no two fighters may share one. Give them at least three ultimates that no other fighter's resemble.
+
 Optional: `execution(a, d, last)` in the kit replaces the shared executions, and `mass` in `data.js` (1 is normal) decides how far a fighter flies when hit.
 
 ## Ultimates

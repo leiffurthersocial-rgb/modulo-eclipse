@@ -1,3 +1,4 @@
+import { fourHarvests } from './harvest.js';
 import { crows, ownShadow } from './shadow.js';
 import { build } from './body.js';
 import { Fighter, parts } from '../../fight/Fighter.js';
@@ -418,6 +419,7 @@ export const kit = {
       });
     },
     ownShadow,
+    fourHarvests,
   ],
 
   reset() {

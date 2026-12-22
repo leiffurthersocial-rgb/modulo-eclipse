@@ -1,3 +1,4 @@
+import { whichWayDown } from './down.js';
 import { moonfall, satellites } from './moon.js';
 import { build } from './body.js';
 import { PARTICLE, attractor, burst, puff } from '../../fx/particles.js';
@@ -349,5 +350,6 @@ export const kit = {
       yield* wait(0.7);
     },
     moonfall,
+    whichWayDown,
   ],
 };

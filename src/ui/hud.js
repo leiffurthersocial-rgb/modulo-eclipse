@@ -1,3 +1,4 @@
+import { settings } from '../core/settings.js';
 import { glyph } from './glyph.js';
 import { $ } from '../core/dom.js';
 import { left, right } from '../fight/bout.js';
@@ -112,7 +113,27 @@ export function hud() {
     b.s.set(f.stun / 100);
     b.w.classList.toggle('full', f.en >= 100);
     b.q.classList.toggle('low', f.hp < 250);
+    think(i, f);
   });
+}
+
+// What they are up to, and what they believe the other one is about to do
+const minds = [0, 1].map((i) => $('#s' + i).querySelector('.mind'));
+const WORDS = {
+  light: 'a quick blow',
+  heavy: 'a heavy blow',
+  grab: 'a throw',
+  block: 'a block',
+  parry: 'a parry',
+  dodge: 'a dodge',
+  shoot: 'a shot',
+  special: 'something big',
+};
+function think(i, f) {
+  const q = settings.minds ? f.thought : null,
+    e = q?.expects,
+    t = q ? q.plan + (e && e.sure > 0.24 && WORDS[e.choice] ? `. Expects ${WORDS[e.choice]}` : '') : '';
+  if (minds[i].textContent != t) minds[i].textContent = t;
 }
 
 // Short notes under a fighter's bars: hits in a row, a parry, a broken guard

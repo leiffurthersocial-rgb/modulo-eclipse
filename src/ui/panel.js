@@ -198,6 +198,7 @@ panel.append(
       },
       show: percent,
     }),
+    check({ ...flag('minds'), label: 'Show what they think' }),
     check({
       id: 'bare',
       label: 'Hide health bars and names',
@@ -335,7 +336,8 @@ export function stepPanel(real) {
   overlay.hidden = !settings.stats;
   if (panel.hidden && !settings.stats) return;
   const { calls, triangles } = renderer.info.render,
-    who = (f) => (f ? `${Math.round(f.hp)} health, ${Math.round(f.en)} energy` : ''),
+    who = (f) =>
+      f ? `${Math.round(f.hp)} health, ${Math.round(f.en)} energy, ${Math.round(f.breath)} breath` : '',
     list = [
       ['Frames per second', fps.toFixed(0)],
       ['Draw calls', calls],
