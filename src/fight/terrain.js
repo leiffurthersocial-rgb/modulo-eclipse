@@ -365,5 +365,8 @@ function* vines(a, d) {
 
 const HAZARDS = { temple: collapse, lake: throughIce, forge: vents, garden: vines };
 
+/** Some places leave the two of them alone. */
+export const hazardous = () => arena in HAZARDS;
+
 /** What this arena does when it has had enough of both of them. */
 export const terrain = (a, d) => (HAZARDS[arena] || quicksand)(a, d);

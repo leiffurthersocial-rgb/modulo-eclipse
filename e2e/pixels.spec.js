@@ -18,6 +18,8 @@ const IDS = [
   'ink',
   'ghost',
   'death',
+  'beast',
+  'glass',
 ];
 
 /** Watches every render target, so that `bad()` can count the invalid colour values in them. */

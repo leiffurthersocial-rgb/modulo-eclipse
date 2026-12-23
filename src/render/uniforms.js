@@ -1,4 +1,5 @@
 // Shared shader inputs. No DOM or WebGL here, so tests can import it.
+import { Vector4 } from 'three';
 import { color, vec3 } from '../core/math.js';
 
 export const SUN = vec3(0.12, 0.27, -1).normalize();
@@ -17,6 +18,13 @@ export const uniforms = {
   uDark: { value: 0 },
   // The corona flares when something lands really hard
   uFlare: { value: 0 },
+  // While two skies meet: the second one, and the line between them as x*nx + z*nz > offset
+  uTop2: { value: color(0) },
+  uHor2: { value: color(0) },
+  uCA2: { value: color(0) },
+  uCB2: { value: color(0) },
+  uCor2: { value: color(0) },
+  uSide: { value: new Vector4(1, 0, 0, 0) },
   uRune: { value: color('#ffb070') },
 };
 

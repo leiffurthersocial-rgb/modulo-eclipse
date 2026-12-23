@@ -1,3 +1,4 @@
+import { Vector2 } from 'three';
 import { LIGHT } from '../fx/elements.js';
 import { color, max, min } from '../core/math.js';
 import { settings } from '../core/settings.js';
@@ -14,6 +15,10 @@ export const screen = {
   impactC: color('#fff'),
   split: 0,
   splitTo: 0,
+  // The picture itself: how badly it is cracked, where from, and whether it is the wrong way round
+  shatter: 0,
+  crack: new Vector2(0.5, 0.5),
+  mirror: 0,
   white: 0,
   dof: 0,
   whiteC: color('#fff'),

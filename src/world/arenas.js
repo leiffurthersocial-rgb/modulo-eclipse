@@ -15,6 +15,7 @@ import {
   sqrt,
   vec3,
 } from '../core/math.js';
+import { library, moon, roofs } from './places.js';
 import { scene } from '../render/renderer.js';
 import { SUN } from '../render/uniforms.js';
 import { Vox, mesh, voxMat } from '../render/voxels.js';
@@ -25,10 +26,11 @@ const stone = voxMat(0.5, { rough: 0.85 });
 const fine = voxMat(0.25, { rough: 0.8 });
 const vast = voxMat(1, { rough: 0.9, bev: 0.2 });
 
-const some = (list, x, y, z) => list[floor(hash(x * 1.3 + 7, y * 2.1, z * 1.7) * list.length) % list.length];
+export const some = (list, x, y, z) =>
+  list[floor(hash(x * 1.3 + 7, y * 2.1, z * 1.7) * list.length) % list.length];
 
 /** The rock under the arena. `top` is a pair of colours for the rim, `side` a few for the cliffs. */
-function island(g, top, side, icicles = 0) {
+export function island(g, top, side, icicles = 0) {
   const r = new Vox();
   for (let x = -31; x < 31; x++)
     for (let z = -31; z < 31; z++) {
@@ -44,8 +46,40 @@ function island(g, top, side, icicles = 0) {
   g.add(mesh(r.geo(0.5), stone, 0));
 }
 
+/** Instead of rock: the top of a building, square, with lights in the windows all the way down. */
+export function tower(g, wall) {
+  const v = new Vox(),
+    R = 30;
+  for (let y = -4; y > -64; y--) {
+    const r = y > -8 ? R : R - 2;
+    for (let i = -r; i < r; i++)
+      for (const [x, z] of [
+        [i, -r],
+        [i, r - 1],
+        [-r, i],
+        [r - 1, i],
+      ])
+        v.set(x, y, z, ...[y > -8 ? '#3a4658' : wall(x, y, z, '#232c3c')].flat());
+  }
+  for (let x = -R; x < R; x++)
+    for (let z = -R; z < R; z++) {
+      const d = hypot(x + 0.5, z + 0.5);
+      if (d > 25)
+        v.box(
+          x,
+          -4,
+          z,
+          x,
+          -3,
+          z,
+          max(abs(x + 0.5), abs(z + 0.5)) > R - 2 ? '#4a586e' : (x + z) % 4 ? '#2b3648' : '#232c3c',
+        );
+    }
+  g.add(mesh(v.geo(0.5), fine, 0));
+}
+
 /** Nine breakable things round the edge, from up to four models. Each model carries its height in units. */
-function circle(g, models, order = [0, 1, 3, 2, 0, 1, 2, 3, 1, 0], mat = fine) {
+export function circle(g, models, order = [0, 1, 3, 2, 0, 1, 2, 3, 1, 0], mat = fine) {
   const L = [];
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * PI * 2 + 0.31;
@@ -60,13 +94,13 @@ function circle(g, models, order = [0, 1, 3, 2, 0, 1, 2, 3, 1, 0], mat = fine) {
   }
   return L;
 }
-const model = (v, h) => {
+export const model = (v, h) => {
   v.g = v.geo(0.25);
   v.h = h * 0.25;
   return v;
 };
 
-function fires(g, v) {
+export function fires(g, v) {
   const geo = v.geo(0.14);
   return [...Array(6)].map((_, i) => {
     const a = ((i + 0.5) / 6) * PI * 2,
@@ -81,14 +115,14 @@ function fires(g, v) {
 }
 
 /** Legs at 17 cubes either side: the camera counts on that. */
-function arch(g, v, mat = fine) {
+export function arch(g, v, mat = fine) {
   const o = mesh(v.geo(0.25), mat);
   o.position.set(1.4, -0.75, -14.6);
   g.add(o);
   return { o, V: v, x: 1.4, z: -14.6, h: 9, up: true };
 }
 
-function drifting(g, top, side, dress) {
+export function drifting(g, top, side, dress) {
   return [...Array(7)].map((_, k) => {
     const f = new Vox(),
       R = 4 + floor(hash(k, 5) * 5);
@@ -110,7 +144,7 @@ function drifting(g, top, side, dress) {
   });
 }
 
-const backdrop = (g, v, s, x, y, z, turn = 0) => {
+export const backdrop = (g, v, s, x, y, z, turn = 0) => {
   const o = mesh(v.geo(s), vast);
   o.castShadow = o.receiveShadow = false;
   o.position.set(x, y, z);
@@ -436,15 +470,46 @@ function garden(g) {
 const Y4 = (i, k) => i % 7 == 3 + k;
 
 /**
- * name; build; sky colours as in a fighter's data.js; what falls through the air; which particles the fires burn;
+ * name; build; `skies`: its colours as in a fighter's data.js and what falls through the air, a new one each visit;
+ * which particles the fires burn;
  * floor: paving, joints, bands, rune beds, how wet it is.
  */
 export const ARENAS = {
   temple: {
     name: 'The Broken Temple',
     build: temple,
-    mood: ['#0e2140', '#9a5c5a', '#2a2442', '#e39a7e', '#ffd2a0', '#ffc79a', 4.2, '#a58fc4', '#5a3040', 1.5],
-    weather: null,
+    skies: [
+      {
+        mood: [
+          '#0e2140',
+          '#9a5c5a',
+          '#2a2442',
+          '#e39a7e',
+          '#ffd2a0',
+          '#ffc79a',
+          4.2,
+          '#a58fc4',
+          '#5a3040',
+          1.5,
+        ],
+        weather: null,
+      },
+      {
+        mood: [
+          '#04070f',
+          '#24365a',
+          '#0a1020',
+          '#3c5684',
+          '#a8c4ff',
+          '#b4ccff',
+          2.9,
+          '#5a74a8',
+          '#241c30',
+          1.4,
+        ],
+        weather: { kind: 'tide', rate: 150, from: 9, fall: -15, drift: -1.5, life: 0.7, size: 0.05 },
+      },
+    ],
     flame: 'fire',
     floor: { pave: '#4b434d', joint: '#1c161d', band: '#8d7a70', bed: '#201820', wet: 0 },
     ring: true,
@@ -452,26 +517,230 @@ export const ARENAS = {
   lake: {
     name: 'The Lake of Long Sleep',
     build: lake,
-    mood: ['#12304e', '#a8c4d8', '#4a6a86', '#dcecf4', '#f4fbff', '#eaf4ff', 4, '#a8c6e0', '#5a7488', 1.5],
-    weather: { kind: 'snow', rate: 70, from: 9, fall: -2.2, drift: 1.6, life: 4, size: 0.075 },
+    skies: [
+      {
+        mood: [
+          '#12304e',
+          '#a8c4d8',
+          '#4a6a86',
+          '#dcecf4',
+          '#f4fbff',
+          '#eaf4ff',
+          4,
+          '#a8c6e0',
+          '#5a7488',
+          1.5,
+        ],
+        weather: { kind: 'snow', rate: 70, from: 9, fall: -2.2, drift: 1.6, life: 4, size: 0.075 },
+      },
+      {
+        mood: [
+          '#030a18',
+          '#1c6a62',
+          '#08182a',
+          '#2f8f86',
+          '#9affd8',
+          '#b8ffe8',
+          2.7,
+          '#4a8a98',
+          '#1c3a48',
+          1.4,
+        ],
+        weather: { kind: 'snow', rate: 26, from: 7, fall: -0.9, drift: 0.5, life: 6, size: 0.06 },
+      },
+    ],
     flame: 'ice',
     floor: { pave: '#6f98b2', joint: '#dbe9f0', band: '#c8dce6', bed: '#27465e', wet: 0.45 },
   },
   forge: {
     name: 'The Under-Forge',
     build: forge,
-    mood: ['#120c10', '#8a2c14', '#1c1216', '#c0481c', '#ff9a48', '#ffa468', 3.7, '#a07068', '#5a2414', 1.5],
-    weather: { kind: 'ember', rate: 26, from: -1, fall: 2.2, life: 4, size: 0.05 },
+    skies: [
+      {
+        mood: [
+          '#120c10',
+          '#8a2c14',
+          '#1c1216',
+          '#c0481c',
+          '#ff9a48',
+          '#ffa468',
+          3.7,
+          '#a07068',
+          '#5a2414',
+          1.5,
+        ],
+        weather: { kind: 'ember', rate: 26, from: -1, fall: 2.2, life: 4, size: 0.05 },
+      },
+      {
+        mood: [
+          '#08090e',
+          '#3a4250',
+          '#12141a',
+          '#5a6472',
+          '#ffb070',
+          '#ffcaa0',
+          3.1,
+          '#7a8290',
+          '#3a2820',
+          1.4,
+        ],
+        weather: { kind: 'dust', rate: 60, from: 8, fall: -1.1, drift: 0.8, life: 6, size: 0.06 },
+      },
+    ],
     flame: 'fire',
     floor: { pave: '#3a3338', joint: '#120d10', band: '#6a5648', bed: '#1c1012', wet: -0.1 },
   },
   garden: {
     name: 'The Garden That Won',
     build: garden,
-    mood: ['#061a2c', '#4a8a86', '#123040', '#7ab8a4', '#fff2c0', '#ffeec4', 3.9, '#7aa0b0', '#33402e', 1.5],
-    weather: { kind: 'wind', rate: 14, from: 1.4, fall: 0.35, life: 5, size: 0.05 },
+    skies: [
+      {
+        mood: [
+          '#061a2c',
+          '#4a8a86',
+          '#123040',
+          '#7ab8a4',
+          '#fff2c0',
+          '#ffeec4',
+          3.9,
+          '#7aa0b0',
+          '#33402e',
+          1.5,
+        ],
+        weather: { kind: 'wind', rate: 14, from: 1.4, fall: 0.35, life: 5, size: 0.05 },
+      },
+      {
+        mood: [
+          '#2a3a6a',
+          '#e8a860',
+          '#4a3a4a',
+          '#f0c088',
+          '#fff0c8',
+          '#ffe2b0',
+          4.2,
+          '#b09a90',
+          '#4a3a24',
+          1.5,
+        ],
+        weather: { kind: 'gold', rate: 12, from: 6, fall: -0.7, drift: 1.2, life: 6, size: 0.06 },
+      },
+    ],
     flame: 'wind',
     floor: { pave: '#66645c', joint: '#2f5a3e', band: '#8a9080', bed: '#1c2c24', wet: 0.12, moss: '#3f7a4c' },
+  },
+  roofs: {
+    name: 'The Tallest Roof',
+    build: roofs,
+    skies: [
+      {
+        mood: [
+          '#070b1a',
+          '#4a3a5c',
+          '#0e1424',
+          '#5a5a86',
+          '#ffc0a0',
+          '#c8d0ff',
+          3,
+          '#6a7ab0',
+          '#3a2a3a',
+          1.4,
+        ],
+        weather: { kind: 'tide', rate: 190, from: 9, fall: -16, drift: -2, life: 0.65, size: 0.045 },
+      },
+      {
+        mood: [
+          '#1c2c58',
+          '#f09a78',
+          '#4a4468',
+          '#f0b8a0',
+          '#ffe0c0',
+          '#ffd0a8',
+          3.9,
+          '#9a92b8',
+          '#54404a',
+          1.4,
+        ],
+        weather: { kind: 'snow', rate: 40, from: 8, fall: -1.4, drift: 1, life: 5, size: 0.065 },
+      },
+    ],
+    flame: 'fire',
+    floor: { pave: '#3c485a', joint: '#161c28', band: '#6a5a52', bed: '#141a26', wet: 0.5 },
+  },
+  library: {
+    name: 'The Library That Rose',
+    build: library,
+    skies: [
+      {
+        mood: [
+          '#1c1016',
+          '#a8683a',
+          '#2a1a1c',
+          '#c89058',
+          '#ffe0a8',
+          '#ffcf90',
+          3.8,
+          '#a88a78',
+          '#4a2c1c',
+          1.5,
+        ],
+        weather: { kind: 'snow', rate: 16, from: 0, fall: 0.9, drift: 0.5, life: 7, size: 0.1 },
+      },
+      {
+        mood: [
+          '#050818',
+          '#2c3a78',
+          '#0c1028',
+          '#4a5a9a',
+          '#e8dcff',
+          '#c8ccff',
+          2.9,
+          '#6a70b0',
+          '#4a2c24',
+          1.4,
+        ],
+        weather: { kind: 'gold', rate: 18, from: 0, fall: 0.8, life: 6, size: 0.05 },
+      },
+    ],
+    flame: 'fire',
+    floor: { pave: '#5a3a28', joint: '#22130e', band: '#8a6a3a', bed: '#2a1812', wet: 0.08 },
+  },
+  moon: {
+    name: 'The Far Side',
+    build: moon,
+    skies: [
+      {
+        mood: [
+          '#010205',
+          '#0c1018',
+          '#1a1a22',
+          '#4a4c58',
+          '#fff4e0',
+          '#fff8ee',
+          4.4,
+          '#50587a',
+          '#30303a',
+          1.2,
+        ],
+        weather: { kind: 'dust', rate: 14, from: 0.4, fall: 0.5, life: 7, size: 0.05 },
+      },
+      {
+        mood: [
+          '#020410',
+          '#16306a',
+          '#0c1428',
+          '#3a62a8',
+          '#a8d0ff',
+          '#d0e2ff',
+          3.4,
+          '#4a6ab0',
+          '#2a2a40',
+          1.4,
+        ],
+        weather: { kind: 'dust', rate: 14, from: 0.4, fall: 0.5, life: 7, size: 0.05 },
+      },
+    ],
+    flame: 'time',
+    floor: { pave: '#8e8c98', joint: '#4a4856', band: '#1b1c26', bed: '#5c5a68', wet: -0.1 },
   },
 };
 

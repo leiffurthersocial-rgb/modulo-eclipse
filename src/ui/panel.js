@@ -110,6 +110,7 @@ const NAMES = {
   swap: 'Trading places',
   even: 'Both at once',
   trade: 'Blow for blow',
+  worlds: 'Two skies',
 };
 
 function listMoves() {

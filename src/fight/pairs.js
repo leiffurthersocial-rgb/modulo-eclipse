@@ -16,6 +16,8 @@ const NAMES = {
     ink: 'Struck Page',
     ghost: 'Dead Air',
     death: 'Last Flash',
+    beast: 'Storm Hound',
+    glass: 'Fulgurite',
   },
   shade: {
     fire: 'Black Flame',
@@ -32,6 +34,8 @@ const NAMES = {
     ink: 'Spilled Night',
     ghost: 'Haunting',
     death: 'Reaping',
+    beast: 'Wolf Hour',
+    glass: 'Black Mirror',
   },
   fire: {
     ice: 'White-out',
@@ -47,6 +51,8 @@ const NAMES = {
     ink: 'Burnt Letter',
     ghost: 'Corpse Fire',
     death: 'Pyre',
+    beast: 'Singed Fur',
+    glass: 'Blown Glass',
   },
   ice: {
     wind: 'Blizzard',
@@ -61,6 +67,8 @@ const NAMES = {
     ink: 'Cracked Glaze',
     ghost: 'Cold Spot',
     death: 'Cold Hands',
+    beast: 'Winter Pack',
+    glass: 'Thin Ice',
   },
   wind: {
     blood: 'Red Mist',
@@ -74,6 +82,8 @@ const NAMES = {
     ink: 'Scattered Pages',
     ghost: 'Whispering',
     death: 'Last Breath',
+    beast: 'Scent on the Wind',
+    glass: 'Wind Chime',
   },
   blood: {
     grav: 'Heavy Blood',
@@ -86,6 +96,8 @@ const NAMES = {
     ink: 'Signed in Red',
     ghost: 'Phantom Pain',
     death: 'Flatline',
+    beast: 'First Blood',
+    glass: 'Bloody Mary',
   },
   grav: {
     tide: 'Spring Tide',
@@ -97,6 +109,8 @@ const NAMES = {
     ink: 'Heavy Hand',
     ghost: 'Poltergeist',
     death: 'Six Feet Under',
+    beast: 'Pit Trap',
+    glass: 'Lens',
   },
   tide: {
     time: 'High Water',
@@ -107,6 +121,8 @@ const NAMES = {
     ink: 'Running Ink',
     ghost: 'Drowned Road',
     death: 'Ferry',
+    beast: 'Wolf Fish',
+    glass: 'Sea Glass',
   },
   time: {
     sun: 'High Noon',
@@ -116,6 +132,8 @@ const NAMES = {
     ink: 'Old Letter',
     ghost: 'Old Haunt',
     death: 'Appointed Hour',
+    beast: 'Long Memory',
+    glass: 'Hourglass',
   },
   sun: {
     metal: 'Mirror Steel',
@@ -124,6 +142,8 @@ const NAMES = {
     ink: 'Long Shadows',
     ghost: 'Daylight Ghost',
     death: 'Last Sunset',
+    beast: 'Dog Days',
+    glass: 'Burning Glass',
   },
   metal: {
     venom: 'Corrosion',
@@ -131,11 +151,22 @@ const NAMES = {
     ink: 'Iron Script',
     ghost: 'Hollow Armour',
     death: 'Coffin Nails',
+    beast: 'Bear Trap',
+    glass: 'Silvering',
   },
-  venom: { earth: 'Bog', ink: 'Poison Pen', ghost: 'Will-o-Wisp', death: 'Last Rites' },
-  earth: { ink: 'Rubbing', ghost: 'Restless Grave', death: 'Burial' },
-  ink: { ghost: 'Painted Ghost', death: 'Last Page' },
-  ghost: { death: 'Grave Matter' },
+  venom: {
+    earth: 'Bog',
+    ink: 'Poison Pen',
+    ghost: 'Will-o-Wisp',
+    death: 'Last Rites',
+    beast: 'Rabid',
+    glass: 'Poison Vial',
+  },
+  earth: { ink: 'Rubbing', ghost: 'Restless Grave', death: 'Burial', beast: 'Den', glass: 'Quartz' },
+  ink: { ghost: 'Painted Ghost', death: 'Last Page', beast: 'Cave Painting', glass: 'Stained Glass' },
+  ghost: { death: 'Grave Matter', beast: 'Grey Shuck', glass: 'Someone Behind You' },
+  death: { beast: 'Carrion', glass: 'Covered Mirrors' },
+  beast: { glass: 'Its Own Reflection' },
 };
 
 /** The name of the reaction, whichever order the elements come in. */

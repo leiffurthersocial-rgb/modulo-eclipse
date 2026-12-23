@@ -400,6 +400,38 @@ export const shots = {
       6,
     );
   },
+  /** From the line between two halves of the world, with one of them on either side. */
+  border(a, d, back = 9.5) {
+    const n = direction(a.pos, d.pos).multiplyScalar(a.home > 0 ? -1 : 1),
+      pan = portrait();
+    setShot(
+      (p, l, t) => {
+        l.copy(a.pos).lerp(d.pos, 0.5).y = 1.9;
+        const r = max(back, a.pos.distanceTo(d.pos) * 1.05 + 2) * pan;
+        p.set(
+          l.x - n.z * r + n.x * sin(t * 0.7) * 0.8,
+          1.7 + t * 0.12,
+          l.z + n.x * r + n.z * sin(t * 0.7) * 0.8,
+        );
+        return 50;
+      },
+      true,
+      7,
+    );
+  },
+  /** Low on the floor, looking up at the eclipse. */
+  heaven() {
+    setShot(
+      (p, l, t) => {
+        // past the gate, where nothing is in the way
+        p.set(0, 3, -15);
+        l.copy(SUN).multiplyScalar(62).add(p).x -= 7 - t * 2.4;
+        return 62 - t * 6;
+      },
+      true,
+      9,
+    );
+  },
   arrive(f) {
     const s = f === left ? 1 : -1;
     setShot(

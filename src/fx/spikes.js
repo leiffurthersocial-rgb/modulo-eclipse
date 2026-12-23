@@ -48,6 +48,7 @@ export const SPIKES = {};
   SPIKES.venom = mk('#ff9ae6', '#a02a90', '#2a1030', 1.1, 'venom');
   SPIKES.sun = mk('#fff4d0', '#ffd890', '#d89a4a', 1.6, 'sun');
   SPIKES.stone = mk('#66705f', '#454d47', '#262b28', 0.02, 'dust');
+  SPIKES.glass = mk('#fff0ff', '#a89ae0', '#2a2748', 1, 'glass');
   SPIKES.brass = mk('#fff6e0', '#a08a60', '#4a4450', 1, 'time');
 }
 

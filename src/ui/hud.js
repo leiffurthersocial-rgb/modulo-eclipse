@@ -14,13 +14,15 @@ function show(cls) {
   if (cls === 'on') callEl.timer = setTimeout(() => callEl.classList.remove('on'), 2400);
 }
 
-export function call(t, f, hold) {
+/** `small` is the line above it; without one it is the name of `f`. */
+export function call(t, f, hold, small) {
   callEl.className = 'd';
   callEl.textContent = '';
   if (!t) return clearTimeout(callEl.timer);
-  if (f && f.K && !t.includes('wins')) {
+  small ??= f?.K && !t.includes('wins') ? f.K.name : '';
+  if (small) {
     const s = document.createElement('small');
-    s.textContent = f.K.name;
+    s.textContent = small;
     callEl.append(s);
   }
   callEl.append(t);

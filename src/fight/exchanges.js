@@ -1,3 +1,4 @@
+import { worlds } from './worlds.js';
 import { COMBOS } from './combos.js';
 import { terrain } from './terrain.js';
 import { recall, wreck } from './events.js';
@@ -52,6 +53,7 @@ import { tmp } from '../core/scratch.js';
 const turned = (d) => d.hp > 0 && random() < 0.2;
 
 export const EXCHANGES = {
+  worlds,
   ...COMBOS,
   terrain,
   recall,

@@ -16,6 +16,8 @@ import dolmen from './dolmen/data.js';
 import sumi from './sumi/data.js';
 import kanna from './kanna/data.js';
 import mujo from './mujo/data.js';
+import ulva from './ulva/data.js';
+import iris from './iris/data.js';
 
 export const ROSTER = {};
 for (const f of [
@@ -35,5 +37,7 @@ for (const f of [
   sumi,
   kanna,
   mujo,
+  ulva,
+  iris,
 ])
   ROSTER[f.id] = f;

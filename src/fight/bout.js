@@ -1,3 +1,4 @@
+import { hazardous } from './terrain.js';
 import { Brain } from './brain.js';
 import { duel } from './duel.js';
 import { quarry } from '../fx/debris.js';
@@ -11,7 +12,7 @@ import { LIGHT } from '../fx/elements.js';
 import { PARTICLE, attractor, burst } from '../fx/particles.js';
 import { apart, unbind } from './unbound.js';
 import { beams } from '../fx/decals.js';
-import { call, callName, cine, endCombo, hud, tally } from '../ui/hud.js';
+import { call, callName, cine, endCombo, hud, tag, tally } from '../ui/hud.js';
 import { cam } from '../camera/director.js';
 import { clampToArena, direction, recover } from './combat.js';
 import { healFloor, pave, wave } from '../world/floor.js';
@@ -21,8 +22,10 @@ import { PI, min, rand, random, sin, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
 import { next, save, score } from './match.js';
 import { props } from './projectiles.js';
+import { history, recall, record, remember } from './rivals.js';
 import { rebuild } from '../world/destruction.js';
-import { setHome, setMood } from '../render/mood.js';
+import { setFront } from '../fx/front.js';
+import { setHome, setMood, splitSky } from '../render/mood.js';
 import { sfx } from '../audio/sfx.js';
 import { shots } from '../camera/shots.js';
 import { sim, together, tween, wait, waitUntil } from '../core/sim.js';
@@ -58,13 +61,16 @@ export function* bout(ka, kb) {
   raise(ARENAS[settings.place] ? settings.place : place[deal('arena', place.length)]);
   pave(ARENAS[arena].floor);
   quarry(ARENAS[arena].floor);
-  setHome(arena);
+  // Every place has more than one sky
+  setHome(arena, deal('sky ' + arena, ARENAS[arena].skies.length));
   rebuild();
   setDome(0);
+  setFront(null);
+  splitSky(null);
   attractor.on = 0;
   screen.hole = null;
   Object.assign(sim, { slowTo: 1, slow: 1, stop: 0, world: 1 });
-  Object.assign(screen, { split: 0, dof: 0, impact: 0, sat: 1 });
+  Object.assign(screen, { split: 0, dof: 0, impact: 0, sat: 1, shatter: 0, mirror: 0 });
   uniforms.uDark.value = uniforms.uVor.value = uniforms.uFlare.value = 0;
   setMood('home', 2);
   cine(false);
@@ -79,7 +85,15 @@ export function* bout(ka, kb) {
   yield* enter(right, 1);
   shots.face();
   document.body.classList.remove('intro');
-  call(ARENAS[arena].name, null);
+  const past = history(ka, kb),
+    met = past.a + past.b;
+  call(ARENAS[arena].name, null, 0, met ? `${left.K.name} ${past.a}, ${right.K.name} ${past.b}` : '');
+  // Whoever lost the last meeting has not forgotten it
+  if (met) {
+    const f = past.owed ? left : right;
+    f.en = min(100, f.en + 18);
+    tag(f, 'Out for revenge');
+  }
   sfx.gong();
   music(1);
   yield* wait(1);
@@ -91,6 +105,8 @@ export function* bout(ka, kb) {
       age: 0,
       ready: { special: rand(3, 6), shoot: rand(0, 2) },
     });
+  left.brain.habits = recall(ka, kb);
+  right.brain.habits = recall(kb, ka);
   const recent = [];
   // The arena is scenery. Only now and then does it take part, and then once
   let joined = random() < 0.75,
@@ -98,7 +114,9 @@ export function* bout(ka, kb) {
   while (left.hp > 0 && right.hp > 0) {
     sim.tame = false;
     endCombo();
-    let { a, d, play } = sim.force ? {} : yield* duel(left, right, { recent, place: !joined && n > 2 });
+    let { a, d, play } = sim.force
+      ? {}
+      : yield* duel(left, right, { recent, place: !joined && n > 2 && hazardous() });
     if (left.hp <= 0 || right.hp <= 0) break;
     n++;
     // The settings panel can ask for a certain move
@@ -131,7 +149,8 @@ export function* bout(ka, kb) {
         d.ults++;
         d.en = 0;
         const [x, y] = a.breath + rand(60) > d.breath + rand(60) ? [a, d] : [d, a];
-        yield* EXCHANGES.beams(x, y, { over: true });
+        if (deal('both', 2)) yield* EXCHANGES.beams(x, y, { over: true });
+        else yield* EXCHANGES.worlds(x, y);
       } else {
         const list = KITS[a.c].ultimates;
         yield* list[(order?.i ?? deal(a.c + ' ultimate', list.length)) % list.length](a, d);
@@ -246,6 +265,9 @@ function* finish(w) {
   w.pose('win', 90);
   w.face(vec3(w.pos.x + (cam.side || 1) * 0, 0, w.pos.z + 5));
   setMood(w.c, 1.2);
+  record(w.c, l.c);
+  remember(w.c, l.c, w.brain.habits);
+  remember(l.c, w.c, l.brain.habits);
   score[w === left ? 0 : 1]++;
   tally();
   shots.victor(w);

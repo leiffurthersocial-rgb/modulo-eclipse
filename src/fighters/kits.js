@@ -16,6 +16,8 @@ import { kit as dolmen } from './dolmen/kit.js';
 import { kit as sumi } from './sumi/kit.js';
 import { kit as kanna } from './kanna/kit.js';
 import { kit as mujo } from './mujo/kit.js';
+import { kit as ulva } from './ulva/kit.js';
+import { kit as iris } from './iris/kit.js';
 
 export const KITS = {
   volt: raika,
@@ -34,4 +36,6 @@ export const KITS = {
   ink: sumi,
   ghost: kanna,
   death: mujo,
+  beast: ulva,
+  glass: iris,
 };

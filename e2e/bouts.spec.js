@@ -17,6 +17,8 @@ const IDS = [
   'ink',
   'ghost',
   'death',
+  'beast',
+  'glass',
 ];
 
 async function open(page, query = '?manual') {

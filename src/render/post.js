@@ -94,13 +94,25 @@ const finalUniforms = {
   ctr: { value: new THREE.Vector2(0.5, 0.5) },
   sat: { value: 1 },
   ho: { value: new THREE.Vector4() },
+  // xy where the cracks come from, z how many, w mirrored
+  cr: { value: new THREE.Vector4() },
 };
 
 const mFin = fs(
   finalUniforms,
-  `uniform sampler2D t,b,s,x,d;uniform vec2 px,ctr;uniform vec4 R[4],pr,ho;uniform float asp,uT,ca,rad,imp,spl,wh,dof,fz,sat;uniform vec3 impC,whC;${GLSL_NOISE}${GLSL_SANE}
+  `uniform sampler2D t,b,s,x,d;uniform vec2 px,ctr;uniform vec4 R[4],pr,ho,cr;uniform float asp,uT,ca,rad,imp,spl,wh,dof,fz,sat;uniform vec3 impC,whC;${GLSL_NOISE}${GLSL_SANE}
+// Splinters: which one this is (xy) and how close to its edge (z)
+vec3 splinter(vec2 q){vec2 g=floor(q),f=fract(q),id=g,m=vec2(0.);float a=9.,e=9.;
+ for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 o=vec2(float(i),float(j)),k=g+o,w=o+vec2(h2(k),h2(k+7.3))*.9+.05-f;float l=dot(w,w);if(l<a){a=l;id=k;m=w;}}
+ // straight cracks: the distance to the line halfway between two centres
+ for(int i=-2;i<3;i++)for(int j=-2;j<3;j++){vec2 o=vec2(float(i),float(j)),k=g+o,w=o+vec2(h2(k),h2(k+7.3))*.9+.05-f,r=w-m;float l=length(r);if(l>.01)e=min(e,dot(.5*(m+w),r/l));}
+ return vec3(id,e);}
 vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
-void main(){vec2 p=u;
+void main(){vec2 p=u;if(cr.w>0.)p.x=1.-p.x;
+ float ck=0.;if(cr.z>0.){vec2 q=(u-cr.xy)*vec2(asp,1.);float l=length(q);vec3 v=splinter(q*vec2(2.6,3.4)+20.);
+  // the cracks run outwards, so the rim of the picture is the last to go
+  float on=smoothstep(cr.z*2.1,cr.z*1.5,l+h2(v.xy)*.25);vec2 k=vec2(h2(v.xy+3.),h2(v.xy+5.))-.5;p+=k*on*(.035+.09*cr.z)+vec2(0.,on*max(cr.z-1.,0.)*(.6+h2(v.xy)));
+  ck=on*(1.-smoothstep(.006,.02,v.z))+on*(h2(v.xy+9.)-.5)*.16;}
  if(spl>0.){vec2 q=(p-.5)*vec2(asp,1.);float sd=sign(q.y-q.x*.32);p+=vec2(.95,.3)*sd*spl*.05;}
  for(int i=0;i<4;i++){vec2 q=(p-R[i].xy)*vec2(asp,1.);float l=length(q),k=l-R[i].z;p-=normalize(q+1e-5)/vec2(asp,1.)*R[i].w*exp(-k*k*260.);}
  if(ho.w>0.){vec2 q=(p-ho.xy)*vec2(asp,1.);float l=length(q)+1e-4;p-=q/l/vec2(asp,1.)*ho.w*ho.z*ho.z/max(l,ho.z*.75)*smoothstep(ho.z*6.,ho.z,l);}
@@ -120,6 +132,7 @@ void main(){vec2 p=u;
  c=mix(c,c*c*(3.-2.*c),.35);
  float vg=dot(u-.5,u-.5);c*=1.-vg*.75;c+=(h2(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022;
  if(spl>0.){vec2 q=(u-.5)*vec2(asp,1.);float k=abs(q.y-q.x*.32);c+=vec3(.9,.7,1.)*smoothstep(.006*spl+.001,0.,k)*2.;}
+ if(ck!=0.)c=ck>.1?mix(c,vec3(.93,.86,1.),min(ck,1.)*.8):c*(1.+ck*2.);
  if(imp>0.){float a=atan((u.y-ctr.y),(u.x-ctr.x)*asp),r=length((u-ctr)*vec2(asp,1.));float ln=step(.62,n2(vec2(a*26.,floor(uT*24.)*7.)))*smoothstep(.22,.6,r);float k=step(.42,max(c.r,max(c.g,c.b)))*(1.-ln);k=imp>.5?1.-k:k;c=mix(vec3(.03,.01,.04),impC,k);}
  gl_FragColor=vec4(c,1.);}`,
 );
@@ -263,6 +276,7 @@ export function draw(look) {
   finalUniforms.imp.value = screen.impact > 0 ? (screen.impact > 0.05 ? 1 : 0.3) : 0;
   finalUniforms.impC.value.copy(screen.impactC);
   finalUniforms.spl.value = screen.split;
+  finalUniforms.cr.value.set(screen.crack.x, screen.crack.y, screen.shatter, screen.mirror);
   finalUniforms.sat.value = screen.sat;
   finalUniforms.wh.value = screen.white;
   finalUniforms.whC.value.copy(screen.whiteC);
