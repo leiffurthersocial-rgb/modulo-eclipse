@@ -245,6 +245,7 @@ test('an arena can be chosen, and the menu hidden', async ({ page }) => {
   }
   await page.locator('#hide').click({ timeout: 30_000 });
   await expect(page.locator('#dock')).toBeHidden();
+  await expect(page.locator('#menu')).not.toBeFocused();
   await page.locator('#menu').click({ timeout: 30_000 });
   await expect(page.locator('#dock')).toBeVisible();
   await page.keyboard.press('m');

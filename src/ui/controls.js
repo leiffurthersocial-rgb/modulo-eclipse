@@ -67,13 +67,15 @@ $('#place').onchange = (e) => {
 };
 
 /** Nothing but the fight and the bars. A small button in the corner, or M, brings the rest back. */
-const hideMenu = (v) => {
+const hideMenu = (v, keys) => {
   $('#dock').hidden = v;
   $('#menu').hidden = !v;
-  $(v ? '#menu' : '#hide').focus({ preventScroll: true });
+  // Only for the keyboard: after a tap the focus would keep the small button from fading
+  if (keys) $(v ? '#menu' : '#hide').focus({ preventScroll: true });
 };
-$('#hide').onclick = () => hideMenu(true);
-$('#menu').onclick = () => hideMenu(false);
+// A click made with a key has no click count
+$('#hide').onclick = (e) => hideMenu(true, !e.detail);
+$('#menu').onclick = (e) => hideMenu(false, !e.detail);
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select')) return;
   if (e.key.toLowerCase() === 'm') hideMenu(!$('#dock').hidden);
