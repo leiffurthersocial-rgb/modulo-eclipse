@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POSE } from '../src/fight/poses.js';
+import { POSE, STRIKES } from '../src/fight/poses.js';
 import { reactionName } from '../src/fight/pairs.js';
 import { ROSTER } from '../src/fighters/roster.js';
 
@@ -21,6 +21,7 @@ describe('roster', () => {
     for (const stop of f.particle.ramp) expect(stop).toHaveLength(3);
     expect(['orb', 'javelin', 'crescent', 'blade', 'hand']).toContain(f.projectile.shape);
     expect(f.combo).toHaveLength(5);
+    for (const blow of f.combo) expect(STRIKES, blow).toHaveProperty(blow);
     expect(['cells', 'flow', 'rings', 'facets', 'strands', 'dial']).toContain(f.ward);
     expect(f.weather.rate).toBeGreaterThan(0);
     // 8 rows of 8, drawn as the picker icon

@@ -1,3 +1,4 @@
+import { REACT, STRIKES } from './poses.js';
 import { settings } from '../core/settings.js';
 import { afterimage } from '../fx/afterimage.js';
 import { plate } from '../fx/ward.js';
@@ -233,26 +234,6 @@ export function* recover(d) {
 }
 
 // Where a blow lands decides how the body answers
-export const REACT = {
-  jab: ['hit', 'hitUp'],
-  cross: ['hit', 'hit2'],
-  upper: ['hitUp'],
-  kick: ['gut'],
-  sl: ['hit', 'gut'],
-  sl2: ['hit2', 'hit'],
-  slam: ['hit2'],
-};
-
-export const STRIKES = {
-  jab: ['windR', 'jab', 0.07],
-  cross: ['windR', 'cross', 0.1],
-  upper: ['upW', 'upper', 0.12],
-  kick: ['kickW', 'kick', 0.11],
-  sl: ['slW', 'sl', 0.1],
-  sl2: ['sl2W', 'sl2', 0.1],
-  slam: ['slamW', 'slam', 0.16],
-};
-
 export function* strike(a, d, st, o = {}) {
   const [w, s, t] = STRIKES[st];
   // A big blow is seen coming, steps in and swings on past the target. Quick ones stay quick

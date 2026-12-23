@@ -116,3 +116,25 @@ Object.assign(POSE, {
   ),
   bow: pose([30, 0, 0], [20, 0, 0], [-40, -30, 10], -100, [24, 0, 30], -20, [0, 6], 4, [-8, 6], 10),
 });
+
+// How somebody takes each blow, and how each blow goes: wind-up, swing, seconds in between.
+// Only these can stand in a fighter's `combo`
+export const REACT = {
+  jab: ['hit', 'hitUp'],
+  cross: ['hit', 'hit2'],
+  upper: ['hitUp'],
+  kick: ['gut'],
+  sl: ['hit', 'gut'],
+  sl2: ['hit2', 'hit'],
+  slam: ['hit2'],
+};
+
+export const STRIKES = {
+  jab: ['windR', 'jab', 0.07],
+  cross: ['windR', 'cross', 0.1],
+  upper: ['upW', 'upper', 0.12],
+  kick: ['kickW', 'kick', 0.11],
+  sl: ['slW', 'sl', 0.1],
+  sl2: ['sl2W', 'sl2', 0.1],
+  slam: ['slamW', 'slam', 0.16],
+};

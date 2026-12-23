@@ -1,6 +1,6 @@
 # Modulo Eclipse
 
-A voxel fighting spectacle that runs itself in the browser. Pick two of sixteen elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
+A voxel fighting spectacle that runs itself in the browser. Pick two of eighteen elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
 
 ![Mujo weighs Raika's life against a candle](docs/media/scales.jpg)
 
@@ -49,13 +49,19 @@ Combos, specials and ultimates start only from an opening somebody earned, and a
 | Dolmen  | Earth     | A walking grave with eyes in the doorway, raises walls                                  | Old Stones, The Floor Is Mine, The Hill Has Hands                            |
 | Sumi    | Ink       | Paints strokes that cut and tigers that bite                                            | Domain: The Blank Page, "One Breath, One Circle", Read It to the End         |
 | Kanna   | Ghost     | A burial robe with a lantern, borrows other bodies                                      | The Ones Before You, Domain: Night Procession, The Hungry One                |
+| Ulva    | Beast     | A huntress in a wolf's skin, who hunts with a real one                                  | The Long Hunt, Even the Sun, What Was Under the Skin                         |
+| Iris    | Glass     | A mirror for a face. Steps through panes and uses your own moves against you            | Domain: Everyone Here Is You, "You, But Better", The Last Picture            |
 | Mujo    | Death     | A shinigami whose shoulders are an altar of candles, with shears for the thread of life | Domain: The Room of Candles, Everything Has an End, "Weighed, and Wanting"   |
 
 **Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
 
 Everyone also has three specials. Fighters parry, slip, deflect shots, raise shields and grapple, and each pair of elements reacts in its own way when beams collide.
 
-Every bout is dealt one of four arenas: a broken temple, a frozen lake, a forge under a volcano and an overgrown garden. Arenas are mostly scenery. In about one bout in four something happens there, once: pillars fall, ice breaks, vents erupt or vines grab. Each heavy hit fills a fighter's yellow stagger bar; when it is full, they can be executed. Everyone has an execution of their own.
+When both have an ultimate ready at the same moment, neither waits: either two beams meet, or two skies do, and the arena is split between them until one gives way.
+
+Fighters remember each other. The game keeps the score of every pairing, whoever lost the last meeting comes back angrier, and both start with some of what they learned last time.
+
+Every bout is dealt one of seven arenas, each with two skies: a broken temple, a frozen lake, a forge under a volcano, an overgrown garden, the tallest roof of a city, a library that let go of the ground, and the far side of a broken moon. Arenas are mostly scenery. In some bouts something happens there, once: pillars fall, ice breaks, vents erupt or vines grab. Each heavy hit fills a fighter's yellow stagger bar; when it is full, they can be executed. Everyone has an execution of their own.
 
 ## Run it
 

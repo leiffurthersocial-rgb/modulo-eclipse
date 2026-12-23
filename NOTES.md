@@ -9,6 +9,7 @@ Decisions and preferences worth remembering between sessions. How the code works
 - Favourite designs are the first five: Raika, Vesper, Kiln, Sival, Suzu. What they share: a dark, quiet body, one glowing hue, one emblem, glowing eyes and an outline nobody else has.
 - Everything looks made of cubes, the interface included.
 - Small text during fights.
+- A tournament, but not yet.
 - Inspiration from anime (Jujutsu Kaisen, Naruto, Demon Slayer), God of War and Minecraft Dungeons. Original characters, never copies.
 
 ## Tried and removed. Do not bring back
@@ -19,6 +20,6 @@ Decisions and preferences worth remembering between sessions. How the code works
 - Arena giants, both the ones that woke up and the statues behind the arena. The arena is scenery and rarely takes part.
 - Beaten fighters standing up again before they fade.
 
-## Never checked on a real device
+## Checked on a real device
 
-Frame rate and sound. All testing so far was without a graphics card or speakers.
+Runs smoothly on the owner's iPhone with ultra effects and full resolution. Sound has not been judged yet, and testing happens without a graphics card or speakers.

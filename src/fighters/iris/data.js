@@ -34,7 +34,7 @@ export default {
   },
   rough: 0.16,
   bounce: { rate: 1.1, depth: 0.02 },
-  combo: ['sl', 'sl2', 'spin', 'cross', 'slam'],
+  combo: ['sl', 'sl2', 'kick', 'cross', 'slam'],
   projectile: { shape: 'blade', size: 0.9, speed: 30, glow: 1 },
   // Colour over life, bright to spent, in HDR. It comes apart into the colours it was made of
   particle: {

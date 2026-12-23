@@ -5,18 +5,8 @@ import { PI, abs, clamp, hypot, max, min, pick, rand, random, smooth, vec3 } fro
 import { settings } from '../core/settings.js';
 import { run, sim, tween, wait } from '../core/sim.js';
 import { COST, PLANS } from './brain.js';
-import {
-  REACT,
-  STRIKES,
-  clampToArena,
-  dash,
-  direction,
-  hit,
-  parried,
-  recover,
-  slash,
-  strikeSpot,
-} from './combat.js';
+import { clampToArena, dash, direction, hit, parried, recover, slash, strikeSpot } from './combat.js';
+import { REACT, STRIKES } from './poses.js';
 import { shot } from './projectiles.js';
 import { afterimage } from '../fx/afterimage.js';
 import { blast } from '../fx/blast.js';
