@@ -2,7 +2,13 @@
 
 A voxel fighting spectacle that runs itself in the browser. Pick two of eighteen elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
 
-![Mujo weighs Raika's life against a candle](docs/media/scales.jpg)
+![Two skies in one arena: Vesper's night against Aurel's noon](docs/media/two-skies.jpg)
+
+| ![Ulva's Even the Sun](docs/media/even-the-sun.jpg) | ![Iris cracks the picture itself](docs/media/last-picture.jpg) |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+
+| ![Mujo weighs Raika's life against a candle](docs/media/scales.jpg) | ![Kiln and Sival split the far side of the moon](docs/media/far-side.jpg) |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 
 | ![Kanna's The Hungry One climbs out of the floor](docs/media/hungry-one.jpg) | ![Aurel's Endless Noon](docs/media/endless-noon.jpg) | ![Nerin's Everything Runs Down](docs/media/whirlpool.jpg) |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
