@@ -85,6 +85,12 @@ const act = (label, f) => el('button', { type: 'button', textContent: label, onc
 const part = (title, ...kids) => el('section', {}, el('h2', { textContent: title }), ...kids);
 const percent = (v) => Math.round(v * 100) + '%';
 
+$('#place').append(
+  ...[['turn', 'Any arena'], ...Object.entries(ARENAS).map(([k, q]) => [k, q.name])].map(([v, t]) =>
+    el('option', { value: v, textContent: t }),
+  ),
+);
+
 let textScale = 1;
 let bare = false;
 
@@ -94,6 +100,14 @@ export const setSpeed = (v) => {
   sync('speed');
 };
 const sync = (id) => rows.find((r) => r.id === id)?.sync();
+
+/** Changes a setting from outside the panel, and remembers it like one changed inside. */
+export function choosePlace(v) {
+  const r = rows.find((q) => q.id === 'place');
+  r.set(v);
+  r.mine = true;
+  store();
+}
 
 // The move picker lists whatever the chosen side can do
 const side = el('select', { id: 'move-side' });
@@ -217,6 +231,7 @@ panel.append(
     ),
     choose([['turn', 'A new one each fight'], ...Object.entries(ARENAS).map(([k, q]) => [k, q.name])], {
       ...flag('place'),
+      set: (v) => ($('#place').value = settings.place = ARENAS[v] ? v : 'turn'),
       label: 'Next arena',
     }),
     slide(0.4, 2, 0.05, {

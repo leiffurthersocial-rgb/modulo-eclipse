@@ -224,6 +224,36 @@ test('the page runs on its own and every control works', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('an arena can be chosen, and the menu hidden', async ({ page }) => {
+  const errors = await open(page);
+  for (const [k, name] of [
+    ['moon', 'The Far Side'],
+    ['forge', 'The Under-Forge'],
+  ]) {
+    await page.locator('#place').selectOption(k);
+    const said = await page.evaluate(() => {
+      const { tick } = window.eclipse,
+        call = document.querySelector('#call'),
+        L = new Set();
+      for (let t = 0; t < 4; t += 0.02) {
+        tick(0.02);
+        L.add(call.textContent);
+      }
+      return [...L];
+    });
+    expect(said.some((t) => t.includes(name))).toBe(true);
+  }
+  await page.locator('#hide').click({ timeout: 30_000 });
+  await expect(page.locator('#dock')).toBeHidden();
+  await page.locator('#menu').click({ timeout: 30_000 });
+  await expect(page.locator('#dock')).toBeVisible();
+  await page.keyboard.press('m');
+  await expect(page.locator('#dock')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#place')).toHaveValue('forge');
+  expect(errors).toEqual([]);
+});
+
 test('the beaten fighter stays down until they fade', async ({ page }) => {
   const errors = await open(page);
   for (const [n, id] of IDS.entries())

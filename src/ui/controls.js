@@ -6,7 +6,7 @@ import { camera, canvas } from '../render/renderer.js';
 import { score, sel, start } from '../fight/match.js';
 import { setSound } from '../audio/synth.js';
 import { settings } from '../core/settings.js';
-import { setPaused, setSpeed } from './panel.js';
+import { choosePlace, setPaused, setSpeed } from './panel.js';
 import { tally } from './hud.js';
 import { glyph } from './glyph.js';
 
@@ -58,6 +58,26 @@ $('#go').onclick = () => {
   tally();
   start();
 };
+
+// The same as picking a fighter: it begins there and then
+$('#place').onchange = (e) => {
+  choosePlace(e.target.value);
+  setPaused(false);
+  start();
+};
+
+/** Nothing but the fight and the bars. A small button in the corner, or M, brings the rest back. */
+const hideMenu = (v) => {
+  $('#dock').hidden = v;
+  $('#menu').hidden = !v;
+  $(v ? '#menu' : '#hide').focus({ preventScroll: true });
+};
+$('#hide').onclick = () => hideMenu(true);
+$('#menu').onclick = () => hideMenu(false);
+addEventListener('keydown', (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select')) return;
+  if (e.key.toLowerCase() === 'm') hideMenu(!$('#dock').hidden);
+});
 
 const toggle = (id, f) => {
   const b = $(id);

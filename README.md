@@ -59,7 +59,7 @@ Combos, specials and ultimates start only from an opening somebody earned, and a
 | Iris    | Glass     | A mirror for a face. Steps through panes and uses your own moves against you            | Domain: Everyone Here Is You, "You, But Better", The Last Picture            |
 | Mujo    | Death     | A shinigami whose shoulders are an altar of candles, with shears for the thread of life | Domain: The Room of Candles, Everything Has an End, "Weighed, and Wanting"   |
 
-**Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
+The bar at the bottom picks fighters and the arena. **Hide menu** or M leaves only the fight; the small **Menu** button or M brings the bar back. **Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
 
 Everyone also has three specials. Fighters parry, slip, deflect shots, raise shields and grapple, and each pair of elements reacts in its own way when beams collide.
 
