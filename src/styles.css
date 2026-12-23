@@ -404,7 +404,7 @@ body.idle #dock:not(:focus-within) {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  flex: 0 1 380px;
+  flex: 0 1 428px;
 }
 #p1 {
   justify-content: flex-end;
@@ -501,7 +501,7 @@ body.idle #dock:not(:focus-within) {
 }
 @media (min-width: 761px) and (max-width: 1240px) {
   .pick {
-    flex: 0 1 312px;
+    flex: 0 1 343px;
   }
   .pick button {
     width: 34px;
@@ -520,7 +520,8 @@ body.idle #dock:not(:focus-within) {
     flex: 1 1 0;
     max-width: 188px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
   }
   #p1 {
     margin-left: auto;
@@ -536,6 +537,30 @@ body.idle #dock:not(:focus-within) {
   }
   .pick {
     gap: 3px;
+  }
+}
+/* A phone on its side: everything in three rows */
+@media (max-height: 480px) and (min-width: 640px) {
+  #dock {
+    padding: 24px 8px 6px;
+    gap: 6px 10px;
+  }
+  .pick {
+    flex: 0 1 304px;
+  }
+  .pick button {
+    width: 30px;
+    height: 30px;
+  }
+  .mid {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .mid button {
+    height: 34px;
+    padding: 0 9px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 }
 body.paused :is(#hud, #call, #hud *) {
