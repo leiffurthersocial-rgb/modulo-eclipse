@@ -2,7 +2,7 @@ import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, abs, atan2, cos, floor, max, pick, rand, random, sin, smooth, vec3 } from '../../core/math.js';
 import { settings } from '../../core/settings.js';
-import { sim, tween, wait } from '../../core/sim.js';
+import { run, sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, dash, direction, evade, hit, strike } from '../../fight/combat.js';
 import { bladeGeo, projectileMaterial, thing } from '../../fight/projectiles.js';
 import { borrow, pane, paneMat, reflect, shards, unreflect, smash } from './panes.js';
@@ -225,17 +225,21 @@ export const kit = {
   *execution(a, d, last) {
     const n = direction(a.pos, d.pos),
       side = vec3(-n.z, 0, n.x),
-      at = d.pos.clone().addScaledVector(side, 1.7),
-      o = pane(at.clone().addScaledVector(side, 0.35), d.pos, 1.05);
-    shots.grim(a, d);
+      gap = max(2.7, d.wide * 2 + 1.3),
+      at = d.pos.clone().addScaledVector(side, gap),
+      from = at.clone().addScaledVector(n, -(1.4 + d.wide)),
+      // halfway, the way a mirror would have it
+      o = pane(d.pos.clone().addScaledVector(side, gap / 2), d.pos, 1.05);
+    // the real one on one side of the glass, the other one and her on the far side of it
+    shots.tableau([d.pos, at, from], side.clone().negate(), 6.2 + gap * 0.4);
     d.pose('kneel', 400);
-    d.face(at);
     sfx.chime(500);
     yield* tween(0.35, (t) => (o.scale.y = 1.05 * max(0.02, t)));
-    const G = reflect(d, at, d.pos);
-    G.dis(0.2, 'glass');
+    const G = reflect(d, at, from);
+    d.face(d.pos.clone().sub(n));
     G.pose('kneel').snap();
-    yield* dash(a, at.clone().addScaledVector(n, -1.7), { look: at });
+    run(tween(0.2, (t) => G.dis(0.9 * (1 - t), 'glass')));
+    yield* dash(a, from, { look: at });
     a.pose('slW', 500);
     yield* wait(0.32);
     a.pose('sl', 2600);

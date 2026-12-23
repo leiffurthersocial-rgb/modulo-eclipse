@@ -14,7 +14,6 @@ export const screen = {
   impact: 0,
   impactC: color('#fff'),
   split: 0,
-  splitTo: 0,
   // The picture itself: how badly it is cracked, where from, and whether it is the wrong way round
   shatter: 0,
   crack: new Vector2(0.5, 0.5),

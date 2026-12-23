@@ -14,19 +14,19 @@ function show(cls) {
   if (cls === 'on') callEl.timer = setTimeout(() => callEl.classList.remove('on'), 2400);
 }
 
-/** `small` is the line above it; without one it is the name of `f`. */
+/** `small` is the line above it; without one it is the name of `f`, or whoever `f.credit` says is behind it. */
 export function call(t, f, hold, small) {
   callEl.className = 'd';
   callEl.textContent = '';
   if (!t) return clearTimeout(callEl.timer);
-  small ??= f?.K && !t.includes('wins') ? f.K.name : '';
+  small ??= f?.K && !t.includes('wins') ? (f.credit?.name ?? f.K.name) : '';
   if (small) {
     const s = document.createElement('small');
     s.textContent = small;
     callEl.append(s);
   }
   callEl.append(t);
-  callEl.style.setProperty('--c', f ? f.K.color : '#f6ebdf');
+  callEl.style.setProperty('--c', f ? (f.credit?.color ?? f.K.color) : '#f6ebdf');
   void callEl.offsetWidth;
   show(t.includes('wins') ? 'hold' : 'on');
 }

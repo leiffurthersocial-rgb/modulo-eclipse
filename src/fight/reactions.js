@@ -13,11 +13,12 @@ import { run, sim, tween, wait } from '../core/sim.js';
 import { spike } from '../fx/spikes.js';
 import { twister } from '../fx/twister.js';
 
-export function react(a, b, p) {
+/** `quiet` leaves the name out, for when something else is being announced. */
+export function react(a, b, p, quiet) {
   const n = reactionName(a, b);
   if (!n) return;
   const has = (x) => a == x || b == x;
-  call(n, null);
+  if (!quiet) call(n, null);
   const c = vec3(p.x, 0, p.z);
   run(
     (function* () {

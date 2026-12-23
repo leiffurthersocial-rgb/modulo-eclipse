@@ -1,12 +1,14 @@
+import { settings } from '../../core/settings.js';
+import { camera } from '../../render/renderer.js';
 import { sfx } from '../../audio/sfx.js';
 import { sound } from '../../audio/synth.js';
 import { setShot } from '../../camera/director.js';
 import { shots } from '../../camera/shots.js';
-import { PI, cos, max, min, pick, rand, sin, smooth, vec3 } from '../../core/math.js';
+import { PI, clamp, cos, max, min, pick, rand, sin, smooth, vec3 } from '../../core/math.js';
 import { run, sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, direction, hit, strikeSpot } from '../../fight/combat.js';
 import { descend, domain, launch, ruin, summon, undomain } from '../../fight/finale.js';
-import { borrow, pane, reflect, shards, unreflect, smash } from './panes.js';
+import { borrow, pane, paneMat, reflect, shards, smash, unreflect } from './panes.js';
 import { afterimage } from '../../fx/afterimage.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE } from '../../fx/particles.js';
@@ -44,6 +46,7 @@ export function* everyoneIsYou(a, d) {
     return q;
   });
   P.forEach((o) => (o.scale.y = 0.02));
+  paneMat.u.uGlow.value = 2.4;
   sfx.chime(660);
   yield* tween(0.6, (t) => P.forEach((o, i) => (o.scale.y = 1.25 * max(0.02, min(1, t * 1.6 - i * 0.08)))));
   // they do what you do
@@ -131,6 +134,7 @@ export function* everyoneIsYou(a, d) {
   a.pose('sl', 2800);
   run(undomain(a));
   P.forEach((q) => smash(q, 20));
+  paneMat.u.uGlow.value = 1;
   const m = direction(a.pos, d.pos);
   ruin(a, d, d.pos.clone(), 156, { frame: '#fff0ff', flash: 0.7 });
   shards(d.chest(), 120, 13, m);
@@ -161,12 +165,20 @@ export function* theLastPicture(a, d) {
   a.pos.copy(clampToArena(d.pos.clone().addScaledVector(n, -4.6), 9));
   d.pose('guard', 300);
   d.face(a.pos);
-  const eye = a.pos.clone().add(vec3(-n.z * 3.1, 1.55 * (a.tall / 2.1), n.x * 3.1));
+  const q = a.tall / 2.1,
+    tall = camera.aspect < 0.9,
+    side = vec3(-n.z, 0, n.x),
+    eye = a.pos
+      .clone()
+      .addScaledVector(n, tall ? -3.2 : -2.3)
+      .addScaledVector(side, tall ? 0.7 : 1.7)
+      .setY(1.5 * q);
+  // close enough to touch, with the other one small behind her shoulder
   setShot(
     (p, l, t) => {
-      p.copy(eye).add(vec3(0, 0, 0));
-      l.copy(a.pos).addScaledVector(n, 0.5).y = 1.62 * (a.tall / 2.1);
-      return 44 - min(1, t) * 6;
+      p.copy(eye);
+      l.copy(a.pos).addScaledVector(side, tall ? -0.25 : -0.7).y = 1.45 * q;
+      return (tall ? 56 : 48) - min(1, t) * 4;
     },
     true,
     9,
@@ -178,13 +190,14 @@ export function* theLastPicture(a, d) {
   sound.music = 0;
   yield* wait(0.55);
   for (let i = 0; i < 3; i++) {
-    a.pose('windR', 400);
-    yield* wait(0.16);
-    a.pose('cast', 1600);
+    a.pose('tapW', 400);
+    yield* wait(0.17);
+    a.pose('tap', 1800);
     yield* wait(0.09);
     // tap
     screen.shatter = 0.16 + i * 0.17;
-    screen.crack.set(0.5 + rand(-0.04, 0.04), 0.55);
+    const hand = a.at(a.handL).project(camera);
+    screen.crack.set(clamp(hand.x / 2 + 0.5, 0.2, 0.8), clamp(hand.y / 2 + 0.5, 0.2, 0.8));
     sfx.glass(0.5 + i * 0.35);
     shake(0.2 + i * 0.12);
     // and whatever is in the picture feels it
@@ -217,11 +230,11 @@ export function* theLastPicture(a, d) {
     // every cut goes through the picture as well
     screen.shatter = 0.62 + i * 0.1;
     screen.crack.set(0.5 + rand(-0.12, 0.12), 0.5 + rand(-0.1, 0.1));
-    screen.splitTo = 0.8;
+    const wide = settings.calm ? 0.2 : 0.6;
+    run(tween(0.18, (t) => (screen.split = wide * (1 - t))));
     sfx.slice();
     hit(a, d, { dmg: 17, pow: 1, react: ['hit', 'hit2', 'open'] });
     yield* wait(0.1);
-    screen.splitTo = 0;
   }
   // hold still
   a.pos.copy(clampToArena(p, 8));

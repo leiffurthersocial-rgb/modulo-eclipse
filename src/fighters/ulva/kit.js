@@ -121,11 +121,8 @@ export const kit = {
     run(tween(0.4, (t) => w.fade(1 - t)));
     yield* lope(w, f.pos, 0.95);
     w.o.rotation.y = f.yaw;
-    howl(1);
-    yield* tween(0.55, (t) => {
-      w.howl(t);
-      if (random() < 0.3) ring(w.mouth(), 2.6, 'beast', 0.4, false);
-    });
+    howl(1, w);
+    yield* tween(0.6, (t) => w.howl(t));
     w.shed(70, 3);
     f.vis(true).pose('crouch').snap();
     f.dis(0.95, 'beast');
@@ -287,8 +284,8 @@ export const kit = {
       const n = direction(a.pos, d.pos);
       yield* tween(0.75, (t, e) => {
         const p = a.at(a.b.hd).addScaledVector(n, 0.4);
-        if (floor(e * 11) != floor((e - sim.dt) * 11)) {
-          ring(p, 3 + t * 3, 'beast', 0.4, false);
+        if (floor(e * 5) != floor((e - sim.dt) * 5)) {
+          ring(p.clone().addScaledVector(n, 1.4), 2 + t * 3, 'beast', 0.35, false);
           warp(p, 0.8, 2);
           wave(a.pos, 0.25, 12);
         }
@@ -342,16 +339,17 @@ export const kit = {
 
   // It sits down in front of them and waits for her to say the word
   *execution(a, d, last) {
-    shots.grim(a, d);
     const w = pack[0],
       n = direction(a.pos, d.pos),
-      b = d.pos.clone().addScaledVector(n, 2.3);
+      b = d.pos.clone().addScaledVector(n, 2 + d.wide);
+    // all three of them: her, the one on one knee, and what is waiting behind
+    shots.tableau([a.pos, d.pos, b], n, 6.6 + d.wide);
     a.pose('taunt', 260);
     w.show(b, d.pos).fade(1);
     d.pose('kneel', 400);
     sfx.heart(1);
     yield* tween(0.75, (t) => {
-      w.stand(sim.time).fade(max(0, 1 - t * 1.6));
+      w.sit(sim.time).fade(max(0, 1 - t * 1.6));
       w.jaw.rotation.x = 0.15 + t * 0.3;
       glow(w.mouth(), 0.4 + t, 'beast', 0.4);
     });

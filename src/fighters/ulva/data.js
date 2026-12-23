@@ -17,7 +17,7 @@ export default {
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.06,
   leg: 17,
-  rim: '#5a6010',
+  rim: '#8a9418',
   gut: ['#d0301c', 1.2],
   alt: '#d89a80',
   rig: {

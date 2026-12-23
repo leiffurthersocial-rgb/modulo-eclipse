@@ -1,14 +1,14 @@
-import { cam } from '../../camera/director.js';
+import { cam, portrait, setShot } from '../../camera/director.js';
 import { sfx } from '../../audio/sfx.js';
 import { sound } from '../../audio/synth.js';
 import { shots } from '../../camera/shots.js';
-import { PI, atan2, cos, max, min, rand, random, sin, smooth, vec3 } from '../../core/math.js';
+import { PI, atan2, cos, lerp, max, min, rand, sin, smooth, vec3 } from '../../core/math.js';
 import { run, sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, direction, hit, strikeSpot } from '../../fight/combat.js';
 import { descend, launch, ruin, summon } from '../../fight/finale.js';
 import { howl, lope, pack, pounce } from './wolf.js';
 import { afterimage } from '../../fx/afterimage.js';
-import { arc, beam, beams, ring } from '../../fx/decals.js';
+import { arc, beam, beams } from '../../fx/decals.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE, burst } from '../../fx/particles.js';
 import { setMood } from '../../render/mood.js';
@@ -273,12 +273,11 @@ export function* underTheSkin(a, d) {
   shots.giant(home.clone().lerp(d.pos, 0.4), 3, 0.5);
   yield* tween(0.3, (t) => w.stand().fade(1 - t));
   wave(home, 0.9, 14);
-  howl(1.8);
+  howl(1.8, w);
   shake(0.7);
   yield* tween(0.7, (t) => {
     w.howl(t);
     screen.trauma = max(screen.trauma, 0.4 * sin(t * PI));
-    if (random() < 0.25) ring(w.mouth(), 5, 'beast', 0.4, false);
     d.pose('brace', 300);
     d.pos.addScaledVector(n, 1.2 * sim.dt);
   });
@@ -292,7 +291,19 @@ export function* underTheSkin(a, d) {
   hit(a, d, { dmg: 30, pow: 2, react: ['hitUp'] });
   d.air = true;
   d.pose('fly', 300);
-  shots.wide(a, d);
+  // the wolf and what it has caught, from the front and a little to the side
+  const g1 = atan2(n.x, n.z) + (a.home > 0 ? 1 : -1) * 0.95;
+  setShot(
+    (p, l, t) => {
+      const m = w.o.position,
+        r = 10.5 * portrait() ** 0.8;
+      l.set(lerp(m.x, d.pos.x, 0.6), max(1.9, lerp(m.y, d.pos.y + 1, 0.55)), lerp(m.z, d.pos.z, 0.6));
+      p.set(l.x + sin(g1) * r, 1.3 + t * 0.15, l.z + cos(g1) * r);
+      return 48;
+    },
+    true,
+    8,
+  );
   const p = d.pos.clone();
   yield* tween(0.42, (t) => {
     d.pos.copy(p).addScaledVector(n, t * 1.4).y = sin(t * PI * 0.55) * 4.2;

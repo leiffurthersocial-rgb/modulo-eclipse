@@ -1,3 +1,4 @@
+import { camera } from '../render/renderer.js';
 import { SUN } from '../render/uniforms.js';
 import { cam, chooseShot, midpoint, portrait, setShot, sideOn } from './director.js';
 import {
@@ -115,7 +116,8 @@ export const shots = {
     if (vow == 0) return shots.hero(f);
     const q = f.K.scale / 0.053,
       s = random() < 0.5 ? -1 : 1,
-      o = f == left ? right : left,
+      // a reflection fights whoever it was made to fight
+      o = f.foe ?? (f == left ? right : left),
       at = vec3();
     setShot(
       vow == 1
@@ -403,20 +405,38 @@ export const shots = {
   /** From the line between two halves of the world, with one of them on either side. */
   border(a, d, back = 9.5) {
     const n = direction(a.pos, d.pos).multiplyScalar(a.home > 0 ? -1 : 1),
-      pan = portrait();
+      tall = camera.aspect < 0.9,
+      // a narrow picture has no room for two people side by side, so look along the row instead
+      turn = atan2(-n.z, n.x) + (tall ? 0.98 : 0);
     setShot(
       (p, l, t) => {
         l.copy(a.pos).lerp(d.pos, 0.5).y = 1.9;
-        const r = max(back, a.pos.distanceTo(d.pos) * 1.05 + 2) * pan;
-        p.set(
-          l.x - n.z * r + n.x * sin(t * 0.7) * 0.8,
-          1.7 + t * 0.12,
-          l.z + n.x * r + n.z * sin(t * 0.7) * 0.8,
-        );
-        return 50;
+        const gap = a.pos.distanceTo(d.pos),
+          r = tall ? gap * 0.55 + 7 : max(back, gap * 1.05 + 2),
+          g = turn + sin(t * 0.7) * 0.08;
+        p.set(l.x + sin(g) * r, 1.7 + t * 0.12, l.z + cos(g) * r);
+        return tall ? 58 : 50;
       },
       true,
       7,
+      [a, d],
+    );
+  },
+  /** Three or four at once: `list` are positions, seen across `n`. */
+  tableau(list, n, r = 6, h = 1.7) {
+    const g = atan2(-n.z, n.x),
+      c = vec3();
+    list.forEach((q) => c.add(q));
+    c.multiplyScalar(1 / list.length);
+    setShot(
+      (p, l, t) => {
+        const G = g + (camera.aspect < 0.9 ? 0.75 : 0.25) - t * 0.09;
+        l.copy(c).y = 1.15;
+        p.set(c.x + sin(G) * r * portrait(), h, c.z + cos(G) * r * portrait());
+        return 44;
+      },
+      true,
+      8,
     );
   },
   /** Low on the floor, looking up at the eclipse. */

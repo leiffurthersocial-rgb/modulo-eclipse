@@ -99,6 +99,8 @@ export function* borrow(a, d, list) {
   // it moves when they move. Then it moves first
   const G = reflect(d, at, d.pos);
   G.pw = 0.95;
+  G.foe = d;
+  G.credit = { name: `${a.K.name}, as ${d.K.name}`, color: a.K.color };
   G.dis(0.9, 'glass');
   sfx.chime(880);
   yield* tween(0.4, (t) => {

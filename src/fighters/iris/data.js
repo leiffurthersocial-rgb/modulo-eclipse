@@ -51,9 +51,12 @@ export default {
   weather: { kind: 'glass', rate: 24, from: 8, fall: -1.5, drift: 0.2, life: 5, size: 0.055 },
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
   mood: ['#0c0a18', '#8a7ab8', '#1a1a34', '#a8b4e0', '#fff0ff', '#f0e8ff', 3.2, '#8088b8', '#4a3450', 1.4],
-  // Nothing but reflections of nothing
-  domain: ['#b8b0d8', '#e8e0f8', '#8c88b0', '#fff4ff', '#ffffff', '#fff4ff', 3.4, '#a8a4d0', '#6a6088', 1.5],
+  // A dark hall. The mirrors are the light in it
+  domain: ['#05040c', '#322a52', '#0c0a18', '#443c70', '#e8d0ff', '#e4d8ff', 2.4, '#4a4478', '#2a2038', 1],
   poses: {
+    // a knuckle against the glass between her and whoever is watching
+    tapW: pose([4, -14, 0], [-4, 10, 16], [36, 0, 22], -14, [-58, 10, 6], -96, [4, 5], 6, [-8, 5], 10),
+    tap: pose([16, 14, 0], [-10, -8, 20], [44, 0, 24], -10, [-94, 6, -4], -6, [16, 5], 10, [-16, 5], 12),
     idle: pose([-2, 10, 0], [-2, -12, 6], [16, -10, 18], -26, [-64, 26, 12], -76, [-8, 5], 8, [8, 5], 10),
     win: pose([-6, 0, 0], [-10, 0, 14], [10, 0, 24], -10, [-150, 10, 10], -40, [2, 3], 2, [-4, 3], 6),
     dash: pose([26, 0, 0], [-16, 0, 0], [46, 0, 22], -8, [40, 0, 22], -8, [-34, 4], 30, [40, 4], 30),

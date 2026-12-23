@@ -88,7 +88,7 @@ export function* worlds(a, d) {
   });
   sound.music = 1;
   // What the two powers do where they touch
-  react(a.c, d.c, p.clone().setY(1.4));
+  react(a.c, d.c, p.clone().setY(1.4), true);
   yield* wait(0.35);
   // Each of them pushes once. The line goes with whoever has the better of it
   const rounds = [a, d];
@@ -118,7 +118,7 @@ export function* worlds(a, d) {
   }
   // Nearly lost. That is when it turns
   line.to = -0.9;
-  shots.hero(a);
+  shots.shoulder(d, a);
   a.pose('winded', 300);
   sfx.heart(1);
   sim.slowTo = 0.5;

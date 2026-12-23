@@ -1,8 +1,9 @@
+import { ring } from '../../fx/decals.js';
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfx.js';
 import { tone } from '../../audio/synth.js';
-import { PI, abs, atan2, floor, hash, hypot, min, rand, random, sin, vec3 } from '../../core/math.js';
-import { sim, tween } from '../../core/sim.js';
+import { PI, abs, atan2, cos, floor, hash, hypot, min, rand, random, sin, vec3 } from '../../core/math.js';
+import { run, sim, tween, wait } from '../../core/sim.js';
 import { LIGHT } from '../../fx/elements.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { scene } from '../../render/renderer.js';
@@ -172,6 +173,16 @@ class Wolf {
     this.tail.rotation.set(0.7, sin(t * 4) * 0.25, 0);
     return this;
   }
+  /** Sat down, the way it does when it has been told to wait. */
+  sit(t = 0) {
+    this.stand(t);
+    this.body.rotation.x = -0.6;
+    this.body.position.y = -0.14;
+    this.legs.forEach((l, i) => (l.rotation.x = i < 2 ? 0.52 : -0.85));
+    this.head.rotation.x += 0.5;
+    this.tail.rotation.x = 0.9;
+    return this;
+  }
   howl(t) {
     this.stand();
     const k = sin(min(1, t * 1.3) * PI * 0.5);
@@ -222,8 +233,25 @@ export function* pounce(w, d, { time = 0.3, h = 1.1 } = {}) {
 }
 
 /** What it sounds like when it means it. */
-export const howl = (big = 1) => {
+export const howl = (big = 1, w) => {
   tone(210 / big, 540 / big, 0.55, 0.2 * big, { type: 'sawtooth' });
   tone(215 / big, 520 / big, 0.6, 0.12 * big, { type: 'triangle' });
   sfx.roar();
+  if (!w) return;
+  // three rings, out in front of the mouth and not over it
+  run(
+    (function* () {
+      for (let i = 0; i < 3; i++) {
+        yield* wait(0.14);
+        const y = w.o.rotation.y;
+        ring(
+          w.mouth().add(vec3(sin(y) * w.s, 0.5 * w.s, cos(y) * w.s)),
+          (1.6 + i * 0.9) * w.s ** 0.6,
+          'beast',
+          0.35,
+          false,
+        );
+      }
+    })(),
+  );
 };
