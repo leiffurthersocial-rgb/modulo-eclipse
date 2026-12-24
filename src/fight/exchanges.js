@@ -1,5 +1,7 @@
 import { worlds } from './worlds.js';
 import { COMBOS } from './combos.js';
+import { encounter } from './encounters.js';
+import { encounterOf } from './meetings.js';
 import { SIGNATURES } from './signatures.js';
 import { terrain } from './terrain.js';
 import { recall, wreck } from './events.js';
@@ -57,6 +59,11 @@ export const EXCHANGES = {
   worlds,
   ...COMBOS,
   ...SIGNATURES,
+
+  /** What only these two powers can do to each other. The rest simply lock blades. */
+  *encounter(a, d) {
+    yield* (encounterOf(a.c, d.c) ? encounter : EXCHANGES.clash)(a, d);
+  },
   terrain,
   recall,
   wreck,

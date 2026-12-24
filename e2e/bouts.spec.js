@@ -488,3 +488,41 @@ test('the settings panel changes the fight and remembers', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--text'))).toBe('1.5');
   expect(errors).toEqual([]);
 });
+
+test('scenes for two certain powers end both ways and leave nothing behind', async ({ page }) => {
+  const errors = await open(page);
+  const pairs = (
+    'ice tide|volt metal|fire ice|fire wind|fire silk|sun shade|glass sun|ghost earth|beast bone|death silk|' +
+    'chain beast|grav star|time metal|rift glass|crow shade|tide ink|blood venom|earth metal|death ghost|wind venom'
+  ).split('|');
+  const bad = await page.evaluate((pairs) => {
+    const e = window.eclipse,
+      bad = [];
+    e.settings.quality = 0;
+    for (const pair of pairs)
+      for (const turned of [false, true]) {
+        e.sel.splice(0, 2, ...pair.split(' '));
+        e.start();
+        for (let i = 0; i < 325; i++) e.tick(0.02);
+        const { left, right, sim } = e;
+        sim.co.length = 0;
+        left.hp = right.hp = 1000;
+        const [a, d] = turned ? [right, left] : [left, right];
+        let over = false;
+        sim.co.length = 0;
+        e.run(
+          (function* () {
+            yield* e.EXCHANGES.encounter(a, d);
+            over = true;
+          })(),
+        );
+        for (let i = 0; i < 400 && !over; i++) e.tick(0.02);
+        const hurt = 1000 - d.hp;
+        if (!over || hurt < 20 || hurt > 260 || a.hp < 900 || sim.world !== 1 || !left.root.visible)
+          bad.push([pair, turned, over, hurt | 0, a.hp | 0, sim.world]);
+      }
+    return bad;
+  }, pairs);
+  expect(bad).toEqual([]);
+  expect(errors).toEqual([]);
+});

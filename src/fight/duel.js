@@ -28,6 +28,7 @@ import { shot } from './projectiles.js';
 import { afterimage } from '../fx/afterimage.js';
 import { blast } from '../fx/blast.js';
 import { ring } from '../fx/decals.js';
+import { encounterOf } from './meetings.js';
 import { night, stepNight } from './totality.js';
 import { deal } from './deck.js';
 import { glow } from '../fx/halos.js';
@@ -1438,7 +1439,18 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       const low = both.find((A) => A.f.hp < 330 && !A.f.unb && !A.busy);
       if (sim.force && sim.force.list != 'arts') over ??= { play: null };
       else if (low) end(low, low.foe, 'unbind');
-      else if (left.unb && right.unb && !night.seen && !L.busy && !R.busy) end(L, R, 'totality');
+      else if (
+        left.ready.encounter < clockOf(left) &&
+        !L.busy &&
+        !R.busy &&
+        min(left.hp, right.hp) > 200 &&
+        encounterOf(left.c, right.c)
+      ) {
+        // Once in a bout, and whoever has more left in them comes out on top
+        left.ready.encounter = Infinity;
+        const [A, D] = left.breath + rand(90) > right.breath + rand(90) ? [L, R] : [R, L];
+        end(A, D, 'encounter');
+      } else if (left.unb && right.unb && !night.seen && !L.busy && !R.busy) end(L, R, 'totality');
     }
   }
   while (L.dashing || R.dashing) {

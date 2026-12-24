@@ -479,7 +479,7 @@ export const shots = {
     );
   },
   /** Three or four at once: `list` are positions, seen across `n`. */
-  tableau(list, n, r = 6, h = 1.7) {
+  tableau(list, n, r = 6, h = 1.7, look = 1.15) {
     const g = atan2(-n.z, n.x),
       c = vec3();
     list.forEach((q) => c.add(q));
@@ -487,7 +487,7 @@ export const shots = {
     setShot(
       (p, l, t) => {
         const G = g + (camera.aspect < 0.9 ? 0.75 : 0.25) - t * 0.09;
-        l.copy(c).y = 1.15;
+        l.copy(c).y = look;
         p.set(c.x + sin(G) * r * portrait(), h, c.z + cos(G) * r * portrait());
         return 44;
       },

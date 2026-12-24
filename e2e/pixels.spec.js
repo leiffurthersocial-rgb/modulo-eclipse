@@ -100,7 +100,7 @@ for (const [n, id] of IDS.entries())
     expect(errors).toEqual([]);
   });
 
-for (const place of ['temple', 'lake', 'forge', 'garden', 'roofs', 'library', 'moon'])
+for (const place of ['temple', 'lake', 'forge', 'garden', 'roofs', 'library', 'moon', 'stands', 'sea'])
   test(`arena ${place}: draws, and has no invalid pixels`, async ({ page }) => {
     const errors = await open(page);
     const found = await page.evaluate((place) => {

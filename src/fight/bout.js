@@ -106,7 +106,13 @@ export function* bout(ka, kb) {
       breath: 100,
       // Bout time, and when their larger moves are ready again
       age: 0,
-      ready: { special: rand(3, 6), shoot: rand(0, 2), art: rand(0.4, 1.6), style: rand(2, 5) },
+      ready: {
+        special: rand(3, 6),
+        shoot: rand(0, 2),
+        art: rand(0.4, 1.6),
+        style: rand(2, 5),
+        encounter: rand(9, 24),
+      },
     });
   left.brain.habits = recall(ka, kb);
   right.brain.habits = recall(kb, ka);
@@ -181,6 +187,7 @@ export function* bout(ka, kb) {
         'iaido',
         'sigils',
         'harvest',
+        'encounter',
       ];
       if (!own.includes(play)) shots.auto(a, d);
       const before = d.hp;

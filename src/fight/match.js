@@ -1,4 +1,5 @@
 import { clearChains } from '../fx/chain.js';
+import { clearEncounters } from './encounters.js';
 import { clearGates } from '../fx/gate.js';
 import { clearImages } from '../fx/afterimage.js';
 import { clearWards } from '../fx/ward.js';
@@ -29,6 +30,7 @@ export function start() {
   clearImages();
   clearChains();
   clearGates();
+  clearEncounters();
   call('');
   markPicks();
   save();
