@@ -111,7 +111,7 @@ export function* bout(ka, kb) {
         shoot: rand(0, 2),
         art: rand(0.4, 1.6),
         style: rand(2, 5),
-        encounter: rand(9, 24),
+        encounter: rand(7, 17),
       },
     });
   left.brain.habits = recall(ka, kb);

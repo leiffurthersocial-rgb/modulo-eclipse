@@ -57,6 +57,8 @@ const piles = {},
     ink: '#17141c',
     earth: '#4a4f3c',
     metal: '#5b5f68',
+    bone: '#b9b196',
+    glass: '#9d86b5',
   };
 /** A heap of loose cubes in the colour of an element. */
 const pile = (c) =>

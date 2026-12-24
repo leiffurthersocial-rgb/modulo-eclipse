@@ -29,6 +29,7 @@ import { afterimage } from '../fx/afterimage.js';
 import { blast } from '../fx/blast.js';
 import { ring } from '../fx/decals.js';
 import { encounterOf } from './meetings.js';
+import { mixOf } from './mix.js';
 import { night, stepNight } from './totality.js';
 import { deal } from './deck.js';
 import { glow } from '../fx/halos.js';
@@ -236,6 +237,30 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     return more;
   };
 
+  /** A power that meets somebody it was not made for, or was made for exactly. See mix.js. */
+  const mixed = (A, mix) => {
+    const a = A.f,
+      d = A.foe.f,
+      n = direction(a.pos, d.pos);
+    tag(mix.by == 'a' ? a : d, mix.say);
+    for (const k of mix.look)
+      burst(d.chest(), mix.none ? 22 : 34, PARTICLE[k], mix.none ? 4 : 7, { size: 0.15, life: 0.8 });
+    if (mix.tire) d.breath = clamp(d.breath - mix.tire, 0, 100);
+    if (mix.heal) heal(d, mix.heal);
+    if (mix.back) hit(d, a, { dmg: mix.back, pow: 0, quiet: 1, mercy: 1, still: true });
+    if (mix.none) return sfx.dissolve();
+    ring(d.chest(), 2.2, mix.look[0] == 'snow' ? a.c : mix.look[0], 0.35, false);
+    sfx.glass(0.5);
+    if (!mix.push) return;
+    const p = d.pos.clone();
+    run(
+      tween(0.24, (t) => {
+        if (!over && !d.free)
+          d.pos.copy(clampToArena(p.clone().addScaledVector(n, mix.push * t * (2 - t)), 10));
+      }),
+    );
+  };
+
   const land = (A, M, o = {}) => {
     const D = A.foe,
       a = A.f,
@@ -271,6 +296,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       vel = last ? [13, 7] : kneels ? null : o.vel;
     hit(a, d, { dmg, pow: last ? 3 : M.pow, fin: 1, vel, react: kneels ? ['kneel'] : o.react, c: a.c });
     const more = o.owed && !last ? payOut(A, o.owed) : 0;
+    let held = null;
     won(A, hp - d.hp);
     if (early && !last && !o.owed) {
       tag(a, 'Counter');
@@ -279,7 +305,15 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     // Pain is just more breath for some
     if (D.cls.rage) d.breath = min(100, d.breath + 7);
     if (M.touch && !last) {
-      const T = touch(d, o.c || a.c);
+      const c = o.c || a.c,
+        mix = mixOf(c, d.c),
+        T = touch(d, c, mix);
+      if (mix && !kneels && clockOf(d) > (d.ready.mix ?? 0)) {
+        d.ready.mix = clockOf(d) + 6;
+        mixed(A, mix);
+        a.told = true;
+        if (!vel && mix.stun) held = mix;
+      }
       if (T?.guard) D.guard -= T.guard;
       if (T) {
         d.touched.by = a;
@@ -291,6 +325,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     if (A.cls.marks && !last && ++d.marks >= A.cls.marks) reap(A);
     if (kneels) return 'dazed';
     if (vel) knock(D);
+    else if (held) stun(D, max(M.stun, held.stun), held.pose);
     else stun(D, M.stun + (early ? 0.22 : 0) + more - A.string * 0.06);
     return early ? 'counter' : 'hit';
   };

@@ -1097,9 +1097,10 @@ function pickCopy(q) {
 export const arrival = (S, g) => S.wind + (S.flight ? g / S.flight : 0);
 
 /** What an element leaves on somebody: see `touch` in data.js. Runs down in duel.js. */
-export function touch(d, c) {
-  const T = ROSTER[c].touch;
-  if (!T) return null;
+export function touch(d, c, mix) {
+  let T = ROSTER[c].touch;
+  if (!T || mix?.none) return null;
+  if (mix?.with) T = { ...T, ...mix.with };
   if (T.tire) d.breath = max(0, d.breath - T.tire);
   d.touched = { T, c, t: T.time };
   return T;

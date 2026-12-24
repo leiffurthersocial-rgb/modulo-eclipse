@@ -1,6 +1,6 @@
 # Modulo Eclipse
 
-A voxel fighting spectacle that runs itself in the browser. Pick two of twenty elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
+A voxel fighting spectacle that runs itself in the browser. Pick two of twenty-four elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
 
 ![Two skies in one arena: Vesper's night against Aurel's noon](docs/media/two-skies.jpg)
 
@@ -41,14 +41,16 @@ Combos, specials and ultimates start only from an opening somebody earned, and a
 
 ## Six classes
 
-| Class     | Fighters                  | Health | Damage | What they can do                                 |
-| --------- | ------------------------- | ------ | ------ | ------------------------------------------------ |
-| Titan     | Ovo, Hagane, Dolmen       | most   | low    | Light blows bounce off while they swing          |
-| Berserker | Raika, Kiln, Ulva, Gorran | high   | grows  | The less health they have, the harder they hit   |
-| Assassin  | Suzu, Naja, Kanna, Ito    | least  | most   | A well-timed dodge often ends behind you         |
-| Duelist   | Sival, Orrin, Aurel       | normal | normal | A parry is answered at once, and hard            |
-| Sorcerer  | Sumi, Iris, Nerin         | low    | normal | A barrier swallows a blow now and then           |
-| Reaper    | Vesper, Morrow, Mujo      | normal | normal | The fourth blow tears out some life and keeps it |
+| Class     | Fighters                    | What they can do                                 |
+| --------- | --------------------------- | ------------------------------------------------ |
+| Titan     | Ovo, Hagane, Dolmen, Gasha  | Light blows bounce off while they swing          |
+| Berserker | Raika, Kiln, Ulva, Gorran   | The less health they have, the harder they hit   |
+| Assassin  | Suzu, Naja, Kanna, Ito      | A well-timed dodge often ends behind you         |
+| Duelist   | Sival, Orrin, Aurel, Kiri   | A parry is answered at once, and hard            |
+| Sorcerer  | Sumi, Iris, Nerin, Estra    | A barrier swallows a blow now and then           |
+| Reaper    | Vesper, Morrow, Mujo, Crake | The fourth blow tears out some life and keeps it |
+
+A class is a type of character, not a set of numbers: every fighter has a toughness of their own, so Gorran takes far more than Raika although both are berserkers.
 
 | ![Two duelists hold their breath before Only One Cut](docs/media/only-one-cut.jpg) | ![Vesper winds in what Kiln owes](docs/media/what-you-owe.jpg) |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -72,12 +74,12 @@ Each has a story in one line, and their moves come from it. **Settings**, then *
 | Suzu    | Wind      | _A letter that never arrived, and learned to fly._ Straw hat, twin fans, curving flights                                                                                 | Eye of the Storm, A Thousand Paper Sparrows, Open the Whole Fan              |
 | Morrow  | Blood     | _Gave everything once. Has come to collect._ Travels as red threads, heals by landing hits                                                                               | Harvest of the Red Moon, The Second Heart, Give It Back                      |
 | Ovo     | Gravity   | _A moon that fell down, and has not forgiven it._ A floating stone golem                                                                                                 | Collapse, Moonfall, Down Is Where I Say                                      |
-| Nerin   | Water     | _The sea took a sailor, and sent back the armour._ A breaking wave worn as armour, calls the tide from afar                                                              | "High Tide, No Shore", Something Older Than the Sea, Everything Runs Down    |
+| Nerin   | Water     | _The sea took a sailor, and sent back the armour._ A breaking wave worn as armour, calls the tide from afar                                                              | "High Tide, No Shore", Something Older Than the Sea, As Deep as It Was       |
 | Orrin   | Time      | _Came a minute late to a duel, and wound it back._ A walking astronomical clock with sand in the waist                                                                   | The Twelfth Hour, "Once More, From the Start", As Long as It Takes           |
 | Aurel   | Sun       | _Looked at the sun for too long. It looked back._ Blindfolded swordsman with an eclipse behind the head                                                                  | Domain: Endless Noon, The Sun Comes Down, The Long Way Round                 |
 | Hagane  | Metal     | _The knight is long gone. The armour has its orders._ Empty armour that commands swords and iron sand                                                                    | Domain: Ten Thousand Swords, The Iron Remembers, A Suit in Your Size         |
 | Naja    | Poison    | _A hundred went into the jar. One came out._ An assassin under a cobra's hood, fights from the fog                                                                       | Domain: The Jar, "Eight Heads, One Hunger", What Lives Under the Floor       |
-| Dolmen  | Earth     | _A grave that would like some peace and quiet._ A walking grave with eyes in the doorway, raises walls                                                                   | Old Stones, The Floor Is Mine, The Hill Has Hands                            |
+| Dolmen  | Earth     | _A grave that would like some peace and quiet._ A walking grave with eyes in the doorway, raises walls                                                                   | The Rest of the Hill, The Floor Is Mine, The Hill Has Hands                  |
 | Sumi    | Ink       | _A portrait that turned out better than the painter._ Paints strokes that cut and tigers that bite                                                                       | Domain: The Blank Page, "One Breath, One Circle", Read It to the End         |
 | Kanna   | Ghost     | _Buried without a name. Walks with all the others._ A burial robe with a lantern, walks through people                                                                   | The Ones Before You, Domain: Night Procession, The Hungry One                |
 | Ulva    | Beast     | _Hunted the last wolf, and put it on. It fits._ A huntress in a wolf's skin, who hunts with a real one                                                                   | The Long Hunt, Even the Sun, What Was Under the Skin                         |
@@ -85,6 +87,10 @@ Each has a story in one line, and their moves come from it. **Settings**, then *
 | Mujo    | Death     | _Keeps a candle for everybody. Yours is rather short._ A shinigami whose shoulders are an altar of candles, with shears for the thread of life                           | Domain: The Room of Candles, Everything Has an End, "Weighed, and Wanting"   |
 | Gorran  | Chains    | _They thought he was the danger. He was the lock._ A prisoner who fights with the beam, the locks and the weight that held him. The locks break one by one as he is hurt | Domain: Solitary, Nothing Left to Break, He Was the Lock                     |
 | Ito     | Silk      | _Came to mend the curtains. Never left the ceiling._ A seamstress with four more arms than she shows at first, who comes down from above on a thread                     | The Long Seam, Domain: The Sewing Room, The Rest of Her                      |
+| Gasha   | Bone      | _A whole army, buried in a hurry. It got up as one._ Many dead soldiers in the shape of one; takes himself apart and lends himself out                                   | Roll Call, The Forest Underneath, Room for One More                          |
+| Estra   | Star      | _Drew maps of the stars. One night, something drew back._ Fights with a compass and the stars themselves, joined into figures that step out of the sky                   | The Hunter Lets Go, Put Among the Stars, Everything in Line                  |
+| Crake   | Crow      | _Put up to scare the crows. They were good company._ A scarecrow with a scythe and a coat full of birds                                                                  | The Field After Dark, Your Turn on the Post, Taller at Night                 |
+| Kiri    | Rift      | _Cut a door into nowhere. Not all of them came back._ Cuts doors into the air and fights through them                                                                    | Bottomless, "Small Door, Large Door", Not This Room Either                   |
 
 The bar at the bottom picks fighters and the arena. **Hide menu** or M leaves only the fight; the small **Menu** button or M brings the bar back. **Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens the character overview, the camera (the director, from the side, the whole arena, from above, behind either fighter, or free), text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
 
@@ -99,6 +105,9 @@ When both fighters have come unbound, the eclipse closes once: **Totality**. For
 
 Things that only happen between certain fighters:
 
+- **Two powers, one scene.** Water rolls towards ice and stops half way, a wall of it, frozen: then the ice fighter runs up it, or the wave remembers that it is water. Lightning loves armour. Fire and ice leave nothing but steam, and somebody in it. Fire burns along silk towards both ends. A wolf is thrown a bone. 110 of the 276 pairings have a scene like this, each comes once in a bout, and each has two endings.
+
+- **The right power, the wrong target.** What a blow leaves behind depends on who it lands on. Water puts Kiln out and freezes on Sival, armour rusts, straw burns, poison finds nothing in a skeleton and a wolf is pleased about a bone. There are 105 of these.
 - **Elements meet.** When both carry a trace of the other's element and come close, the two react on their skin and throw them apart. Every pair of elements has its own name for it.
 - **Seen it before.** The third time somebody uses the same quick move, the other one may know it. A titan walks through it, a berserker hits back at the same moment, an assassin is not there, a duelist parries, a sorcerer returns it and a reaper cuts it apart.
 - **Classes against classes.** A titan's heavy blow goes through a sorcerer's barrier, a furious berserker burns off a reaper's marks, and a duelist does not fall for the same ambush twice.
@@ -108,7 +117,7 @@ An execution is not always the end of it. Whoever is far behind sometimes answer
 
 Fighters remember each other. The game keeps the score of every pairing, whoever lost the last meeting comes back angrier, and both start with some of what they learned last time.
 
-Every bout is dealt one of seven arenas, each with two skies: a broken temple, a frozen lake, a forge under a volcano, an overgrown garden, the tallest roof of a city, a library that let go of the ground, and the far side of a broken moon. Arenas are mostly scenery. In some bouts something happens there, once: pillars fall, ice breaks, vents erupt or vines grab. Each heavy hit fills a fighter's yellow stagger bar; when it is full, they can be executed. Everyone has an execution of their own.
+Every bout is dealt one of nine arenas, each with two skies: a broken temple, a frozen lake, a forge under a volcano, an overgrown garden, the tallest roof of a city, a library that let go of the ground, the far side of a broken moon, an arena whose seats are not quite empty, and a sea that left its ships behind. Arenas are mostly scenery. In some bouts something happens there, once: pillars fall, ice breaks, vents erupt or vines grab. Each heavy hit fills a fighter's yellow stagger bar; when it is full, they can be executed. Everyone has an execution of their own.
 
 ## Run it
 
