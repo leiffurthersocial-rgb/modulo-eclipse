@@ -474,7 +474,7 @@ body.idle #menu:not(:focus-visible) {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  flex: 0 1 428px;
+  flex: 0 1 476px;
 }
 #p1 {
   justify-content: flex-end;
@@ -577,7 +577,7 @@ body.idle #menu:not(:focus-visible) {
 }
 @media (min-width: 761px) and (max-width: 1240px) {
   .pick {
-    flex: 0 1 343px;
+    flex: 0 1 377px;
   }
   .pick button {
     width: 34px;
@@ -601,9 +601,9 @@ body.idle #menu:not(:focus-visible) {
   }
   .pick {
     flex: 1 1 0;
-    max-width: 188px;
+    max-width: 178px;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 3px;
   }
   #p1 {
@@ -629,7 +629,7 @@ body.idle #menu:not(:focus-visible) {
     gap: 6px 10px;
   }
   .pick {
-    flex: 0 1 304px;
+    flex: 0 1 337px;
   }
   .pick button {
     width: 30px;

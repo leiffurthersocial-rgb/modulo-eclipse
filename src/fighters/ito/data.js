@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 1.75,
   speed: 1.17,
-  power: 0.95,
+  power: 0.9,
 
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.4, patience: 0.9, cunning: 0.88, nerve: 0.5, reflex: 0.19, range: 0.42 },
@@ -52,7 +52,7 @@ export default {
   combo: ['kick', 'sl', 'kick', 'sl2', 'upper'],
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
-    { shape: 'descend', name: 'From the Rafters' },
+    { shape: 'descend', name: 'From the Rafters', tie: 'floor' },
     { shape: 'snare', name: 'Wet Paint', hold: 1 },
   ],
   touch: { say: 'Tangled', pay: 'Drawn tight', time: 2.6, slow: 0.84 },

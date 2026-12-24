@@ -7,13 +7,15 @@ import { bout, left } from './bout.js';
 import { call, tally } from '../ui/hud.js';
 import { debris } from '../fx/debris.js';
 import { markPicks } from '../ui/controls.js';
-import { pick } from '../core/math.js';
+import { random } from '../core/math.js';
+import { deal } from './deck.js';
 import { puffs } from '../fx/particles.js';
 import { quads } from '../fx/decals.js';
 import { run, sim, wait } from '../core/sim.js';
 import { settings } from '../core/settings.js';
 
 export const score = [0, 0];
+let again = '';
 export const sel = ['volt', 'shade'];
 
 export function start() {
@@ -36,7 +38,14 @@ export function next() {
   const w = left.hp > 0 ? 0 : 1,
     l = 1 - w;
   if (settings.rotate) {
-    const k = pick(Object.keys(ROSTER).filter((k) => k != sel[w]));
+    const ids = Object.keys(ROSTER),
+      pair = [...sel].sort().join(' ');
+    let k = sel[l];
+    // Now and then the loser will not have it. Everybody else waits their turn, so that nobody waits for ever
+    if (pair == again || random() > 0.2) {
+      do k = ids[deal('challenger', ids.length)];
+      while (sel.includes(k));
+    } else again = pair;
     if (k != sel[l]) score[l] = 0;
     sel[l] = k;
     tally();

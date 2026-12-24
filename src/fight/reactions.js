@@ -4,9 +4,9 @@ import { reactionName } from './pairs.js';
 import { PARTICLE, attractor, burst, puff } from '../fx/particles.js';
 import { SCORCH } from '../fx/elements.js';
 import { blast } from '../fx/blast.js';
-import { bolt } from '../fx/lightning.js';
+import { bolt, thread } from '../fx/lightning.js';
 import { call } from '../ui/hud.js';
-import { cos, rand, sin, vec3 } from '../core/math.js';
+import { PI, cos, rand, sin, vec3 } from '../core/math.js';
 import { crater } from '../world/floor.js';
 import { hole } from '../fx/blackHole.js';
 import { run, sim, tween, wait } from '../core/sim.js';
@@ -105,9 +105,26 @@ export function react(a, b, p, quiet) {
                 ? 'venom'
                 : has('sun')
                   ? 'sun'
-                  : 'blood',
+                  : has('blood')
+                    ? 'blood'
+                    : has('earth')
+                      ? 'stone'
+                      : has('glass')
+                        ? 'glass'
+                        : has('chain')
+                          ? 'iron'
+                          : null,
           q = vec3(c.x + cos(g) * r, 0, c.z + sin(g) * r);
-        spike(k, q, 1.5 - i * 0.04, { a: g, tilt: 0.4, life: 1.8 });
+        if (k) spike(k, q, 1.5 - i * 0.04, { a: g, tilt: 0.4, life: 1.8 });
+        // neither of them is anything one could stand up in the floor: two strands, wound round each other
+        else
+          for (const [o, s] of [
+            [a, 0],
+            [b, PI],
+          ]) {
+            const at = (j) => vec3(c.x + cos(j * 0.8 + s) * 1.3, j * 0.32, c.z + sin(j * 0.8 + s) * 1.3);
+            thread(at(i), at(i + 1), 0.9, 0.09, o);
+          }
         for (let j = 0; j < 8; j++)
           puff(
             q.x,

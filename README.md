@@ -7,6 +7,9 @@ A voxel fighting spectacle that runs itself in the browser. Pick two of twenty e
 | ![Ulva's Even the Sun](docs/media/even-the-sun.jpg) | ![Iris cracks the picture itself](docs/media/last-picture.jpg) |
 | --------------------------------------------------- | -------------------------------------------------------------- |
 
+| ![Ito's The Rest of Her](docs/media/rest-of-her.jpg) | ![Gorran's What Held Him Here](docs/media/anchor.jpg) |
+| ---------------------------------------------------- | ----------------------------------------------------- |
+
 | ![Mujo weighs Raika's life against a candle](docs/media/scales.jpg) | ![Kiln and Sival split the far side of the moon](docs/media/far-side.jpg) |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 
@@ -91,6 +94,13 @@ When both have an ultimate ready at the same moment, neither waits: either two b
 | ------------------------------------------------------------------------ | ---------------------------------------------- |
 
 When both fighters have come unbound, the eclipse closes once: **Totality**. For a few seconds there is no light in the arena but their own, and then the sun comes back.
+
+Things that only happen between certain fighters:
+
+- **Elements meet.** When both carry a trace of the other's element and come close, the two react on their skin and throw them apart. Every pair of elements has its own name for it.
+- **Seen it before.** The third time somebody uses the same quick move, the other one may know it. A titan walks through it, a berserker hits back at the same moment, an assassin is not there, a duelist parries, a sorcerer returns it and a reaper cuts it apart.
+- **Classes against classes.** A titan's heavy blow goes through a sorcerer's barrier, a furious berserker burns off a reaper's marks, and a duelist does not fall for the same ambush twice.
+- **Tied.** Gorran's hook leaves a chain between the two of them. Ito's thread ties somebody to the floor, and it takes a heavy blow to tear it.
 
 An execution is not always the end of it. Whoever is far behind sometimes answers with _Not today_ and turns it around, once.
 

@@ -112,7 +112,7 @@ export function* bout(ka, kb) {
   right.brain.habits = recall(kb, ka);
   const recent = [];
   // The arena is scenery. Only now and then does it take part, and then once
-  let joined = random() < 0.75,
+  let joined = random() < 0.6,
     n = 0;
   while (left.hp > 0 && right.hp > 0) {
     sim.tame = false;
@@ -151,7 +151,7 @@ export function* bout(ka, kb) {
       apart(a);
       dawn(left, right);
       // Let it sink in. Now and then the answer comes at once
-      if (random() < 0.75) d.ready.ultimate = d.age + 5;
+      if (random() < 0.75) d.ready.ultimate = d.age + (d.hp < a.hp ? 1.5 : 5);
       a.held = 0;
       a.ults++;
       a.en = 0;
@@ -196,7 +196,7 @@ export function* bout(ka, kb) {
       d.brain.result((d.hp - before) / 3);
     }
     // The last step towards an execution has to be earned in the open
-    for (const f of [a, d]) f.stun = min(f.stun, 80);
+    for (const f of [a, d]) f.stun = min(f.stun, 85) * rand(0.75, 1);
     yield* together(recover(d), own(a, d));
     cine(false);
     if (play == 'ultimate' || play == 'both') setMood('home', 0.8);

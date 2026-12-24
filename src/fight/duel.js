@@ -19,6 +19,8 @@ import {
   slash,
   strikeSpot,
 } from './combat.js';
+import { Ties } from './ties.js';
+import { react } from './reactions.js';
 import { SHAPES, arrival, pace, stepTouch, touch } from './arts.js';
 import { classOf } from './classes.js';
 import { REACT, STRIKES } from './poses.js';
@@ -67,6 +69,9 @@ const SCENES = {
   gap: ['quake', 'swap', 'recall', 'wreck'],
 };
 
+/** Seconds between two elements meeting. */
+const MEET = 12;
+
 let ids = 0;
 
 class Actor {
@@ -96,6 +101,9 @@ class Actor {
     this.dashing = false;
     /** Worth of the next blow, and what they have left lying on the floor. */
     this.boost = 1;
+    this.boosted = 0;
+    /** The move they know the end of. */
+    this.reads = null;
     this.traps = [];
     /** Where they were, a tenth of a second at a time. */
     this.was = [];
@@ -115,6 +123,8 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     both = [L, R];
   L.foe = R;
   R.foe = L;
+  const ties = new Ties();
+  const actor = (f) => (f === left ? L : R);
   // Bout time, not the time of this duel: minds last longer than one
   const from = left.age;
   let clock = from,
@@ -238,6 +248,8 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       if (--a.charged.n <= 0) a.charged = null;
       burst(d.chest(), 16, PARTICLE[a.c], 6, { size: 0.12, life: 0.4 });
     }
+    // Iron they can swing is iron they can break
+    if (M.pow >= 2) ties.cut(d);
     // In the middle of their own blow, and not about to stop for this
     if (early && d.plates > 0 && M.pow < 2 && !o.sure && hp > 90) {
       d.plates--;
@@ -285,8 +297,21 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
   /** The last mark. All of them are pulled out at once, and what comes with them is not wasted. */
   const reap = (A) => {
     const a = A.f,
-      d = A.foe.f;
+      d = A.foe.f,
+      n = d.marks;
     d.marks = 0;
+    // Too angry to die of it: the marks catch fire and go back where they came from
+    if (A.foe.cls.rage && d.hp < 420) {
+      for (let i = 0; i < n; i++)
+        thread(d.chest().add(vec3(rand(-0.5, 0.5), rand(0, 1), rand(-0.5, 0.5))), a.chest(), 0.35, 0.07, d.c);
+      d.pose('win', 2400);
+      d.shed(60, PARTICLE[d.c], 1, 6, 0.7);
+      ring(d.chest(), 3, d.c, 0.4, false);
+      hit(d, a, { dmg: 18 * n, pow: 1, quiet: 1, mercy: 1 });
+      d.breath = min(100, d.breath + 25);
+      sfx.roar();
+      return tag(d, 'Burned off');
+    }
     hit(a, d, { dmg: 34, pow: 1, quiet: 1, mercy: 1 });
     heal(a, 34);
     for (let i = 0; i < 5; i++)
@@ -366,6 +391,13 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       if (q.T.haze) o.sure = true;
       if (q.T.guard && D.block) D.guard = 0;
     }
+    // They have seen this one before
+    if (D.reads && D.reads === A.doing?.id && !D.down && !D.dazed && !D.dashing) {
+      D.reads = null;
+      const r = ANSWERS[D.cls.answer](A, D, M, o);
+      if (r) return r;
+      o = { ...o, sure: false };
+    }
     if (D.parry > 0 && !o.sure) {
       parried(d, a, kind == 'light' ? 0 : 1);
       tag(d, 'Parry');
@@ -380,6 +412,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       }
       stun(A, (kind == 'light' ? 0.6 : 0.85) + (D.cls.riposte ? 0.2 : 0), 'open');
       if (D.cls.riposte) D.boost = D.cls.riposte;
+      if (D.cls.riposte) ties.cut(a);
       drop(D);
       D.parry = 0;
       D.think = 0.03;
@@ -390,7 +423,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       d.blocking = true;
       hit(a, d, { dmg: M.dmg, pow: M.pow });
       d.blocking = false;
-      D.guard -= M.guard;
+      D.guard -= M.guard ?? 12;
       quiet = 0;
       if (D.guard > 0) return 'block';
       if (q) payOut(A, q);
@@ -413,6 +446,15 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       ring(d.chest(), 2.6, d.c, 0.35, false);
       burst(d.chest().addScaledVector(n, 0.8), 34, PARTICLE[d.c], 6, { dir: n, size: 0.12, life: 0.5 });
       sfx.glass(0.6);
+      // Glass, to somebody who weighs that much
+      if (kind == 'heavy' && A.cls.plates) {
+        burst(d.chest().addScaledVector(n, 0.6), 70, PARTICLE[d.c], 11, { size: 0.16, life: 0.8, grav: -9 });
+        sfx.glass(1.3);
+        shake(0.3);
+        a.plates = max(0, a.plates - 1);
+        tag(a, 'Straight through');
+        return land(A, { ...M, dmg: M.dmg * 0.55, pow: 1 }, o);
+      }
       tag(d, 'Barrier');
       won(D, 12);
       if (o.far || A.dashing || gap() > 3.5) return 'block';
@@ -422,6 +464,116 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     }
     return land(A, M, o);
   };
+
+  /** What each kind does with a trick it has seen too often. Returns how the blow went, or nothing to let it go on. */
+  const ANSWERS = {
+    /** Walks through it, and takes hold of whoever is behind it. */
+    wade(A, D, M) {
+      const d = D.f;
+      hit(A.f, d, { dmg: M.dmg * 0.5, pow: 0, still: true, c: A.f.c });
+      plate(d, direction(d.pos, A.f.pos));
+      sfx.parry(0);
+      stop(D);
+      if (gap() < 3) {
+        stun(A, 0.55, 'open');
+        start(D, 'grab');
+      } else start(D, 'close');
+      return 'armour';
+    },
+    /** Hits back in the same moment, and does not care what it costs. */
+    trade(A, D, M) {
+      const a = A.f,
+        d = D.f;
+      hit(a, d, { dmg: M.dmg, pow: 1, react: ['hit2'], c: a.c });
+      if (gap() > 3.4) return 'hit';
+      stop(D);
+      d.face(a.pos);
+      d.pose('cross', 3200);
+      hit(d, a, { dmg: 48, pow: 2, react: ['gut'], c: d.c });
+      stun(A, 0.6, 'gut');
+      D.think = 0.25;
+      return 'parry';
+    },
+    /** Is not there. */
+    gone(A, D) {
+      afterimage(D.f, 0.5);
+      stop(D);
+      D.inv = 0.5;
+      won(D, 20);
+      D.earned = 'ambush';
+      D.think = 0.02;
+      return 'miss';
+    },
+    /** Was only waiting for it. */
+    riposte(A, D) {
+      stop(D);
+      D.f.face(A.f.pos);
+      D.f.pose('parryR', 3000);
+      D.parry = 0.1;
+    },
+    /** Lets it in, and sends it back in another colour. */
+    mirror(A, D) {
+      const d = D.f,
+        n = direction(d.pos, A.f.pos),
+        W = raiseWard(d, 1.3);
+      strikeWard(W, n, 0.25);
+      if (W) W.material.uniforms.uCut.value = 0.15;
+      dropWard(W, 0.3);
+      stop(D);
+      d.pose('cast2', 2400);
+      sfx.glass(0.7);
+      won(D, 20);
+      launchShot(D, d.chest().addScaledVector(n, 0.8), 1.5);
+      return 'block';
+    },
+    /** Cuts it apart, and marks whoever sent it. */
+    sever(A, D) {
+      const a = A.f,
+        d = D.f;
+      stop(D);
+      d.face(a.pos);
+      d.pose('sl', 3200);
+      slash(d, [0.25, 0], 2.3);
+      sfx.slice();
+      burst(d.chest().addScaledVector(d.fwd(), 1), 30, PARTICLE[a.c], 8, { size: 0.13, life: 0.5 });
+      thread(d.at(d.handR), a.chest(), 0.4, 0.04, d.c);
+      won(D, 20);
+      a.marks = min(a.marks + 2, D.cls.marks);
+      if (a.marks >= D.cls.marks) reap(D);
+      D.think = 0.1;
+      return 'block';
+    },
+  };
+
+  /** Two elements that are already on each other's skin, close enough to touch. */
+  const meet = () => {
+    const m = left.pos.clone().lerp(right.pos, 0.5).setY(1.2);
+    met = clock;
+    for (const A of both) {
+      const a = A.f,
+        n = direction(A.foe.f.pos, a.pos),
+        q = a.touched;
+      a.touched = null;
+      a.ready.meet = clockOf(a) + MEET;
+      thread(a.chest(), m, 0.35, 0.06, q.c);
+      hit(A.foe.f, a, { dmg: 30, pow: 1, quiet: 1, mercy: 1, react: ['open'], c: q.c });
+      stun(A, 0.6, 'open');
+      const p = a.pos.clone();
+      run(
+        tween(
+          0.32,
+          (t) => !over && a.pos.copy(clampToArena(p.clone().addScaledVector(n, 1.5 * t * (2 - t)), 10)),
+        ),
+      );
+    }
+    ring(m, 4.5, left.c, 0.5, false);
+    ring(m, 3, right.c, 0.4, false);
+    wave(m, 0.6);
+    sfx.boom(0.9);
+    react(left.c, right.c, m);
+    quiet = 0;
+  };
+  let met = -99;
 
   // ---- what somebody can do
 
@@ -623,7 +775,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       return true;
     }
     let list = fresh(SCENES[how], A);
-    if (place && edge(D.f) > 0.5 && random() < 0.5) list = ['terrain'];
+    if (place && edge(D.f) > 0.3 && random() < 0.7) list = ['terrain'];
     if (!list.length) return false;
     a.breath -= price;
     end(A, D, list[0] == 'terrain' ? 'terrain' : draw(how, list));
@@ -633,7 +785,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
   const clockOf = (f) => f.age;
 
   /** A quick move of their own. What it does is in arts.js. */
-  const quick = (A, far) => {
+  const quick = (A, far, move) => {
     const a = A.f,
       D = A.foe;
     return {
@@ -662,6 +814,11 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
         if (d.pos.y > p.y + 1.6) return 'miss';
         if (D.inv > 0) return slipped(D);
         const k = connect(A, M.pow ? 'heavy' : 'light', M, { far, ...o });
+        if (move?.tie && d.hp > 0) {
+          if (k == 'hit' || k == 'counter') ties.add(a, d, move.tie);
+          // The thread does not mind whose foot it is
+          else if (k == 'parry' && move.tie == 'floor') ties.add(d, a, 'floor');
+        }
         // Not the time for walking about
         if (k == 'hit' && !A.busy) A.think = min(A.think, 0.05);
         return k;
@@ -685,15 +842,31 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       S = SHAPES[o.shape];
     spend(A, 'art');
     a.ready.art = clockOf(a) + (night.t ? 0.35 : 0.7);
-    a.ready['art' + a.K.arts.indexOf(o)] = clockOf(a) + (o.cool ?? 4);
+    const k = a.K.arts.indexOf(o),
+      n = (a.used[k] = (a.used[k] || 0) + 1),
+      D = A.foe,
+      sly = D.brain.mind.cunning;
+    // What has been seen often comes less often
+    a.ready['art' + k] = clockOf(a) + (o.cool ?? 4) * (1 + 0.2 * min(n, 6));
     a.lastArt = o;
     a.run = 0;
     begin(A, S.as, arrival(S, gap()));
     A.art = A.doing.id;
     if (S.as == 'move' || S.as == 'dodge') A.doing.done = true;
+    else if (n > 2 && !D.f.wise && !D.down && !D.dazed && !(D.stunned > 0) && random() < 0.3 + sly * 0.5) {
+      // Third time. Their eyes light up before it has even started
+      D.f.wise = true;
+      D.reads = A.doing.id;
+      glow(D.f.at(D.f.b.hd).add(vec3(0, 0.25, 0)), 2.6, D.f.c, 1, 0.4);
+      ring(D.f.at(D.f.b.hd).add(vec3(0, 0.25, 0)), 1.1, D.f.c, 0.35, false);
+      sfx.tick(1.4);
+      tag(D.f, 'Seen it before');
+      // and whoever is clever enough stops using it for a while
+      a.ready['art' + k] += 14 * a.brain.mind.cunning;
+    }
     tag(a, o.name);
     // What has left the hand cannot be used to throw its owner off balance
-    yield* S.go(quick(A, !!S.flight || S.as == 'move'), o);
+    yield* S.go(quick(A, !!S.flight || S.as == 'move', o), o);
     a.spin = 0;
     if (a.poseName != 'idle') a.pose('idle', 240);
   }
@@ -859,14 +1032,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
             if (list.length && d.breath >= SCENE && random() < 0.4) return end(D, A, list[0]);
             return launchShot(D, p.clone(), times + 0.5);
           }
-          if (D.block) {
-            d.blocking = true;
-            hit(a, d, { dmg: 22, pow: 1 });
-            d.blocking = false;
-            D.guard -= 12;
-            return;
-          }
-          land(A, { dmg: 22 * times, pow: 1, stun: 0.34 }, {});
+          connect(A, 'shoot', { dmg: 22 * times, pow: 1, stun: 0.34 }, { far: true, sure: D.parry > 0 });
         },
       }),
     );
@@ -909,7 +1075,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       a.pose('idle', 260);
       return;
     }
-    if (D.block && !recent.includes('ward') && random() < 0.5) return end(A, D, 'ward');
+    if (D.block && !recent.includes('ward')) return end(A, D, 'ward');
     const list = fresh(SCENES.gap, A);
     end(A, D, list.length && gap() > 3 && random() < 0.3 ? draw('gap', list) : 'special');
   }
@@ -973,6 +1139,13 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     }
     if (A.earned == 'ambush' && g < 8 && !D.down) {
       A.earned = null;
+      a.tricks = (a.tricks || 0) + 1;
+      // The same trick twice, on somebody who lives by the sword: they have already turned round
+      if (D.cls.riposte && a.tricks % 3 == 2 && !D.dashing && !recent.includes('clash')) {
+        afterimage(a, 0.5);
+        tag(D.f, 'Not twice');
+        return end(D, A, 'clash');
+      }
       tag(a, 'Ambush');
       A.boost = A.cls.ambush;
       begin(A, 'light', 0.42);
@@ -988,7 +1161,14 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     if (great(A)) {
       const safe = D.stunned > 0.3 || D.down || g > 4.5 || saw?.open;
       a.held = (a.held || 0) + 1;
-      if (safe || random() < (a.hp < 260 ? 0.6 : a.hp < 450 ? 0.2 : 0.06) + a.held * 0.012)
+      if (
+        safe ||
+        random() <
+          (a.hp < 260 ? 0.6 : a.hp < 450 ? 0.2 : 0.06) +
+            a.held * 0.012 +
+            // Losing, and still saving it for later?
+            (a.hp < D.f.hp && a.hp < 600 ? 0.4 : 0)
+      )
         return start(A, 'ultimate');
       if (g < 4.5 && random() < 0.25) return start(A, 'back');
     }
@@ -1004,6 +1184,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       lean.heavy = 0.7;
       lean.lunge = 1;
     }
+    if (a.touched && !D.f.touched) lean.art += 0.3;
     if (D.guard < 45) lean.heavy += 0.35;
     if (D.f.stun > 75) lean.heavy += 0.3;
     // There is something on them that is only waiting for it
@@ -1178,6 +1359,9 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       A.brain.haze = f.touched?.T.haze ?? 0;
       signs(A, dt);
       if (f.stun < 100) f.stun = max(0, f.stun - 1.6 * dt);
+      // An advantage nobody used is gone after a moment
+      if (A.boost == 1) A.boosted = 0;
+      else if ((A.boosted += dt) > 1.4) A.boost = 1;
       watch(A);
       if (f.stun >= 100 && !A.dashing && !A.dazed && !A.down && f.hp > 0) {
         stop(A);
@@ -1212,6 +1396,35 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       }
       f.thought = { plan: PLANS[A.brain.plan].say, expects: A.brain.expects };
     }
+    ties.step(dt, {
+      gone: (f) => actor(f).inv > 1 || actor(f).dashing,
+      yank(d, a) {
+        const D = actor(d);
+        // Walking, they only feel it. In a hurry, it takes their feet away
+        if (!D.dashing && D.doing?.kind != 'dodge') return false;
+        stun(D, 0.7, 'bow');
+        tag(a, 'Not so fast');
+        sfx.whoosh(0.8);
+        shake(0.2);
+        actor(a).think = 0.02;
+        actor(a).earned = 'open';
+        return true;
+      },
+    });
+    if (ties.both && !L.busy && !R.busy) {
+      react(left.c, right.c, left.pos.clone().lerp(right.pos, 0.5));
+      end(L, R, 'clash');
+    }
+    if (
+      left.touched?.by === right &&
+      right.touched?.by === left &&
+      clock - met > MEET &&
+      clockOf(left) > (left.ready.meet ?? 0) &&
+      min(left.hp, right.hp) > 90 &&
+      gap() < 4 &&
+      both.every((A) => !A.down && !A.dazed && !A.dashing && A.inv <= 0 && !A.f.free && !A.f.air)
+    )
+      meet();
     // Two bodies, two places
     const g = gap(),
       room = max(1.05, (left.wide + right.wide) * 0.95);
@@ -1230,7 +1443,15 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
   }
   while (L.dashing || R.dashing) {
     const dt = yield;
-    for (const A of both) if (A.dashing) A.act.next(dt);
+    for (const A of both) {
+      if (!A.dashing) continue;
+      // A blow in here may have ended their move already
+      const g = (A.running = A.act);
+      if (g) g.next(dt);
+      A.running = null;
+      if (g && A.act !== g) g.return();
+      if (!A.act) stop(A);
+    }
   }
   for (const A of both) {
     A.f.guardLeft = A.guard;

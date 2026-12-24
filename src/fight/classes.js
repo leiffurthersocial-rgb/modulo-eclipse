@@ -6,6 +6,7 @@ import { pose } from './poseFormat.js';
 // Traits: plates (light blows bounce off while they swing), rage (stronger the worse it gets), ambush (a dodge
 // puts them behind the other one), riposte (after a parry), barrier (swallows a blow, seconds until the next),
 // marks (that many blows, and they tear something out)
+// answer: what they do with a quick move they have seen too often, see ANSWERS in duel.js
 // gait: how they move when nothing is going on. side: how much they circle. gap: how much more room they want than
 // their plan asks for. sp: speed. stomp: metres between heavy steps. flicker: gone and back when they turn.
 // hunt: faster for every mark on the other one.
@@ -16,6 +17,7 @@ import { pose } from './poseFormat.js';
 export const CLASSES = {
   titan: {
     name: 'Titan',
+    answer: 'wade',
     what: 'Light blows do not stop their own',
     tough: 1.3,
     deal: 0.91,
@@ -54,6 +56,7 @@ export const CLASSES = {
   },
   berserker: {
     name: 'Berserker',
+    answer: 'trade',
     what: 'The less health, the harder the blows',
     tough: 1.08,
     deal: 0.96,
@@ -103,6 +106,7 @@ export const CLASSES = {
   },
   assassin: {
     name: 'Assassin',
+    answer: 'gone',
     what: 'A dodge often ends behind you',
     tough: 0.86,
     deal: 1.29,
@@ -153,6 +157,7 @@ export const CLASSES = {
   },
   duelist: {
     name: 'Duelist',
+    answer: 'riposte',
     what: 'A parry is answered at once, and hard',
     tough: 1,
     deal: 1.04,
@@ -191,9 +196,10 @@ export const CLASSES = {
   },
   sorcerer: {
     name: 'Sorcerer',
+    answer: 'mirror',
     what: 'A barrier swallows a blow now and then',
     tough: 0.9,
-    deal: 0.97,
+    deal: 0.99,
     barrier: 12,
     play: 'sigils',
     gait: {
@@ -218,6 +224,7 @@ export const CLASSES = {
   },
   reaper: {
     name: 'Reaper',
+    answer: 'sever',
     what: 'The fourth blow takes some life with it',
     tough: 0.95,
     deal: 0.98,

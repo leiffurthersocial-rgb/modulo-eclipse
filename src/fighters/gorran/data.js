@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 1.95,
   speed: 0.96,
-  power: 1.05,
+  power: 1.12,
   mass: 1.25,
   heavy: true,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
@@ -51,7 +51,7 @@ export default {
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
     { shape: 'swing', name: 'Dead Weight' },
-    { shape: 'hook', name: 'Get Back Here', line: 'chain' },
+    { shape: 'hook', name: 'Get Back Here', line: 'chain', tie: 'body' },
   ],
   touch: { say: 'Shackled', pay: 'Sentence served', time: 2.6, slow: 0.82 },
   projectile: { shape: 'weight', size: 1, speed: 20, glow: 1.2 },

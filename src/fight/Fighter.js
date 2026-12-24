@@ -245,6 +245,9 @@ export class Fighter {
     this.tough = CLASSES[this.K.role].tough;
     this.plates = CLASSES[this.K.role].plates || 0;
     this.marks = 0;
+    /** How often each quick move was used, and whether they have seen through one of the other's. */
+    this.used = [];
+    this.wise = false;
     this.mass = this.K.mass ?? (this.K.heavy ? 1.3 : 1);
     this.trails = this.limbTrails();
     this.update(0.001);

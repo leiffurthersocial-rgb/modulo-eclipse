@@ -108,7 +108,7 @@ export function hit(a, d, o = {}) {
     pow = min(pow, 2);
     vel &&= [vel[0] * 0.62, vel[1] * 0.75];
   }
-  if (!o.mercy) stagger(d, 2 + pow * 4.5 + q * 0.06);
+  if (!o.mercy) stagger(d, 2 + pow * 5.2 + q * 0.06);
   // A late hit must not lift someone who is already beaten back to 1
   d.hp = max(fin || d.hp <= 0 ? 0 : 1, d.hp - q);
   charge(a, q * d.tough * 0.105);
