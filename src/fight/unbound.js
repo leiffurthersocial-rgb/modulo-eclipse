@@ -5,6 +5,7 @@ import { clampToArena, direction } from './combat.js';
 import { crater, wave } from '../world/floor.js';
 import { glow } from '../fx/halos.js';
 import { impact, shake, warp } from '../render/screen.js';
+import { blast } from '../fx/blast.js';
 import { min } from '../core/math.js';
 import { other } from './bout.js';
 import { ring } from '../fx/decals.js';
@@ -37,20 +38,28 @@ export function apart(f) {
 }
 
 export function* unbind(f) {
+  const o = other(f),
+    // The second one does not repeat the first. It is an answer
+    quick = o.unb,
+    L = f.K.loose;
   f.unb = 1;
   f.pw = 1.16;
-  const o = other(f);
+  f.loose = L;
+  if (L.plates) f.plates += L.plates;
   cine(true);
   f.face(o.pos);
-  f.pose('kneel', 200);
+  f.pose(quick ? 'brace' : 'kneel', quick ? 500 : 200);
   shots.hero(f);
   sfx.charge(0.7);
-  yield* tween(0.55, (t) => {
+  yield* tween(quick ? 0.18 : 0.55, (t) => {
     glow(f.chest(), 1 + t * 2.5, f.c, 0.4);
     f.shed(3, PARTICLE[f.c], 0.6, -1.2, 0.5);
   });
-  f.pose('up', 900);
-  call('Unbound', f);
+  f.pose(quick ? 'open' : 'up', 900);
+  call(L.say, f);
+  blast(f.chest(), f.c, quick ? 1.1 : 0.7);
+  if (L.pace && f.mass > 1.1) rubble(f.pos, 40, 8, 7);
+  if (L.steal) f.shed(60, PARTICLE.blood, 2, 1, 1);
   impact(0.07, f.K.color);
   warp(f.chest(), 1.4, 1.3);
   ring(f.pos, 5, f.c, 0.7);
@@ -66,7 +75,7 @@ export function* unbind(f) {
   f.en = min(100, f.en + 12);
   o.pos.addScaledVector(direction(f.pos, o.pos), 1);
   o.pose('block', 500);
-  yield* wait(0.75);
+  yield* wait(quick ? 0.4 : 0.75);
   f.pose('idle', 160);
   setMood('home', 0.7);
   cine(false);

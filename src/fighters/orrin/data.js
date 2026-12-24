@@ -75,6 +75,8 @@ export default {
     { shape: 'rewind', name: 'Take That Back' },
     { shape: 'snare', name: 'Stuck Minute', material: 'brass', hold: 1 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'A borrowed hour', breath: 1.5 },
   touch: { say: 'Running late', pay: 'Out of time', time: 2, slow: 0.62 },
   projectile: { shape: 'hand', size: 0.8, speed: 24, glow: 1 },
   // Colour over life, bright to spent, in HDR

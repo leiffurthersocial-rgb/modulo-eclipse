@@ -67,6 +67,8 @@ export default {
     { shape: 'behind', name: 'Out of Your Shadow' },
     { shape: 'hook', name: 'Long Arm of Dusk', w: 0.09 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Past sunset', arts: 0.6 },
   touch: { say: 'Dimmed', pay: 'Never saw it', time: 3, haze: 0.12 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 0.6 },
   // Colour over life, bright to spent, in HDR

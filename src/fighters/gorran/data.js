@@ -79,6 +79,8 @@ export default {
     { shape: 'swing', name: 'Dead Weight' },
     { shape: 'hook', name: 'Get Back Here', line: 'chain', tie: 'body' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'The last lock gives', pace: 1.1 },
   touch: { say: 'Shackled', pay: 'Sentence served', time: 2.6, slow: 0.82 },
   projectile: { shape: 'weight', size: 1, speed: 20, glow: 1.2 },
   // Colour over life, bright to spent, in HDR

@@ -69,6 +69,8 @@ export default {
     { shape: 'crest', name: 'Row of Blades', material: 'sword', h: 1 },
     { shape: 'stance', name: 'Folded Twice', plates: 5, boost: 1.25, blows: 2, wind: 'brace' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Full armour', plates: 4 },
   touch: { say: 'Guard cracked', pay: 'Split steel', time: 1.4, guard: 26 },
   projectile: { shape: 'blade', size: 1, speed: 25, glow: 0.7 },
   // Colour over life, bright to spent, in HDR

@@ -60,6 +60,8 @@ export default {
     { shape: 'pounce', name: 'Off the Leash', lift: true, high: 2.2 },
     { shape: 'nova', name: 'Back Off', wind: 'charge', swing: 'open' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'All wolf', pace: 1.1, steal: 0.08 },
   touch: { say: 'Hunted', pay: 'Run down', time: 3, burn: 6 },
   projectile: { shape: 'crescent', size: 1, speed: 28, glow: 1 },
   // Colour over life, bright to spent, in HDR

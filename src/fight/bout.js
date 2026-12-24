@@ -1,5 +1,7 @@
 import { hazardous } from './terrain.js';
 import { Brain } from './brain.js';
+import { ending } from './endings.js';
+import { instinctOf } from './instincts.js';
 import { duel } from './duel.js';
 import { quarry } from '../fx/debris.js';
 import { ARENAS, arena, raise } from '../world/arenas.js';
@@ -111,11 +113,13 @@ export function* bout(ka, kb) {
         shoot: rand(0, 2),
         art: rand(0.4, 1.6),
         style: rand(2, 5),
-        encounter: rand(7, 17),
+        encounter: rand(6, 14),
       },
     });
   left.brain.habits = recall(ka, kb);
   right.brain.habits = recall(kb, ka);
+  left.brain.feel = instinctOf(ka, kb) ?? {};
+  right.brain.feel = instinctOf(kb, ka) ?? {};
   const recent = [];
   // The arena is scenery. Only now and then does it take part, and then once
   let joined = random() < 0.6,
@@ -204,7 +208,7 @@ export function* bout(ka, kb) {
     }
     // The last step towards an execution has to be earned in the open
     for (const f of [a, d]) f.stun = min(f.stun, 85) * rand(0.75, 1);
-    yield* together(recover(d), own(a, d));
+    yield* together(recover(d), own(a, d, play == 'ultimate' || play == 'both'));
     cine(false);
     if (play == 'ultimate' || play == 'both') setMood('home', 0.8);
   }
@@ -212,12 +216,13 @@ export function* bout(ka, kb) {
 }
 
 /** It worked. What they do while the other one gets up says who they are. */
-function* own(a, d) {
+function* own(a, d, brief) {
   yield* recover(a);
   if (a.hp <= 0 || d.hp <= 0 || !(d.free || d.poseName == 'down')) return;
   const m = a.K.mind,
     n = direction(a.pos, d.pos),
-    k = random();
+    // After an ultimate everybody has waited long enough
+    k = brief ? 0 : random();
   if (k < m.attack * 0.6) {
     // After them
     a.pose('idle', 160);
@@ -272,15 +277,10 @@ function* finish(w) {
   l.fallen = true;
   l.free = l.air = false;
   l.pos.y = 0;
-  yield* wait(0.45);
+  yield* wait(0.35);
   l.m.u.uDisC.value.setRGB(...LIGHT[w.c]);
   sfx.dissolve();
-  yield* tween(1.5, (t) => {
-    l.dis(t * 1.02);
-    l.root.updateMatrixWorld();
-    l.shed(7, t > 0.3 ? PARTICLE[w.c] : PARTICLE.dust, 0.5, 1.6, 1.4, 1.2);
-  });
-  l.vis(false);
+  yield* ending(w, l);
   if (w.air) {
     w.air = false;
     w.pos.y = 0;

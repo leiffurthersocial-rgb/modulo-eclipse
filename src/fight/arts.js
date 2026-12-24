@@ -1036,7 +1036,7 @@ export const SHAPES = {
     min: 0,
     max: 12,
     /** Only worth it after something has gone wrong. */
-    when: (q) => q.was() && q.was().hp - q.a.hp > 45,
+    when: (q) => q.was() && q.was().hp - q.a.hp > 28,
     *go(q) {
       const { a, d, c } = q,
         w = q.was();
@@ -1107,7 +1107,7 @@ export function touch(d, c, mix) {
 }
 
 /** The slower somebody is, the longer everything takes them. */
-export const pace = (f) => f.touched?.T.slow ?? 1;
+export const pace = (f) => (f.touched?.T.slow ?? 1) * (f.loose?.pace ?? 1);
 
 export function stepTouch(f, dt) {
   const q = f.touched;

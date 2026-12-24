@@ -81,6 +81,9 @@ export default {
     { shape: 'gate', name: 'Next Door' },
     { shape: 'swap', name: 'Changing Places' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Every door open', breath: 1.4 },
+  swaps: true,
   touch: { say: 'Displaced', pay: 'Cut in two', time: 2.2, haze: 0.1, tire: 6 },
   projectile: { shape: 'crescent', size: 1.1, speed: 25, glow: 1.2 },
   // Colour over life, bright to spent, in HDR

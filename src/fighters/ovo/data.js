@@ -53,6 +53,8 @@ export default {
     { shape: 'hook', name: 'Come Here', w: 0.02 },
     { shape: 'rain', name: 'Loose Change', material: 'grav' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Weightless', pace: 1.1 },
   touch: { say: 'Heavy', pay: 'Crushed', time: 2.6, slow: 0.74 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 0.9 },
   // Colour over life, bright to spent, in HDR

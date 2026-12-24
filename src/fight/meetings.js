@@ -24,7 +24,7 @@ export const WHO = [
   ['doors', ['rift'], ['grav', 'time', 'glass', 'ghost', 'shade', 'volt', 'wind', 'ice', 'sun', 'star']],
   ['flocks', ['crow'], ['shade', 'wind', 'ink']],
   ['washed', ['tide'], ['ink', 'earth', 'metal', 'bone', 'glass']],
-  ['drunk', ['blood'], ['venom', 'ghost', 'sun', 'volt']],
+  ['drunk', ['blood'], ['venom', 'sun', 'volt']],
   ['drunk', ['blood'], ['beast']],
   ['stuck', ['earth'], ['metal', 'chain', 'silk', 'bone', 'beast', 'ice', 'blood', 'crow', 'rift', 'sun']],
   ['colleagues', ['death'], ['ghost', 'bone', 'crow', 'shade', 'earth']],

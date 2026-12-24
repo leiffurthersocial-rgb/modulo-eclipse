@@ -214,6 +214,9 @@ export class Brain {
     this.score += points;
   }
 
+  /** What they feel about this opponent in particular: plan to number, see instincts.js. */
+  feel = {};
+
   /** Every few seconds: is this working? `me` and `foe` as in `choose`. */
   replan(t, me, foe) {
     const rested = this.plan == 'breathe' && me.breath > 55;
@@ -234,7 +237,7 @@ export class Brain {
       };
     let best = -9;
     for (const p in V) {
-      const v = V[p] + clamp(this.worth[p], -0.9, 0.9) + this.random() * 0.45;
+      const v = V[p] + (this.feel[p] || 0) + clamp(this.worth[p], -0.9, 0.9) + this.random() * 0.45;
       if (v > best) {
         best = v;
         this.plan = p;

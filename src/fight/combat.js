@@ -89,7 +89,8 @@ export function hit(a, d, o = {}) {
     return;
   }
   const q = dmg * force(a, d) * rand(0.88, 1.12) * settings.damage;
-  if (a.K.lifesteal) heal(a, q * d.tough * a.K.lifesteal);
+  const steal = (a.K.lifesteal || 0) + (a.loose?.steal || 0);
+  if (steal) heal(a, q * d.tough * steal);
   if (pow >= 1 || random() < 0.35)
     d.chip(
       at

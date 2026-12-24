@@ -69,6 +69,8 @@ export default {
     { shape: 'boomerang', name: 'On Loan', arm: true },
     { shape: 'nova', name: 'Ribs Out', material: 'bone', r: 3.2 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Reinforcements', plates: 4 },
   touch: { say: 'Recruited', pay: 'Fall in', time: 2.6, slow: 0.86, guard: 12 },
   projectile: { shape: 'bone', size: 1.2, speed: 20, glow: 0.35, spins: true },
   // Colour over life, bright to spent, in HDR

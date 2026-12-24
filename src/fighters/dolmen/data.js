@@ -66,6 +66,8 @@ export default {
     { shape: 'crest', name: 'Buried Teeth', material: 'stone', wide: true, h: 1.3 },
     { shape: 'pounce', name: 'Landslide', material: 'stone', high: 2.1 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Drops the walls', pace: 1.16 },
   touch: { say: 'Shaken', pay: 'Cracked open', time: 1.4, guard: 30 },
   projectile: { shape: 'orb', size: 1.25, speed: 20, glow: 0.12, volley: 4 },
   // Colour over life, bright to spent, in HDR

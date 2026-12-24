@@ -63,6 +63,8 @@ export default {
     { shape: 'rain', name: 'Blots', n: 6 },
     { shape: 'seekers', name: 'Swallows', n: 4 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Still wet', arts: 0.6 },
   touch: { say: 'Blotted', pay: 'Blacked out', time: 2.6, haze: 0.14 },
   projectile: { shape: 'crescent', size: 1.1, speed: 27, glow: 0.05 },
   // Colour over life, bright to spent, in HDR

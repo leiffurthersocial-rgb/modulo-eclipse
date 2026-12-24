@@ -62,6 +62,8 @@ export default {
     { shape: 'copy', name: 'Yours, Briefly' },
     { shape: 'fan', name: 'Splinters', n: 7, spread: 0.1, size: 0.4 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Every edge out', thorns: 9 },
   touch: { say: 'Cut', pay: 'Splintered', time: 2.4, burn: 7 },
   projectile: { shape: 'blade', size: 0.9, speed: 30, glow: 1 },
   // Colour over life, bright to spent, in HDR. It comes apart into the colours it was made of

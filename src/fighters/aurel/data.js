@@ -65,6 +65,8 @@ export default {
     { shape: 'lance', name: 'Pinhole' },
     { shape: 'stance', name: 'Eyes Closed', boost: 1.35, blows: 2, wind: 'guard', swing: 'taunt' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'The blindfold slips', thorns: 7 },
   touch: { say: 'Dazzled', pay: 'Blinded', time: 2.6, haze: 0.16 },
   projectile: { shape: 'crescent', size: 0.95, speed: 26, glow: 1.2 },
   // Colour over life, bright to spent, in HDR

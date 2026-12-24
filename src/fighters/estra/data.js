@@ -73,9 +73,11 @@ export default {
   combo: ['sl', 'sl2', 'upper', 'sl', 'slam'],
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
-    { shape: 'orbit', name: 'Morning Stars', lines: true },
+    { shape: 'orbit', name: 'Morning Stars', cool: 6.5, lines: true },
     { shape: 'rain', name: 'Shooting Stars', n: 4, size: 0.9 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'A clear night', arts: 0.6 },
   touch: { say: 'Starstruck', pay: 'Joined the dots', time: 2.8, haze: 0.13 },
   projectile: { shape: 'star', size: 1.1, speed: 23, glow: 1, spins: true },
   // Colour over life, bright to spent, in HDR

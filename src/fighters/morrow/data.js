@@ -57,6 +57,8 @@ export default {
     { shape: 'stance', name: 'Blood Price', pay: 24, boost: 1.45, blows: 3 },
     { shape: 'hook', name: 'Red Leash', w: 0.035, jag: 0.01 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Every vein open', steal: 0.22 },
   touch: { say: 'Bleeding', pay: 'Open vein', time: 3.5, burn: 7 },
   projectile: { shape: 'crescent', size: 1, speed: 21, glow: 2, spins: true },
   // Colour over life, bright to spent, in HDR

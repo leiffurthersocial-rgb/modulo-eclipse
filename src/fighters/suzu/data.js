@@ -67,6 +67,8 @@ export default {
     { shape: 'whirl', name: 'Dust Devil', lift: true, swing: 'kick' },
     { shape: 'fan', name: 'Paper Cranes', n: 6, curve: 1.3, beat: 0.05 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'No address', pace: 1.12 },
   touch: { say: 'Winded', pay: 'Breathless', time: 1.2, tire: 16 },
   projectile: { shape: 'crescent', size: 1, speed: 21, glow: 1.6, spins: true },
   // Colour over life, bright to spent, in HDR

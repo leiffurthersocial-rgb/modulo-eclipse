@@ -64,6 +64,8 @@ export default {
     { shape: 'snare', name: 'Mind the Reeds', material: 'venom' },
     { shape: 'behind', name: 'Shed Skin' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Sheds the skin', breath: 1.4 },
   touch: { say: 'Poisoned', pay: 'Fatal dose', time: 5, burn: 5.5 },
   projectile: { shape: 'orb', size: 0.7, speed: 20, glow: 1.2 },
   // Colour over life, bright to spent, in HDR

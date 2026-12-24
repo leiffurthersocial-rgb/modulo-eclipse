@@ -68,6 +68,8 @@ export default {
     { shape: 'through', name: 'Before the Drum', jag: 0.12, swing: 'kick' },
     { shape: 'snare', name: 'Live Wire' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Off the lead', pace: 1.12 },
   touch: { say: 'Shocked', pay: 'Grounded', time: 1.6, tire: 14 },
   projectile: { shape: 'javelin', size: 0.7, speed: 34, glow: 3.2 },
   // Colour over life, bright to spent, in HDR

@@ -59,6 +59,8 @@ export default {
     { shape: 'crest', name: 'First Frost', material: 'ice', h: 1.1 },
     { shape: 'through', name: 'One Clean Line' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Relief has come', plates: 2 },
   touch: { say: 'Chilled', pay: 'Shattered', time: 2.6, slow: 0.72 },
   projectile: { shape: 'javelin', size: 0.6, speed: 21, glow: 1.5 },
   // Colour over life, bright to spent, in HDR

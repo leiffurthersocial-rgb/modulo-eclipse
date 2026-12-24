@@ -72,6 +72,8 @@ export default {
     { shape: 'whirl', name: 'Open and Shut' },
     { shape: 'lance', name: 'Shortest Thread' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Lit at both ends', pace: 1.1 },
   touch: { say: 'Numbered', pay: 'Called in', time: 3, burn: 7 },
   projectile: { shape: 'crescent', size: 1.15, speed: 24, glow: 1.6 },
   // Colour over life, bright to spent, in HDR

@@ -66,6 +66,8 @@ export default {
     { shape: 'pounce', name: 'Anvil First' },
     { shape: 'nova', name: 'Flashover' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'White heat', thorns: 8 },
   touch: { say: 'Burning', pay: 'Flashpoint', time: 3, burn: 9 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 2.4, volley: 4 },
   // Colour over life, bright to spent, in HDR

@@ -68,6 +68,8 @@ export default {
     { shape: 'seekers', name: 'Night Lights', n: 4, size: 0.36 },
     { shape: 'behind', name: 'Cold Passing', sinks: true, swing: 'cast2' },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Nothing left to hold', ungrabbed: true, breath: 1.25 },
   touch: { say: 'Haunted', pay: 'Possessed', time: 2.4, slow: 0.86 },
   projectile: { shape: 'orb', size: 0.8, speed: 19, glow: 2.2, volley: 7 },
   // Colour over life, bright to spent, in HDR

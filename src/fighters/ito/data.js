@@ -78,6 +78,8 @@ export default {
     { shape: 'descend', name: 'From the Rafters', tie: 'floor' },
     { shape: 'snare', name: 'Wet Paint', hold: 1 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'All eight', arts: 0.6 },
   touch: { say: 'Tangled', pay: 'Drawn tight', time: 2.6, slow: 0.84 },
   projectile: { shape: 'needle', size: 1, speed: 27, glow: 1.5 },
   // Colour over life, bright to spent, in HDR

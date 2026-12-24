@@ -151,7 +151,6 @@ export const MIX = {
     metal: { say: 'Centuries of rust', with: { guard: 34, time: 3 }, look: ['time', 'metal'] },
     star: { say: 'Light years late', with: { slow: 0.62, time: 3 }, look: ['time', 'star'] },
     earth: nothing('Has all the time', ['earth']),
-    bone: nothing('Past caring', ['bone']),
   },
   chain: {
     ghost: nothing('Nothing to hold', ['ghost']),

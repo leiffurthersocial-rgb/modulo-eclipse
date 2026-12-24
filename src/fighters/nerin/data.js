@@ -60,9 +60,11 @@ export default {
   combo: ['sl', 'jab', 'sl2', 'kick', 'sl2'],
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
-    { shape: 'crest', name: 'Breaker', wide: true, h: 1.2 },
-    { shape: 'rain', name: 'Cloudburst' },
+    { shape: 'crest', name: 'Breaker', cool: 6, wide: true, h: 1.2 },
+    { shape: 'rain', name: 'Cloudburst', cool: 7 },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'Spring tide', arts: 0.6 },
   touch: { say: 'Soaked', pay: 'Undertow', time: 2.4, slow: 0.85, tire: 7 },
   projectile: { shape: 'orb', size: 0.9, speed: 22, glow: 1.4 },
   // Colour over life, bright to spent, in HDR

@@ -68,6 +68,8 @@ export default {
     { shape: 'seekers', name: 'One for Sorrow', n: 3, size: 1.1, look: 'crow' },
     { shape: 'whirl', name: 'Threshing', lift: true },
   ],
+  // Once they come unbound, for the rest of the bout (unbound.js)
+  loose: { say: 'They all came back', thorns: 7 },
   touch: { say: 'Pecked at', pay: 'Picked clean', time: 3.2, burn: 7.5 },
   projectile: { shape: 'crow', size: 1.35, speed: 21, glow: 0.12 },
   // Colour over life, bright to spent, in HDR
