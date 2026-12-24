@@ -1,3 +1,4 @@
+import { clearChains } from '../fx/chain.js';
 import { clearImages } from '../fx/afterimage.js';
 import { clearWards } from '../fx/ward.js';
 import { ROSTER } from '../fighters/roster.js';
@@ -13,12 +14,6 @@ import { run, sim, wait } from '../core/sim.js';
 import { settings } from '../core/settings.js';
 
 export const score = [0, 0];
-/** What the winner carries: something of the last three they have beaten. Gone with their first defeat. */
-export const spoils = { of: null, list: [] };
-export function claim(w, l) {
-  if (spoils.of !== w) Object.assign(spoils, { of: w, list: [] });
-  spoils.list = [...spoils.list, l].slice(-3);
-}
 export const sel = ['volt', 'shade'];
 
 export function start() {
@@ -29,6 +24,7 @@ export function start() {
   quads.forEach((q) => (q.visible = false));
   clearWards();
   clearImages();
+  clearChains();
   call('');
   markPicks();
   save();

@@ -92,8 +92,6 @@ When both fighters have come unbound, the eclipse closes once: **Totality**. For
 
 An execution is not always the end of it. Whoever is far behind sometimes answers with _Not today_ and turns it around, once.
 
-The winner stays and carries a small light on the belt for each of the last three they have beaten. In trouble, they can crush one and use that rival's quick move, once a bout. Challengers arrive a little keener for each light they see.
-
 Fighters remember each other. The game keeps the score of every pairing, whoever lost the last meeting comes back angrier, and both start with some of what they learned last time.
 
 Every bout is dealt one of seven arenas, each with two skies: a broken temple, a frozen lake, a forge under a volcano, an overgrown garden, the tallest roof of a city, a library that let go of the ground, and the far side of a broken moon. Arenas are mostly scenery. In some bouts something happens there, once: pillars fall, ice breaks, vents erupt or vines grab. Each heavy hit fills a fighter's yellow stagger bar; when it is full, they can be executed. Everyone has an execution of their own.

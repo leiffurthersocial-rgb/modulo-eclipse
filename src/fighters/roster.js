@@ -18,6 +18,9 @@ import kanna from './kanna/data.js';
 import mujo from './mujo/data.js';
 import ulva from './ulva/data.js';
 import iris from './iris/data.js';
+import faro from './faro/data.js';
+import gorran from './gorran/data.js';
+import ito from './ito/data.js';
 
 export const ROSTER = {};
 for (const f of [
@@ -39,5 +42,8 @@ for (const f of [
   mujo,
   ulva,
   iris,
+  faro,
+  gorran,
+  ito,
 ])
   ROSTER[f.id] = f;

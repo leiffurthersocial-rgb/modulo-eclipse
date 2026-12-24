@@ -1,3 +1,6 @@
+import { chain } from '../fx/chain.js';
+import { die, rollDie } from '../fx/dice.js';
+import { tag } from '../ui/hud.js';
 import { sfx } from '../audio/sfx.js';
 import { PI, cos, floor, hypot, max, min, pick, rand, random, sin, smooth, vec3 } from '../core/math.js';
 import { sim, tween, wait } from '../core/sim.js';
@@ -7,7 +10,7 @@ import { rubble } from '../fx/debris.js';
 import { beam, beams, ring } from '../fx/decals.js';
 import { SCORCH } from '../fx/elements.js';
 import { glow } from '../fx/halos.js';
-import { bolt } from '../fx/lightning.js';
+import { bolt, thread } from '../fx/lightning.js';
 import { PARTICLE, burst, puff } from '../fx/particles.js';
 import { spike } from '../fx/spikes.js';
 import { ROSTER } from '../fighters/roster.js';
@@ -15,7 +18,7 @@ import { scene } from '../render/renderer.js';
 import { shake } from '../render/screen.js';
 import { crater, wave } from '../world/floor.js';
 import { clampToArena, direction, slash } from './combat.js';
-import { orbGeo, projectileMaterial, shot, thing } from './projectiles.js';
+import { PROJECTILE_SHAPE, orbGeo, projectileMaterial, shot, thing } from './projectiles.js';
 // Quick moves: small, frequent, and part of the live fight. Everything here can be blocked, dodged or stopped.
 //
 // Each shape is one way to attack. `arts` in a fighter's data.js picks two and says what is different about theirs.
@@ -398,6 +401,164 @@ export const SHAPES = {
           erupt(vec3(to.x + cos(k * 0.9) * 1.4, 0, to.z + sin(k * 0.9) * 1.4), c, 0.8, o.material, k * 0.9);
       q.hit(to, 1.9, blow(o, 38, 2, 0.7, 30), { react: ['hit2'], vel: o.lift ? [4, 8] : undefined });
       yield* wait(0.34);
+    },
+  },
+
+  /** One die, really thrown. Everybody finds out together. */
+  gamble: {
+    as: 'shoot',
+    wind: 0.5,
+    min: 2.2,
+    max: 8.5,
+    flight: 11,
+    *go(q, o) {
+      const { a, d, c } = q;
+      a.pose('castW', 520);
+      yield* tween(0.22, (t) => {
+        a.face(d.pos);
+        glow(a.at(a.handR), 0.5 + t * 1.6, c, 0.7);
+      });
+      a.pose('cast', 2600);
+      sfx.whoosh(0.4);
+      q.throw(
+        (function* () {
+          const z = die(1.15),
+            from = a.at(a.handR),
+            to = clampToArena(d.pos.clone(), 9.5).setY(0),
+            n = yield* rollDie(z, from, to, { time: 0.55 });
+          if (!q.live()) return z.removeFromParent();
+          // it says what it is worth, and then it is
+          tag(a, `${n}`);
+          ring(to, 0.6 + n * 0.3, c, 0.3);
+          sfx.chime(420 + n * 90);
+          yield* tween(0.24, (t) => {
+            z.position.y = z.high + t * 0.4;
+            glow(z.position, 0.8 + n * 0.35 * t, c, 0.8);
+          });
+          z.removeFromParent();
+          if (n == 1) {
+            burst(z.position, 16, PARTICLE.dust, 2, { size: 0.2, life: 0.8 });
+            return;
+          }
+          blast(z.position, c, 0.3 + n * 0.12);
+          crater(to.x, to.z, 0.6 + n * 0.2, 0.05 * n, 1, SCORCH[c]);
+          burst(z.position, n * 14, PARTICLE[c], 4 + n, { size: 0.13, life: 0.6 });
+          sfx.boom(0.15 * n);
+          q.hit(to, 0.9 + n * 0.22, blow(o, 9 + n * 6, n > 4 ? 2 : 1, 0.25 + n * 0.1), {
+            react: ['hitUp', 'gut'],
+            vel: n == 6 ? [4, 9] : undefined,
+          });
+        })(),
+      );
+      yield* wait(0.24);
+    },
+  },
+
+  /** Something heavy on something long, once all the way round. */
+  swing: {
+    as: 'heavy',
+    wind: 0.46,
+    min: 1.2,
+    max: 4.8,
+    *go(q, o) {
+      const { a, d, c } = q,
+        z = thing(PROJECTILE_SHAPE[a.K.projectile.shape], projectileMaterial[c]),
+        g0 = Math.atan2(d.pos.x - a.pos.x, d.pos.z - a.pos.z) - PI * 1.25;
+      let hit = false;
+      const at = (g, r, y) => {
+        z.position.set(a.pos.x + sin(g) * r, y, a.pos.z + cos(g) * r);
+        z.rotation.x += 0.2;
+        z.scale.setScalar(1.7);
+        chain(a.at(a.handR), z.position, { size: 0.26, sag: 0.15 });
+      };
+      try {
+        a.pose('slW', 460);
+        sfx.charge(0.3);
+        yield* tween(0.34, (t) => {
+          at(g0 - 0.5 * (1 - t), 1 + t * 1.6, 1.8 - t * 0.4);
+          a.face(d.pos);
+        });
+        a.pose('spin', 1200);
+        sfx.whoosh(1.1);
+        let p = 0;
+        yield* tween(0.42, (t) => {
+          const g = g0 + t * PI * 2.1,
+            r = 2.6 + sin(t * PI) * 1.5;
+          at(g, r, 1.1);
+          a.yawTo = g;
+          if (p++ % 2) burst(z.position, 3, PARTICLE[c], 2, { size: 0.15, life: 0.4 });
+          // it comes round to where they are, and does not care much how far away that is
+          const near = Math.atan2(d.pos.x - a.pos.x, d.pos.z - a.pos.z),
+            off = Math.atan2(sin(g - near), cos(g - near));
+          if (!hit && t > 0.35 && off > -0.25 && off < 0.6) {
+            hit = true;
+            q.hit(a.pos, 4.6, blow(o, 36, 2, 0.6, 30), { react: ['gut'], vel: [9, 5] });
+          }
+        });
+        shake(0.2);
+        a.face(d.pos);
+      } finally {
+        z.removeFromParent();
+      }
+      a.pose('idle', 260);
+      yield* wait(0.22);
+    },
+  },
+
+  /** Up on a line, and down again somewhere else, upside down. */
+  descend: {
+    as: 'heavy',
+    wind: 0.95,
+    min: 1.2,
+    max: 8,
+    *go(q, o) {
+      const { a, d, c } = q,
+        up = a.pos.clone(),
+        line = () => thread(a.at(a.b.pel), a.at(a.b.pel).setY(13), 0.05, 0.02, c);
+      a.pose('up1', 900);
+      sfx.whoosh(0.5);
+      yield* wait(0.1);
+      q.pass(true);
+      a.air = true;
+      try {
+        yield* tween(0.26, (t) => {
+          a.pos.y = t * t * 6.5;
+          line();
+        });
+        a.vis(false);
+        yield* wait(0.18);
+        // whoever looks up in time sees her coming
+        const n = direction(up, d.pos),
+          p = clampToArena(ahead(d.pos, n, 0.75)).setY(6.5);
+        a.pos.copy(p);
+        a.vis(true).pose('hang', 900);
+        a.face(d.pos);
+        a.yaw = a.yawTo;
+        a.flip = PI;
+        yield* tween(0.24, (t) => {
+          a.pos.y = 6.5 - 3.9 * smooth(t);
+          line();
+        });
+        a.pose(o.swing || 'sl', 3000);
+        slash(a, [0.25, 0], 2, a.pos.clone().setY(1.5));
+        sfx.swing(c);
+        const r = q.hit(d.pos, 1.4, blow(o, 34, 1, 0.6), { react: ['hitUp', 'open'] });
+        yield* tween(0.2, () => line());
+        a.pos.y = 2.4;
+        yield* tween(0.2, (t) => {
+          a.flip = PI * (1 + t);
+          a.pos.y = 2.4 * (1 - t);
+        });
+        if (r == 'parry') return;
+      } finally {
+        a.flip = 0;
+        a.air = false;
+        a.pos.y = 0;
+        a.vis(true);
+        q.pass(false);
+      }
+      a.pose('idle', 300);
+      yield* wait(0.12);
     },
   },
 

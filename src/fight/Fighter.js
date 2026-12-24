@@ -109,8 +109,6 @@ export class Fighter {
       // How close they are to losing their footing for good, see executions.js
       stun: 0,
       executed: 0,
-      // Elements of the last fighters they have beaten, see `claim` in match.js
-      spoils: [],
       // Some days the footing is worse than on others
       shaky: rand(0.75, 1.25),
       breath: 100,
@@ -179,16 +177,27 @@ export class Fighter {
     this.handL = j(b.le, 0, rig.hand, 0);
     // cloth
     this.cloth = [];
-    const chain = (p, x, y, z, n, len, g) => {
+    const chain = (p, x, y, z, n, len, g, arm) => {
       let q = p;
       const c = [];
       for (let i = 0; i < n; i++) {
         q = j(q, i ? 0 : x, i ? -len : y, i ? 0 : z, g[min(i, g.length - 1)]);
         c.push({ g: q, a: 0, v: 0 });
       }
+      c.arm = arm;
       this.cloth.push(c);
     };
-    for (const q of rig.cloth) chain(b[q.on], q.x, q.y, q.z, q.links, q.length, q.parts || ['cl']);
+    for (const q of rig.cloth)
+      chain(
+        b[q.on],
+        q.x,
+        q.y,
+        q.z,
+        q.links,
+        q.length,
+        q.parts || ['cl'],
+        { re: [b.ra, b.re], le: [b.la, b.le] }[q.on],
+      );
     if (rig.weapon) {
       this.scy = mesh(G.wpn, m);
       this.handR.add(this.scy);
@@ -514,14 +523,18 @@ export class Fighter {
       for (const ch of this.cloth)
         ch.forEach((p, i) => {
           const w = i ? 0.045 : 0.1,
-            to = clamp(
-              (i ? 0 : 0.12 - lean * 0.85) +
-                f * w -
-                clamp(vy, -14, 14) * w * 0.8 +
-                sin(t * 3.1 + i * 1.1 + this.pos.x) * (0.05 + abs(f) * 0.012),
-              i ? -0.5 : -0.4,
-              i ? 0.9 : 1.9,
-            );
+            // What hangs from a wrist hangs straight down, whatever the arm does
+            hang = ch.arm && !i ? -lean - ch.arm[0].rotation.x - ch.arm[1].rotation.x : 0,
+            to =
+              hang +
+              clamp(
+                (i || ch.arm ? 0 : 0.12 - lean * 0.85) +
+                  f * w -
+                  clamp(vy, -14, 14) * w * 0.8 +
+                  sin(t * 3.1 + i * 1.1 + this.pos.x) * (0.05 + abs(f) * 0.012),
+                i ? -0.5 : -0.4,
+                i ? 0.9 : 1.9,
+              );
           const st = min(dt, 0.02);
           p.v += ((to - p.a) * 90 - p.v * 11) * st;
           p.a += p.v * st;

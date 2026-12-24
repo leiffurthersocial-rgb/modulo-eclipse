@@ -209,4 +209,50 @@ const hand = (() => {
   return v.geo(0.05);
 })();
 
-const PROJECTILE_SHAPE = { orb: orbGeo, javelin: javelinGeo, crescent, blade: bladeGeo, hand };
+// A playing card, flying flat, with one large pip
+export const cardGeo = (() => {
+  const v = new Vox();
+  for (let x = -5; x < 5; x++)
+    for (let z = -7; z < 7; z++) {
+      const rim = x == -5 || x == 4 || z == -7 || z == 6;
+      if (abs(x + 0.5) > 4 && abs(z + 0.5) > 6) continue;
+      const pip = abs(x + 0.5) + abs(z + 0.5) < 3.6;
+      v.set(x, 0, z, rim || pip ? '#fff' : '#223', rim ? 0.5 : pip ? 0.9 : 0.03);
+    }
+  return v.geo(0.055);
+})();
+
+// A sewing needle as long as an arm, thread still in it
+const needle = (() => {
+  const v = new Vox();
+  v.box(-1, -1, -8, 0, 0, 14, '#fff', 0.35).box(-1, -1, 15, -1, -1, 19, '#fff', 0.6);
+  v.box(-2, -1, -14, -2, 0, -9, '#fff', 0.5)
+    .box(1, -1, -14, 1, 0, -9, '#fff', 0.5)
+    .box(-2, -1, -15, 1, 0, -15, '#fff', 0.5);
+  return v.geo(0.045);
+})();
+
+// What prisoners are tied to
+const weight = (() => {
+  const v = new Vox();
+  for (let x = -5; x < 5; x++)
+    for (let y = -5; y < 5; y++)
+      for (let z = -5; z < 5; z++) {
+        const m = [x, y, z].filter((q) => q == -5 || q == 4).length;
+        if (!m || m == 3) continue;
+        const mark = m == 1 && [x, y, z].filter((q) => abs(q + 0.5) < 1).length;
+        v.set(x, y, z, m == 2 ? '#99a' : mark ? '#fff' : '#334', mark ? 0.8 : 0.05);
+      }
+  return v.geo(0.06);
+})();
+
+export const PROJECTILE_SHAPE = {
+  weight,
+  orb: orbGeo,
+  javelin: javelinGeo,
+  crescent,
+  blade: bladeGeo,
+  hand,
+  card: cardGeo,
+  needle,
+};

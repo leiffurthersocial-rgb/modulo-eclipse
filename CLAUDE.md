@@ -39,7 +39,6 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 - **Totality.** `fight/totality.js`: `night` is the state, `stepNight` runs on every live frame and `dawn` ends it. It owns `uDark` and `uMoon` while it lasts, so call `dawn` before anything else sets them.
 - **Payouts.** `touch.pay` names what a heavy blow does to somebody who carries that status (`owed` and `payOut` in `duel.js`).
 - **Class movement.** `gait`, `heavy`, `up`, `frame` and `poses` in `classes.js`. `look(name)` in `Fighter.js` finds a pose: the fighter's own, then the class's, then the shared one.
-- **Trophies.** `claim` in `match.js` keeps what the winner took; `relive` in `duel.js` uses one up.
 - **Balance.** Change `deal` in `classes.js` for a whole class, `power` in `data.js` for one fighter, and measure a few hundred bouts first.
 - **Time.** `sim.slowTo` is slow motion, `sim.stop` is hit-stop in real seconds. Set `slowTo` back to 1 at the end of a move.
 - **Stopping the world.** `sim.world` scales everything but the fighters; `f.rp` holds a fighter in a stored state. Set them back to 1 and null.

@@ -1,3 +1,4 @@
+import { ageChains, stepChains } from './fx/chain.js';
 import { stepImages } from './fx/afterimage.js';
 import { stepWards } from './fx/ward.js';
 import { stepWeather } from './world/weather.js';
@@ -59,6 +60,7 @@ function tick(real) {
   // Light goes on fading while a hit holds the picture, so what is held is a pose and not a white flash
   sim.fade = sim.stop > 0 ? real * sim.speed : dt;
   ageHalos(sim.fade);
+  ageChains(sim.fade);
   for (let i = 0; i < sim.co.length; i++) {
     const g = sim.co[i];
     if (g.next(dt).done) {
@@ -113,6 +115,7 @@ function tick(real) {
   stepWaves(dt);
   stepHeal(real);
   stepHalos();
+  stepChains();
   for (const l of lamps) {
     l.life -= dt;
     l.intensity = l.life > 0 ? l.pow * (l.life / l.max) : 0;

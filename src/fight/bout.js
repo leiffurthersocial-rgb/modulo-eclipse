@@ -21,7 +21,7 @@ import { impact, screen, shake } from '../render/screen.js';
 import { deal } from './deck.js';
 import { PI, min, rand, random, sin, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
-import { claim, next, save, score, spoils } from './match.js';
+import { next, save, score } from './match.js';
 import { props } from './projectiles.js';
 import { history, recall, record, remember } from './rivals.js';
 import { rebuild } from '../world/destruction.js';
@@ -80,11 +80,6 @@ export function* bout(ka, kb) {
   document.body.classList.add('intro');
   left = new Fighter(ka, { en: rand(20), home: -1 });
   right = new Fighter(kb, { alt: ka == kb, en: rand(20), home: 1 });
-  // The one who stayed brings what they took. Whoever comes to take it back is a little keener
-  for (const f of [left, right]) {
-    f.spoils = ka != kb && spoils.of === f.c ? [...spoils.list] : [];
-    other(f).en += f.spoils.length * 5;
-  }
   left.vis(false);
   right.vis(false);
   hud(true);
@@ -296,7 +291,6 @@ function* finish(w) {
   w.pose('win', 90);
   w.face(vec3(w.pos.x + (cam.side || 1) * 0, 0, w.pos.z + 5));
   setMood(w.c, 1.2);
-  claim(w.c, l.c);
   record(w.c, l.c);
   remember(w.c, l.c, w.brain.habits);
   remember(l.c, w.c, l.brain.habits);

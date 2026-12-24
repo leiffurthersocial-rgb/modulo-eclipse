@@ -19,6 +19,7 @@ Decisions and preferences worth remembering between sessions. How the code works
 - The flower fighter and the sound fighter: the powers did not fit the rest.
 - The replay after a knockout.
 - The relic chest.
+- Trophies: small lights on the winner's belt that could be used up for a beaten rival's move.
 - Arena giants, both the ones that woke up and the statues behind the arena. The arena is scenery and rarely takes part.
 - Beaten fighters standing up again before they fade.
 
