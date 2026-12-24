@@ -1,23 +1,24 @@
 import { $ } from '../core/dom.js';
 import { ROSTER } from '../fighters/roster.js';
-import { atan2, clamp, exp, hypot } from '../core/math.js';
+import { clamp, exp, hypot } from '../core/math.js';
 import { cam } from '../camera/director.js';
-import { camera, canvas } from '../render/renderer.js';
+import { canvas } from '../render/renderer.js';
+import { classOf } from '../fight/classes.js';
 import { score, sel, start } from '../fight/match.js';
 import { setSound } from '../audio/synth.js';
 import { settings } from '../core/settings.js';
-import { sim } from '../core/sim.js';
+import { choosePlace, chooseView, setPaused, setSpeed } from './panel.js';
 import { tally } from './hud.js';
+import { glyph } from './glyph.js';
 
-const glyph = (k) =>
-  `<svg viewBox="0 0 8 8" aria-hidden="true">${ROSTER[k].glyph.map((r, y) => [...r].map((c, x) => (c == '#' ? `<path d="M${x} ${y}h1.02v1.02h-1.02z"/>` : '')).join('')).join('')}</svg>`;
+const who = (k) => `${ROSTER[k].name}, ${ROSTER[k].element}, ${classOf(ROSTER[k]).name}`;
 
 [0, 1].forEach((i) => {
   const p = $('#p' + i);
   p.innerHTML = Object.keys(ROSTER)
     .map(
       (k) =>
-        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${ROSTER[k].name}, ${ROSTER[k].element}" title="${ROSTER[k].name}, ${ROSTER[k].element}">${glyph(k)}</button>`,
+        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${who(k)}" title="${who(k)}">${glyph(k)}</button>`,
     )
     .join('');
   p.onclick = (e) => {
@@ -28,6 +29,7 @@ const glyph = (k) =>
     score.fill(0);
     tally();
     markPicks();
+    setPaused(false);
     start();
   };
 });
@@ -44,11 +46,43 @@ const setRot = (v) => {
   $('#rot').setAttribute('aria-pressed', v);
 };
 
+$('#pau').onclick = () => setPaused(!settings.paused);
+addEventListener('keydown', (e) => {
+  // Space presses a focused button and P may be typed into a list, so leave those alone
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input, select')) return;
+  if (e.code !== 'Space' && e.key.toLowerCase() !== 'p') return;
+  e.preventDefault();
+  setPaused(!settings.paused);
+});
+
 $('#go').onclick = () => {
+  setPaused(false);
   score.fill(0);
   tally();
   start();
 };
+
+// The same as picking a fighter: it begins there and then
+$('#place').onchange = (e) => {
+  choosePlace(e.target.value);
+  setPaused(false);
+  start();
+};
+
+/** Nothing but the fight and the bars. A small button in the corner, or M, brings the rest back. */
+const hideMenu = (v, keys) => {
+  $('#dock').hidden = v;
+  $('#menu').hidden = !v;
+  // Only for the keyboard: after a tap the focus would keep the small button from fading
+  if (keys) $(v ? '#menu' : '#hide').focus({ preventScroll: true });
+};
+// A click made with a key has no click count
+$('#hide').onclick = (e) => hideMenu(true, !e.detail);
+$('#menu').onclick = (e) => hideMenu(false, !e.detail);
+addEventListener('keydown', (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select')) return;
+  if (e.key.toLowerCase() === 'm') hideMenu(!$('#dock').hidden);
+});
 
 const toggle = (id, f) => {
   const b = $(id);
@@ -67,19 +101,18 @@ toggle('#snd', (v) => {
 
 toggle('#rot', (v) => (settings.rotate = v));
 
-toggle('#cam', (v) => {
-  cam.free = v;
-  const d = camera.position.clone().sub(cam.l);
-  cam.az = atan2(d.x, d.z);
-  cam.dist = clamp(d.length(), 5, 16);
-});
+toggle('#cam', (v) => chooseView(v ? 'free' : 'auto'));
 
-toggle('#slo', (v) => (sim.speed = v ? 0.35 : 1));
-toggle('#calm', (v) => (settings.calm = v));
+toggle('#slo', (v) => setSpeed(v ? 0.35 : 1));
+toggle('#calm', (v) => {
+  settings.calm = v;
+  document.body.classList.toggle('calm', v);
+});
+document.body.classList.toggle('calm', settings.calm);
 $('#calm').setAttribute('aria-pressed', settings.calm);
 
 export const tickIdle = (real) => {
-  if ((idleT += real) > 4) document.body.classList.add('idle');
+  if ((idleT += real) > 4 && !document.body.classList.contains('panel')) document.body.classList.add('idle');
 };
 
 const ptr = new Map();

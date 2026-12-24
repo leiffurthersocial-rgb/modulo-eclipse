@@ -5,7 +5,7 @@
     <title>Modulo Eclipse</title>
     <meta
       name="description"
-      content="A voxel fighting spectacle that runs itself. Pick two of seven elemental fighters and watch."
+      content="A voxel fighting spectacle that runs itself. Pick two of sixteen elemental fighters and watch."
     />
     <meta name="theme-color" content="#170d15" />
     <link
@@ -13,10 +13,6 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffd2a0' d='M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z'/%3E%3Cpath fill='%23170d15' d='M6 3h4v1h2v2h1v4h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z'/%3E%3C/svg%3E"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
-    />
   </head>
   <body>
     <canvas
@@ -27,32 +23,49 @@
     <div class="bar b"></div>
     <div id="hud">
       <div class="side l" id="s0">
-        <div class="d"></div>
-        <div class="hp"><i></i><b></b></div>
-        <div class="en"><i></i></div>
+        <div class="who"><span class="crest"></span><span class="d"></span><span class="role"></span></div>
+        <div class="hp" role="meter" aria-valuemin="0" aria-valuemax="1000"></div>
+        <div class="en" role="meter" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="st" role="meter" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="tag d"></div>
+        <div class="mind d" aria-hidden="true"></div>
       </div>
       <div class="d" id="tally" aria-label="Bouts won">0 : 0</div>
       <div class="side r" id="s1">
-        <div class="d"></div>
-        <div class="hp"><i></i><b></b></div>
-        <div class="en"><i></i></div>
+        <div class="who"><span class="crest"></span><span class="d"></span><span class="role"></span></div>
+        <div class="hp" role="meter" aria-valuemin="0" aria-valuemax="1000"></div>
+        <div class="en" role="meter" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="st" role="meter" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="tag d"></div>
+        <div class="mind d" aria-hidden="true"></div>
       </div>
     </div>
     <div id="call" class="d" aria-live="polite"></div>
     <div id="dock">
       <div class="pick" id="p0" role="group" aria-label="Left fighter"></div>
       <div class="mid">
-        <button id="go" class="d">New fight</button
+        <button id="go" class="d">New fight</button><button id="pau" title="Space or P">Pause</button
         ><button id="rot" aria-pressed="true" title="The winner stays and meets a new opponent each bout">
           Rotate fighters</button
         ><button id="snd" aria-pressed="false">Sound</button
         ><button id="cam" aria-pressed="false">Free camera</button
         ><button id="slo" aria-pressed="false">Slow motion</button
-        ><button id="calm" aria-pressed="false">Less flashing</button>
+        ><button id="calm" aria-pressed="false">Less flashing</button
+        ><select id="place" aria-label="Arena" title="Starts a new fight there"></select
+        ><button id="hide" title="M brings it back">Hide menu</button
+        ><button id="set" aria-expanded="false" aria-controls="panel">Settings</button>
       </div>
       <div class="pick" id="p1" role="group" aria-label="Right fighter"></div>
     </div>
+    <button id="menu" hidden title="Or press M">Menu</button>
+    <pre id="numbers" hidden></pre>
+    <aside id="panel" aria-label="Settings" hidden></aside>
+    <section id="book" role="dialog" aria-modal="true" aria-label="Characters" hidden></section>
     <div id="load">
+      <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#ffd2a0" d="M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z" />
+        <path fill="#170d15" d="M6 3h4v1h2v2h1v4h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z" />
+      </svg>
       <h1>Modulo Eclipse</h1>
       <p id="msg">Raising the arena</p>
     </div>

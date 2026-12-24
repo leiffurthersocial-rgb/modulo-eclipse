@@ -48,6 +48,18 @@ const PARTICLES = [
     ],
   },
   {
+    name: 'fume',
+    ramp: [
+      [0.75, 0.16, 0.6],
+      [0.42, 0.1, 0.42],
+      [0.2, 0.06, 0.24],
+      [0.09, 0.03, 0.12],
+    ],
+    soft: true,
+    sway: 1.6,
+    spin: 1,
+  },
+  {
     name: 'snow',
     ramp: [
       [0.9, 1, 1],
@@ -136,6 +148,24 @@ export function burst(
       grav,
       drag,
     );
+  }
+}
+
+/** A shockwave: pushes every particle already in the air away from p. */
+export function gust(p, r, f) {
+  const d = puffs.d;
+  for (let i = 0; i < puffs.n; i++) {
+    const o = i * 13,
+      x = d[o] - p.x,
+      y = d[o + 1] - p.y,
+      z = d[o + 2] - p.z,
+      q = x * x + y * y + z * z;
+    if (q > r * r) continue;
+    const l = sqrt(q) + 0.3,
+      k = (f * (1 - l / (r + 0.3))) / l;
+    d[o + 3] += x * k;
+    d[o + 4] += (y + 0.5) * k;
+    d[o + 5] += z * k;
   }
 }
 

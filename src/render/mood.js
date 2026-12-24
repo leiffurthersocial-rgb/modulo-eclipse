@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { scene } from './renderer.js';
 import { GLSL_SUN, uniforms } from './uniforms.js';
 import { ROSTER } from '../fighters/roster.js';
+import { ARENAS } from '../world/arenas.js';
 import { color, exp, lerp } from '../core/math.js';
 import { fill, hemi, sun } from './lights.js';
 
@@ -19,29 +20,29 @@ const makeMood = (top, hor, ca, cb, cor, key, ki, sky, gnd, hi) => ({
   hi,
 });
 
-const MOODS = {
-  dusk: makeMood(
-    '#0e2140',
-    '#b9624f',
-    '#2a2442',
-    '#e39a7e',
-    '#ffd2a0',
-    '#ffc79a',
-    4.2,
-    '#a58fc4',
-    '#5a3040',
-    1.5,
-  ),
+// 'home' is the sky of the place itself, between the moments when someone holds it
+const MOODS = { home: makeMood(...ARENAS.temple.skies[0].mood) };
+
+export let homeSky = 0;
+export const setHome = (k, i = 0) => {
+  homeSky = i;
+  MOODS.home = makeMood(...ARENAS[k].skies[i].mood);
 };
 
-for (const k in ROSTER) MOODS[k] = makeMood(...ROSTER[k].mood);
+for (const k in ROSTER) {
+  MOODS[k] = makeMood(...ROSTER[k].mood);
+  // Inside a domain the world has other colours
+  if (ROSTER[k].domain) MOODS[k + ' domain'] = makeMood(...ROSTER[k].domain);
+}
 
 const mood = {};
 
-for (const k in MOODS.dusk) mood[k] = MOODS.dusk[k].clone ? MOODS.dusk[k].clone() : MOODS.dusk[k];
+for (const k in MOODS.home) mood[k] = MOODS.home[k].clone ? MOODS.home[k].clone() : MOODS.home[k];
 
-let moodTo = 'dusk';
+let moodTo = 'home';
 let moodK = 1.2;
+
+export const currentMood = () => moodTo;
 
 export const setMood = (m, k = 1.6) => {
   moodTo = m;
@@ -64,6 +65,13 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*(.55+1.3*pow(max(dot(fd/fl,${GLSL
 
 scene.fog = new THREE.FogExp2(0x000000, 0.0085);
 
+let second = 'home';
+/** Gives the half of the world beyond a line to someone else's sky. `n` points into that half. */
+export function splitSky(k, n, offset) {
+  if (k) second = k;
+  uniforms.uSide.value.set(n?.x ?? 1, n?.z ?? 0, offset ?? 0, k ? 1 : 0);
+}
+
 export function stepMood(dt) {
   const g = MOODS[moodTo],
     k = 1 - exp(-moodK * dt);
@@ -74,7 +82,15 @@ export function stepMood(dt) {
   uniforms.uCA.value.copy(mood.ca).multiplyScalar(dk);
   uniforms.uCB.value.copy(mood.cb).multiplyScalar(dk * dk);
   uniforms.uCor.value.copy(mood.cor);
-  uniforms.uRune.value.copy(mood.cor).multiplyScalar(moodTo == 'dusk' ? 0.8 : 1.5);
+  uniforms.uRune.value.copy(mood.cor).multiplyScalar(moodTo == 'home' ? 0.6 : 1.5);
+  if (uniforms.uSide.value.w > 0) {
+    const h = MOODS[second];
+    uniforms.uTop2.value.copy(h.top).multiplyScalar(dk);
+    uniforms.uHor2.value.copy(h.hor).multiplyScalar(dk * dk);
+    uniforms.uCA2.value.copy(h.ca).multiplyScalar(dk);
+    uniforms.uCB2.value.copy(h.cb).multiplyScalar(dk * dk);
+    uniforms.uCor2.value.copy(h.cor);
+  }
   sun.color.copy(mood.key);
   sun.intensity = mood.ki * dk;
   hemi.color.copy(mood.sky);

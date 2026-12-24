@@ -24,6 +24,11 @@ debrisMesh.setColorAt(0, color(0));
 scene.add(debrisMesh);
 const STONE = ['#4b434d', '#5d525a', '#8d7a70', '#3a2f38'].map(color);
 
+/** What the arena is made of decides what flies about in it. */
+export function quarry(f) {
+  [f.pave, f.pave, f.band, f.joint].forEach((c, i) => STONE[i].set(c).multiplyScalar(i == 1 ? 1.3 : 1));
+}
+
 export function rubble(p, n, sp = 6, up = 7, size = 0.22) {
   for (let i = 0; i < n; i++) {
     if (debris.length >= DN) debris.shift();
@@ -39,6 +44,21 @@ export function rubble(p, n, sp = 6, up = 7, size = 0.22) {
       l: rand(3, 7),
       c: pick(STONE),
     });
+  }
+}
+
+/** Loose stones jump away from a blast. */
+export function shove(p, r, f) {
+  for (const d of debris) {
+    const x = d.p.x - p.x,
+      z = d.p.z - p.z,
+      l = hypot(x, z) + 0.3;
+    if (l > r) continue;
+    const k = (f * (1 - l / (r + 0.3))) / l;
+    d.v.x += x * k;
+    d.v.y += f * 0.6 * (1 - l / (r + 0.3));
+    d.v.z += z * k;
+    d.w += rand(-6, 6);
   }
 }
 

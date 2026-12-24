@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { color, hash } from '../core/math.js';
-import { uniforms } from './uniforms.js';
+import { GLSL_SUN, uniforms } from './uniforms.js';
 
 export class Vox {
   constructor() {
@@ -129,6 +129,7 @@ export function voxMat(s, o = {}) {
     uTint: { value: color('#fff') },
     uBev: { value: o.bev ?? 1 },
     uT: uniforms.uT,
+    uCor: uniforms.uCor,
   };
   const m = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -148,12 +149,12 @@ export function voxMat(s, o = {}) {
       .replace(
         '#include <common>',
         `#include <common>
-varying float vE;varying vec3 vLp,vLn;uniform mat3 normalMatrix;uniform float uGlow,uDis,uBev,uT;uniform vec3 uFlash,uDisC,uRim,uTint;
+varying float vE;varying vec3 vLp,vLn;uniform mat3 normalMatrix;uniform float uGlow,uDis,uBev,uT;uniform vec3 uFlash,uDisC,uRim,uTint,uCor;
 float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}`,
       )
       .replace(
         '#include <clipping_planes_fragment>',
-        'float hs=h3(floor(vLp-vLn*.5)+200.);if(hs<uDis)discard;',
+        'float hs=h3(floor(vLp-vLn*.5)+200.);if(hs<uDis)discard;\n// Whatever is about to fill the lens breaks up instead\nif(h3(floor(vLp*4.)+9.)>smoothstep(.5,1.7,vViewPosition.z))discard;',
       )
       .replace(
         '#include <color_fragment>',
@@ -163,12 +164,14 @@ float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p
         '#include <normal_fragment_begin>',
         `#include <normal_fragment_begin>
 vec3 fr=fract(vLp)-.5,fq=fwidth(vLp);float bf=uBev*(1.-smoothstep(.12,.5,max(fq.x,max(fq.y,fq.z))));
-normal=normalize(normal+normalMatrix*(smoothstep(.33,.5,abs(fr))*sign(fr)*(1.-abs(vLn)))*bf*.9);`,
+normal=normalize(normal+normalMatrix*(smoothstep(.33,.5,abs(fr))*sign(fr)*(1.-abs(vLn)))*bf*.38);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
-        `totalEmissiveRadiance+=vColor.rgb*vE*uGlow*(.78+.3*sin(uT*4.+hs*25.))+uFlash
-+uDisC*(1.-smoothstep(0.,.18,hs-uDis))*step(.001,uDis)*4.+uRim*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.5);`,
+        `float fre=max(1.-abs(dot(normal,normalize(vViewPosition))),0.);
+totalEmissiveRadiance+=vColor.rgb*vE*uGlow*(.78+.3*sin(uT*4.+hs*25.))+uFlash*(.18+1.5*fre)
++uDisC*(1.-smoothstep(0.,.18,hs-uDis))*step(.001,uDis)*4.+uRim*pow(fre,2.5)
++uCor*pow(fre,3.)*smoothstep(-.1,.7,dot(normal,(viewMatrix*vec4(${GLSL_SUN},0.)).xyz))*.55;`,
       );
   };
   m.customProgramCacheKey = () => 'vox';

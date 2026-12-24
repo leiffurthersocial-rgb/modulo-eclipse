@@ -49,6 +49,11 @@ export const setSound = (v) => {
   bus.gain.linearRampToValueAtTime(v ? 0.75 : 0, audioContext.currentTime + 0.15);
 };
 
+/** Stops every sound where it is, and lets it go on from there. */
+export const holdSound = (v) => {
+  if (audioContext) v ? audioContext.suspend() : audioContext.resume();
+};
+
 const live = () => audioContext && sound.on && audioContext.state == 'running';
 
 function env(g, t, a, p, d) {
