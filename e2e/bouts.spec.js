@@ -234,6 +234,14 @@ test('every quick move comes out in the live fight', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a reaction that stops the world lets go of it before the fight goes on', async ({ page }) => {
+  const errors = await open(page);
+  await face(page, 'time', 'fire');
+  await perform(page, 'exchange', 'beams');
+  await settled(page, 'beams');
+  expect(errors).toEqual([]);
+});
+
 test('every class set piece knows who it is up against', async ({ page }) => {
   const errors = await open(page);
   for (const [name, a, d] of [

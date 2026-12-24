@@ -47,6 +47,9 @@ Combos, specials and ultimates start only from an opening somebody earned, and a
 | Sorcerer  | Aurel, Sumi, Iris   | low    | normal | A barrier swallows a blow now and then           |
 | Reaper    | Morrow, Kanna, Mujo | normal | normal | The fourth blow tears out some life and keeps it |
 
+| ![Two duelists hold their breath before Only One Cut](docs/media/only-one-cut.jpg) | ![Aurel's signs, every one of them loaded](docs/media/sigils.jpg) |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+
 Longer health bars belong to tougher fighters. Each class also has a set piece only it can start, and each of those goes differently against one other class.
 
 Between the big moves everyone uses **quick moves**: two of their own, small enough to come every few seconds, dodge and counter. Most leave something behind for a moment, such as frost that slows or poison that eats.

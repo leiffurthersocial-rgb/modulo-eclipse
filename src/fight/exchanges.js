@@ -351,6 +351,7 @@ export const EXCHANGES = {
     hit(a, d, { dmg: over ? 280 : 120, pow: 3, fin: 1, vel: [10, 9] });
     a.pose('idle', 200);
     yield* wait(0.5);
+    while (sim.world < 1) yield;
   },
   *vanish(a, d) {
     // too fast to see: shock bursts all over the arena
@@ -690,6 +691,7 @@ export const EXCHANGES = {
     react(a.c, d.c, d.chest());
     hit(a, d, { dmg: 118, pow: 3, fin: 1, vel: [11, 8] });
     yield* wait(0.45);
+    while (sim.world < 1) yield;
   },
   *grapple(a, d) {
     // hands on: over the shoulder, round and round, or up and straight down
