@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 1.75,
   speed: 0.9,
-  power: 1.13,
+  power: 1.21,
   mass: 1.55,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.45, patience: 0.85, cunning: 0.3, nerve: 0.95, reflex: 0.3, range: 0.25 },
@@ -43,7 +43,7 @@ export default {
     { shape: 'crest', name: 'Buried Teeth', material: 'stone', wide: true, h: 1.3 },
     { shape: 'pounce', name: 'Landslide', material: 'stone', high: 2.1 },
   ],
-  touch: { say: 'Shaken', time: 1.4, guard: 30 },
+  touch: { say: 'Shaken', pay: 'Cracked open', time: 1.4, guard: 30 },
   projectile: { shape: 'orb', size: 1.25, speed: 20, glow: 0.12, volley: 4 },
   // Colour over life, bright to spent, in HDR
   particle: {

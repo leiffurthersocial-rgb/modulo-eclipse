@@ -65,11 +65,11 @@ for (let x = -R; x < R; x++)
         z,
         ...(abs(n - 0.5) < 0.012 && !deep
           ? ['#ffc850', 2.2]
-          : [deep ? '#8f8676' : rim ? '#fff6e2' : hash(x, y, z) > 0.5 ? '#e2d8c4' : '#cfc4b0', 0.06]),
+          : [deep ? '#8f8676' : rim ? '#fff6e2' : hash(x, y, z) > 0.5 ? '#e2d8c4' : '#cfc4b0', 0.34]),
       );
     }
 const moonGeo = v.geo(0.28);
-const moonMat = voxMat(0.28, { rough: 0.95, rim: '#4a3c20' });
+const moonMat = voxMat(0.28, { rough: 0.95, rim: '#ffe2a0' });
 const SIZE = R * 0.28;
 
 export function* moonfall(a, d) {
@@ -91,12 +91,18 @@ export function* moonfall(a, d) {
   shots.giant(c, 6.4, 0.3);
   d.pose('open', 90);
   const held = SIZE + 2.15;
+  let low = false;
   yield* tween(
     1.7,
     (t, e) => {
       m.position.set(c.x, lerp(34, held, t), c.z);
       m.rotation.set(e * 0.25, e * 0.4, 0);
-      uniforms.uDark.value = t * 0.4;
+      uniforms.uDark.value = 0.35 * (1 - t);
+      // seen from down there it fills everything
+      if (t > 0.35 && !low) {
+        low = true;
+        shots.under(d, 3.4, 4.6);
+      }
       floorUniforms.uPull.value.set(c.x, c.z, 4, -0.3 * t);
       if (t > 0.6) d.pose('bear', 160);
       screen.trauma = max(screen.trauma, t * 0.35);

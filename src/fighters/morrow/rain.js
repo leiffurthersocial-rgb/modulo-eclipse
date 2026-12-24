@@ -1,3 +1,4 @@
+import { screen } from '../../render/screen.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, cos, hash, min, rand, random, sin, smooth, vec3 } from '../../core/math.js';
@@ -36,7 +37,9 @@ export function* everyDrop(a, d) {
   sfx.heart(1);
   a.pose('seal', 1200);
   shots.beyond(a, d);
-  uniforms.uDark.value = 0.4;
+  // no sky and no colour: only what is hanging in the air
+  uniforms.uDark.value = 0.85;
+  screen.sat = 0.25;
   const hang = (len, turn) =>
     P.forEach((q) => {
       if (q.gone) return;
@@ -44,9 +47,15 @@ export function* everyDrop(a, d) {
       dir.x *= turn;
       dir.z *= turn;
       dir.y = dir.y * turn + (1 - turn);
-      thread(q.p, q.p.clone().addScaledVector(dir.normalize(), len), 0.04, 0.05, 'blood');
+      dir.normalize();
+      const tip = q.p.clone().addScaledVector(dir, len);
+      thread(q.p, tip, 0.04, 0.045, 'white');
+      // what is pointed at somebody is red
+      if (turn > 0.5) thread(tip, tip.clone().addScaledVector(dir, 0.22), 0.04, 0.07, 'blood');
     });
+  shots.under(d, 2, 3.4);
   yield* tween(0.7, () => hang(0.18, 0));
+  screen.sat = 1;
   // every drop turns its point inwards
   sfx.charge(0.6);
   shots.giant(c, 3.4, 0.6);
@@ -54,6 +63,7 @@ export function* everyDrop(a, d) {
     hang(0.18 + t * 0.45, smooth(t));
     d.pose('open', 120);
   });
+  uniforms.uDark.value = 0.6;
   a.pose('slam', 1400);
   let n = 0;
   const end = vec3();

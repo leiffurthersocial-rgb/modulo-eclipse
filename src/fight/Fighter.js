@@ -61,7 +61,7 @@ const STIFF = each([3, 1.3], [3, 0.6], [3, 1], [1, 0.72], [3, 1], [1, 0.72], [6,
 const DAMP = each([3, 0.78], [3, 0.58], [3, 0.7], [1, 0.58], [3, 0.7], [1, 0.58], [6, 0.85], [6, 0.8]);
 
 // How far the wrist turns a weapon into the blow, in degrees. `wrist` in data.js overrides it
-const WRIST = { sl: 65, sl2: 65, cross: 60 };
+const WRIST = { sl: 65, sl2: 65, cross: 60, block: 80, parryR: 65, parryL: 40, guard: 62 };
 
 export class Fighter {
   constructor(kind, o = {}) {
@@ -109,6 +109,10 @@ export class Fighter {
       // How close they are to losing their footing for good, see executions.js
       stun: 0,
       executed: 0,
+      // Elements of the last fighters they have beaten, see `claim` in match.js
+      spoils: [],
+      // Some days the footing is worse than on others
+      shaky: rand(0.75, 1.25),
       breath: 100,
       age: 0,
       ready: { special: 0, shoot: 0 },
@@ -214,6 +218,9 @@ export class Fighter {
       return g;
     });
     b.rl.rotation.order = b.ll.rotation.order = 'ZYX';
+    this.wound = new Float32Array(26);
+    // How far the last step has turned the upper body: -1 to 1
+    this.step = 0;
     this.cur = new Float32Array(26);
     this.vel = new Float32Array(26);
     this.tgt = this.K.poses.idle;
@@ -251,12 +258,25 @@ export class Fighter {
     limb(this.b.rk, -this.sl * s);
     return T;
   }
+  /** Their own version of a pose, that of their class, or the one everybody has. */
+  look(n) {
+    return this.K.poses[n] || CLASSES[this.K.role].poses[n] || POSE[n];
+  }
   pose(n, k = 420) {
     if (this.fallen) return this;
     this.poseName = n;
-    this.tgt = this.K.poses[n] || POSE[n];
+    this.tgt = this.look(n);
     this.k = k;
     return this;
+  }
+  /** Winds up a little further, slower and slower, until it is let go. */
+  coil() {
+    if (this.fallen) return;
+    const from = this.K.poses.idle,
+      to = this.tgt;
+    this.tgt = this.wound;
+    for (let i = 0; i < 26; i++) this.wound[i] = to[i] + (to[i] - from[i]) * 0.16;
+    this.k = 60;
   }
   face(p) {
     if (this.fallen) return this;
@@ -409,10 +429,32 @@ export class Fighter {
       R.tor.rotation.y += s * 0.18 * r;
       R.hd.rotation.x -= 0.2 * r;
     }
+    // Every step goes through the whole body, and each kind of fighter lets it show in another way
+    const G = CLASSES[this.K.role].gait,
+      [f0, f1] = this.ft,
+      go =
+        this.poseName != 'idle' || this.run
+          ? 0
+          : (f1.t < 1 ? sin(f1.t * PI) : 0) - (f0.t < 1 ? sin(f0.t * PI) : 0);
+    this.step = lerp(this.step, go, 1 - exp(-14 * dt));
+    if (abs(this.step) > 0.01) {
+      const w = this.step;
+      R.tor.rotation.y += w * G.twist;
+      R.tor.rotation.z -= w * G.roll;
+      R.hd.rotation.y -= w * G.twist * 0.8;
+      R.hd.rotation.z += w * (G.nod || 0);
+      R.ra.rotation.x += w * G.arms * (this.scy ? 0.5 : 1);
+      R.la.rotation.x -= w * G.arms;
+    }
     if (this.scy) {
-      this.wrist +=
-        ((this.K.wrist?.[this.poseName] ?? WRIST[this.poseName] ?? 0) * RAD - this.wrist) *
-        (1 - exp(-25 * dt));
+      let to = (this.K.wrist?.[this.poseName] ?? WRIST[this.poseName] ?? 0) * RAD;
+      // However far down the arm goes, the blade stops at the floor and lies along it
+      if (this.poseName == 'slam' || this.poseName == 'kneel')
+        to = min(
+          0,
+          (this.K.flat ?? -8) * RAD - (c[20] * RAD + R.tor.rotation.x + R.ra.rotation.x + R.re.rotation.x),
+        );
+      this.wrist += (to - this.wrist) * (1 - exp(-25 * dt));
       this.handR.rotation.x = this.wrist;
     }
     const S = this.K.scale,
@@ -538,7 +580,7 @@ export class Fighter {
   /** Lets the last pose run on past its end, the way a heavy thing keeps going. */
   follow(from, much = 0.22) {
     if (this.fallen) return;
-    const a = this.K.poses[from] || POSE[from],
+    const a = this.look(from),
       b = this.tgt;
     this.tgt = b.map((x, i) => (i < 14 ? x + (x - a[i]) * much : x));
     this.k = 260;
@@ -591,6 +633,7 @@ export class Fighter {
       R = this.b,
       cy = cos(this.yaw),
       sy = sin(this.yaw),
+      gait = CLASSES[this.K.role].gait,
       fast = hypot(this.vf, this.vs) > 8.5;
     for (let i = 0; i < 2; i++) {
       const sd = i ? 1 : -1,
@@ -621,15 +664,15 @@ export class Fighter {
         if (d > 1.6) {
           F.x = X;
           F.z = Z;
-        } else if (d > 0.17 && (O.t >= 1 || d > 0.55)) {
+        } else if (d > gait.step && (O.t >= 1 || d > 0.55)) {
           F.t = 0;
           F.a = F.x;
           F.b = F.z;
-          F.h = min(0.24, 0.05 + d * 0.3);
+          F.h = min(0.24, gait.lift + d * 0.3);
         }
       }
       if (F.t < 1) {
-        F.t = min(1, F.t + dt / (this.K.heavy ? 0.17 : 0.12));
+        F.t = min(1, F.t + dt / gait.beat[i]);
         const u = smooth(F.t);
         F.x = lerp(F.a, X, u);
         F.z = lerp(F.b, Z, u);
@@ -708,7 +751,7 @@ export class Fighter {
           if (d < r && !core && V.m.size > V.n0 * 0.55) {
             V.m.delete(V.k(x, y, z));
             out.push(v);
-          } else if (d < r + 1.5)
+          } else if (d < r + 1.5 && (V.burnt = (V.burnt || 0) + 1) < V.n0 * 0.16)
             V.set(
               x,
               y,

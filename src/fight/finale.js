@@ -1,3 +1,4 @@
+import { classOf } from './classes.js';
 import { sound } from '../audio/synth.js';
 import { setDome } from '../fx/dome.js';
 import { uniforms } from '../render/uniforms.js';
@@ -37,7 +38,7 @@ export function* summon(a, name, { pose = 'up', time = 1, sky = 2.6, k = 150, st
 
 /** The finishing hit of an ultimate at p, with everything that belongs to it. */
 export function ruin(a, d, p, dmg, { frame = '#ffffff', flash = 0.5, size = 3, r = 3.7, deep = 0.5 } = {}) {
-  impact(0.12, frame);
+  impact(0.12, frame, classOf(a.K).frame);
   white(flash, a.K.color);
   sim.stop = 0.27;
   hit(a, d, { dmg, pow: 3, fin: 1, quiet: 1 });

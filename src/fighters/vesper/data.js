@@ -9,17 +9,17 @@ export default {
   light: [0.55, 0.14, 1],
   scorch: '#a02cff',
   // How they fight, see fight/classes.js
-  role: 'assassin',
+  role: 'reaper',
   // Stats
   reach: 1.95,
   speed: 1.05,
-  power: 1.06,
+  power: 1.2,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
-  mind: { attack: 0.45, patience: 0.7, cunning: 0.85, nerve: 0.6, reflex: 0.22, range: 0.45 },
+  mind: { attack: 0.55, patience: 0.7, cunning: 0.85, nerve: 0.6, reflex: 0.22, range: 0.35 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.054,
   leg: 18,
-  rim: '#4b1a80',
+  rim: '#7a35c8',
   gut: ['#b050ff', 3.4],
   alt: '#e06a80',
   rig: {
@@ -33,14 +33,15 @@ export default {
   swingPitch: 2600,
   hover: { height: 0.1, rate: 1.7, sway: 0.05 },
   // Keeps the weapon out of the floor
-  wrist: { slam: -30 },
+  flat: -40,
+  wrist: { block: 20, parryR: 20, parryL: 10, guard: 20 },
   combo: ['sl', 'sl2', 'sl', 'kick', 'sl2'],
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
     { shape: 'behind', name: 'Out of Your Shadow' },
     { shape: 'hook', name: 'Long Arm of Dusk', w: 0.09 },
   ],
-  touch: { say: 'Dimmed', time: 3, haze: 0.12 },
+  touch: { say: 'Dimmed', pay: 'Never saw it', time: 3, haze: 0.12 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 0.6 },
   // Colour over life, bright to spent, in HDR
   particle: {
@@ -58,6 +59,9 @@ export default {
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
   mood: ['#050208', '#3b1450', '#0a0410', '#6a2f86', '#d49aff', '#c79cff', 2.0, '#6a4a90', '#1a0c26', 0.8],
   poses: {
+    // The blade hangs down, so the whole blow stays higher
+    slam: pose([30, 0, 0], [-22, 0, 0], [-88, 0, 6], -8, [-88, 0, 6], -8, [24, 12], 50, [-62, 12], 96),
+    heavyW: pose([8, 72, 0], [-6, -58, 0], [-88, 92, 0], -80, [24, 0, 34], -46, [28, 8], 26, [-34, 8], 40),
     idle: pose([14, -18, 0], [-10, 16, 4], [-38, 0, 30], -26, [8, 0, 22], -30, [10, 6], 20, [-14, 6], 22),
     win: pose([0, -16, 0], [10, 12, 0], [-54, 0, 24], -36, [12, 0, 14], -20, [2, 5], 4, [-4, 5], 6),
   },

@@ -85,6 +85,7 @@ const finalUniforms = {
   rad: { value: 0 },
   imp: { value: 0 },
   impC: { value: color('#fff') },
+  way: { value: 0 },
   spl: { value: 0 },
   wh: { value: 0 },
   whC: { value: color('#fff') },
@@ -100,7 +101,7 @@ const finalUniforms = {
 
 const mFin = fs(
   finalUniforms,
-  `uniform sampler2D t,b,s,x,d;uniform vec2 px,ctr;uniform vec4 R[4],pr,ho,cr;uniform float asp,uT,ca,rad,imp,spl,wh,dof,fz,sat;uniform vec3 impC,whC;${GLSL_NOISE}${GLSL_SANE}
+  `uniform sampler2D t,b,s,x,d;uniform vec2 px,ctr;uniform vec4 R[4],pr,ho,cr;uniform float asp,uT,ca,rad,imp,way,spl,wh,dof,fz,sat;uniform vec3 impC,whC;${GLSL_NOISE}${GLSL_SANE}
 // Splinters: which one this is (xy) and how close to its edge (z)
 vec3 splinter(vec2 q){vec2 g=floor(q),f=fract(q),id=g,m=vec2(0.);float a=9.,e=9.;
  for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 o=vec2(float(i),float(j)),k=g+o,w=o+vec2(h2(k),h2(k+7.3))*.9+.05-f;float l=dot(w,w);if(l<a){a=l;id=k;m=w;}}
@@ -133,7 +134,16 @@ void main(){vec2 p=u;if(cr.w>0.)p.x=1.-p.x;
  float vg=dot(u-.5,u-.5);c*=1.-vg*.75;c+=(h2(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022;
  if(spl>0.){vec2 q=(u-.5)*vec2(asp,1.);float k=abs(q.y-q.x*.32);c+=vec3(.9,.7,1.)*smoothstep(.006*spl+.001,0.,k)*2.;}
  if(ck!=0.)c=ck>.1?mix(c,vec3(.93,.86,1.),min(ck,1.)*.8):c*(1.+ck*2.);
- if(imp>0.){float a=atan((u.y-ctr.y),(u.x-ctr.x)*asp),r=length((u-ctr)*vec2(asp,1.));float ln=step(.62,n2(vec2(a*26.,floor(uT*24.)*7.)))*smoothstep(.22,.6,r);float k=step(.42,max(c.r,max(c.g,c.b)))*(1.-ln);k=imp>.5?1.-k:k;c=mix(vec3(.03,.01,.04),impC,k);}
+ if(imp>0.){float a=atan((u.y-ctr.y),(u.x-ctr.x)*asp),r=length((u-ctr)*vec2(asp,1.));vec2 v=(u-ctr)*vec2(asp,1.);float jt=floor(uT*24.)*7.,clear=smoothstep(.22,.6,r),ln;
+  if(way<.5)ln=step(.62,n2(vec2(a*26.,jt)));
+  else if(way<1.5)ln=step(.66,n2(vec2((v.x*.5+v.y)*34.+jt,(v.x-v.y*.5)*1.5)));
+  else if(way<2.5)ln=step(.6,n2(vec2(r*30.-jt,floor(a*2.5))));
+  else if(way<3.5)ln=1.-smoothstep(.02,.05,splinter(v*3.+jt).z);
+  else if(way<4.5)ln=step(abs(v.y-v.x*.12),.012+.5*step(.8,n2(vec2(v.y*40.,jt))));
+  else ln=step(.7,n2(vec2(v.x*48.+jt,v.y*2.)));
+  ln*=clear;
+  // Read from the scene itself: after the glow and the flash there would be no fighters left to see
+  vec3 q=pow(aces(sane(texture2D(t,p).rgb)*1.05),vec3(1./2.2));float k=step(.46,dot(q,vec3(.35,.45,.2)))*(1.-ln);k=imp>.5?1.-k:k;c=mix(vec3(.03,.01,.04),impC,k);}
  gl_FragColor=vec4(c,1.);}`,
 );
 
@@ -275,6 +285,7 @@ export function draw(look) {
   finalUniforms.rad.value = settings.calm ? 0 : screen.radial;
   finalUniforms.imp.value = screen.impact > 0 ? (screen.impact > 0.05 ? 1 : 0.3) : 0;
   finalUniforms.impC.value.copy(screen.impactC);
+  finalUniforms.way.value = screen.way;
   finalUniforms.spl.value = screen.split;
   finalUniforms.cr.value.set(screen.crack.x, screen.crack.y, screen.shatter, screen.mirror);
   finalUniforms.sat.value = screen.sat;

@@ -1,3 +1,4 @@
+import { uniforms } from '../render/uniforms.js';
 import { settings } from '../core/settings.js';
 import { classOf } from '../fight/classes.js';
 import { glyph } from './glyph.js';
@@ -89,7 +90,13 @@ const bars = [0, 1].map((i) => {
   };
 });
 
+const sunleft = $('#tally');
+let moon = -1;
+
 export function hud() {
+  // The same eclipse as in the sky, for when the camera looks away from it
+  const m = Math.round(uniforms.uMoon.value * 8);
+  if (m != moon) sunleft.style.setProperty('--moon', (moon = m) / 8);
   [left, right].forEach((f, i) => {
     if (!f) return;
     const b = bars[i];

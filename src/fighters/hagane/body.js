@@ -58,7 +58,7 @@ export function build(g, B) {
       const X = abs(x + 0.5),
         o = hypot(X, (y - 18) * 0.92),
         i = hypot(X, (y - 20.5) * 0.96);
-      if (o < 10.6 && i > 8.3 && y < 26) h.box(x, y, 5, x, y, 5, i < 9.2 ? EDGE : STEEL, i < 9.2 ? 1 : 0.1);
+      if (o < 10.6 && i > 8.3 && y < 26) h.box(x, y, 5, x, y, 5, i < 9.2 ? EDGE : STEEL, i < 9.2 ? 2.2 : 0.1);
     }
   h.box(-2, 8, 5, 1, 11, 6, CORD);
   g('hd', h);
@@ -92,7 +92,7 @@ export function build(g, B) {
     'sh',
     B()
       .cb(6, -9, 0, 6, INK)
-      .cb(8, -8, -1, 8, (x, y, z) => (x == -1 || x == 0 ? STEEL : lames(x, y, z)))
+      .cb(8, -8, -1, 8, (x, y, z) => (x == -1 || x == 0 ? IRON2 : lames(x, y, z)))
       .round(8, -8, -1, 8)
       .box(-4, -9, -3, 3, -8, 6, IRON2)
       .cb(8, 0, 1, 8, STEEL)

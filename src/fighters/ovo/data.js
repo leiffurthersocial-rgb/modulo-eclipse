@@ -19,7 +19,7 @@ export default {
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.06,
   leg: 16,
-  rim: '#5c4312',
+  rim: '#8f6a20',
   gut: ['#ffc040', 3.6],
   alt: '#7a86b8',
   rig: {
@@ -36,7 +36,7 @@ export default {
     { shape: 'hook', name: 'Come Here', w: 0.02 },
     { shape: 'rain', name: 'Loose Change', material: 'grav' },
   ],
-  touch: { say: 'Heavy', time: 2.6, slow: 0.74 },
+  touch: { say: 'Heavy', pay: 'Crushed', time: 2.6, slow: 0.74 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 0.9 },
   // Colour over life, bright to spent, in HDR
   particle: {

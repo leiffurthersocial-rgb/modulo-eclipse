@@ -26,8 +26,10 @@ export function build(g, B) {
 
   const h = B().cb(6, 0, 7, 7, INK);
   // smooth mask: two slits that lean together, two fangs
-  h.box(-4, 2, 4, 3, 8, 4, BONE, 0.2).box(-3, 0, 4, 2, 1, 4, BONE, 0.2).box(-2, -1, 4, 1, -1, 4, BONE, 0.2);
-  h.box(-3, 5, 4, -3, 5, 4, HOT, 7).set(-2, 4, 4, HOT, 7).set(2, 5, 4, HOT, 7).set(1, 4, 4, HOT, 7);
+  h.box(-4, 2, 4, 3, 8, 4, BONE, 0.35)
+    .box(-3, 0, 4, 2, 1, 4, BONE, 0.35)
+    .box(-2, -1, 4, 1, -1, 4, BONE, 0.35);
+  h.box(-3, 5, 4, -3, 5, 4, HOT, 9).set(-2, 4, 4, HOT, 9).set(2, 5, 4, HOT, 9).set(1, 4, 4, HOT, 9);
   h.box(-2, 0, 5, -2, 1, 5, '#fff', 0.8).box(1, 0, 5, 1, 1, 5, '#fff', 0.8).box(-1, 6, 5, 0, 7, 5, HOT, 1.4);
   // the hood: narrow at the crown, widest at the jaw, and it curves forward round the face
   for (let y = -5; y < 13; y++) {
@@ -42,7 +44,7 @@ export function build(g, B) {
       const eye = hypot(X - 5, y - 4),
         rib = (y + 40) % 3 == 0 && X > 3;
       h.set(x, y, back - 1, ...(eye < 1.2 ? [INK, 0] : eye < 2.6 ? [HOT, 1.8] : [scales(x, y, 0), 0]));
-      h.set(x, y, back, ...(edge ? ['#7d52a8', 0.5] : rib ? ['#a878dc', 0.7] : [HOOD, 0.5]));
+      h.set(x, y, back, ...(edge ? [HOT, 1.1] : rib ? ['#4a2c66', 0.15] : [HOOD, 0.5]));
       if (edge) h.set(x, y, back + 1, HIDE);
     }
   }

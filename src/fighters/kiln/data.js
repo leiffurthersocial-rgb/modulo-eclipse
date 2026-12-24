@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 1.7,
   speed: 0.88,
-  power: 1.17,
+  power: 1.22,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.9, patience: 0.15, cunning: 0.25, nerve: 0.85, reflex: 0.28, range: 0.25 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -43,7 +43,7 @@ export default {
     { shape: 'pounce', name: 'Anvil First' },
     { shape: 'nova', name: 'Flashover' },
   ],
-  touch: { say: 'Burning', time: 3, burn: 9 },
+  touch: { say: 'Burning', pay: 'Flashpoint', time: 3, burn: 9 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 2.4, volley: 4 },
   // Colour over life, bright to spent, in HDR
   particle: {

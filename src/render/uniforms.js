@@ -16,6 +16,8 @@ export const uniforms = {
   uFlC: { value: color('#9fd8ff') },
   uVor: { value: 0 },
   uDark: { value: 0 },
+  // How far the moon has come: 0 a crescent of sun is left, 1 none
+  uMoon: { value: 0 },
   // The corona flares when something lands really hard
   uFlare: { value: 0 },
   // While two skies meet: the second one, and the line between them as x*nx + z*nz > offset

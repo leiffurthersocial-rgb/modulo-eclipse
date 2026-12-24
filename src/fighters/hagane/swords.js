@@ -234,7 +234,10 @@ export function* ironGiant(a, d) {
   G.face(c);
   G.yaw = G.yawTo;
   G.pose('kneel').snap();
-  shots.giant(c.clone().lerp(home, 0.5), 5.6, 0.3);
+  // eyes and horns first. The rest of it can be guessed
+  uniforms.uDark.value = 0.7;
+  G.m.u.uGlow.value = 2.6;
+  shots.under(d, 3.4, 4.2);
   d.face(home);
   d.pose('guard', 150);
   sfx.drone();
@@ -266,6 +269,13 @@ export function* ironGiant(a, d) {
     screen.trauma = max(screen.trauma, 0.35);
   });
   G.dis(0);
+  shots.giant(c.clone().lerp(home, 0.5), 5.6, 0.3);
+  run(
+    tween(0.5, (t) => {
+      uniforms.uDark.value = 0.7 * (1 - t);
+      G.m.u.uGlow.value = 2.6 - 1.2 * t;
+    }),
+  );
   // two swings; they get out of the way of the first
   const swing = function* (w, s, dmg, side) {
     a.pose(w, 260);

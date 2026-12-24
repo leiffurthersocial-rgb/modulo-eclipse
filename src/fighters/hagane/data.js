@@ -13,14 +13,14 @@ export default {
   // Stats
   reach: 2.05,
   speed: 0.93,
-  power: 1.07,
+  power: 1.1,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.55, patience: 0.6, cunning: 0.45, nerve: 0.85, reflex: 0.26, range: 0.5 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.061,
   leg: 18,
   rim: '#59626e',
-  gut: ['#ff9a5a', 2.4],
+  gut: ['#dfe9ff', 1.8],
   alt: '#d8a070',
   heavy: true,
   rig: {
@@ -40,7 +40,7 @@ export default {
     { shape: 'crest', name: 'Row of Blades', material: 'sword', h: 1 },
     { shape: 'stance', name: 'Folded Twice', plates: 5, boost: 1.25, blows: 2, wind: 'brace' },
   ],
-  touch: { say: 'Guard cracked', time: 1.4, guard: 26 },
+  touch: { say: 'Guard cracked', pay: 'Split steel', time: 1.4, guard: 26 },
   projectile: { shape: 'blade', size: 1, speed: 25, glow: 0.7 },
   // Colour over life, bright to spent, in HDR
   particle: {

@@ -74,8 +74,8 @@ export function build(g, B) {
     .round(8, 0, 9, 8)
     .box(-3, 0, 4, 2, 7, 4, (x, y) => (y < 1 && abs(x + 0.5) > 2 ? undefined : '#b9cbe4'))
     .box(-3, 4, 5, 2, 5, 5, '#0a0f24')
-    .box(-3, 5, 5, -2, 5, 5, '#e4f2ff', 6)
-    .box(1, 5, 5, 2, 5, 5, '#e4f2ff', 6)
+    .box(-3, 5, 5, -2, 5, 5, '#e4f2ff', 8)
+    .box(1, 5, 5, 2, 5, 5, '#e4f2ff', 8)
     .box(-1, 1, 5, 0, 1, 5, SEA);
   for (let z = -12; z < 16; z++)
     for (let y = -4; y < 23; y++) {
@@ -96,7 +96,7 @@ export function build(g, B) {
           y,
           z,
           lip ? FOAM : !c.out && c.at > 0.5 ? LIGHT : vein ? SEA : c.at > 0.55 ? '#24469a' : NAVY,
-          lip ? 0.55 : !c.out && c.at > 0.5 ? 1.5 : vein && c.at > 0.3 ? 0.5 : 0,
+          lip ? 0.9 : !c.out && c.at > 0.5 ? 1.5 : vein && c.at > 0.3 ? 0.5 : 0,
         );
       }
     }
@@ -108,8 +108,7 @@ export function build(g, B) {
     const r = 3.2 + (3 - y) * 0.28;
     for (let x = -5; x < 5; x++)
       for (let z = -5; z < 5; z++)
-        if (hypot(x + 0.5, z + 0.5) < r)
-          u.set(x, y, z, y == -4 ? LIGHT : y % 3 == 0 ? SEA : NAVY, y == -4 ? 1.3 : 0);
+        if (hypot(x + 0.5, z + 0.5) < r) u.set(x, y, z, y == -4 || y % 3 == 0 ? SEA : NAVY);
   }
   g('ua', u);
   g(
@@ -142,7 +141,7 @@ export function build(g, B) {
   // water running off the back of the crest
   g(
     'cl',
-    B().box(-2, -5, 0, 1, 0, 0, (x, y) => (y == -5 ? [FOAM, 0.5] : abs(x + 0.5) < 1 ? [LIGHT, 1] : SEA)),
+    B().box(-2, -5, 0, 1, 0, 0, (x, y) => (y == -5 ? [FOAM, 0.5] : SEA)),
   );
   const s = B()
     .box(-1, -1, -14, 0, 0, 22, (x, y, z) => ((z + 20) % 6 == 0 ? SEA : DEEP))

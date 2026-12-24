@@ -1,3 +1,4 @@
+import { heavierThanStone } from './press.js';
 import { whichWayDown } from './down.js';
 import { moonfall, satellites } from './moon.js';
 import { build } from './body.js';
@@ -124,40 +125,7 @@ export const kit = {
   },
 
   specials: [
-    function* (a, d) {
-      call('Heavier Than Stone', a);
-      a.pose('up1', 400);
-      d.pose('hit2', 200);
-      yield* wait(0.35);
-      shots.lock(a, d);
-      for (let i = 0; i < 3; i++) {
-        a.pose('slam', 1500);
-        const p = d.pos;
-        sfx.drop();
-        sim.stop = 0.06;
-        warp(p.clone().setY(0.6), 2, 0.9);
-        crater(p.x, p.z, 1.5 + i * 0.6, 0.2, 1.2, SCORCH.grav);
-        wave(p, 0.4 + i * 0.15);
-        rubble(p, 14 + i * 8, 5, 6);
-        shake(0.45);
-        for (let k = 0; k < 50; k++) {
-          const g = rand(6.3),
-            r = rand(2);
-          puff(p.x + cos(g) * r, rand(4, 7), p.z + sin(g) * r, 0, -22, 0, 0.3, 0.07, PARTICLE.grav, 0, 0);
-        }
-        hit(a, d, {
-          dmg: 24 + i * 14,
-          pow: i == 2 ? 3 : 1,
-          fin: i == 2,
-          ...(i == 2 ? { vel: [5, 10] } : {}),
-        });
-        if (i < 2) d.pose('kneel', 500);
-        yield* wait(0.16);
-        a.pose('up1', 700);
-        yield* wait(0.2);
-      }
-      a.pose('idle');
-    },
+    heavierThanStone,
     function* (a, d) {
       call('Orbit', a);
       a.pose('cast2', 400);

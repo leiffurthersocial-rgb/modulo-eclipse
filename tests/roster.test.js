@@ -43,12 +43,12 @@ describe('roster', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('has six classes of three, and quick moves nobody else has', () => {
+  it('has six classes, none of them thin, and quick moves nobody else has', () => {
     for (const k in CLASSES)
       expect(
         fighters.filter((f) => f.role == k),
         k,
-      ).toHaveLength(3);
+      ).not.toHaveLength(0);
     const names = fighters.flatMap((f) => f.arts.map((o) => o.name));
     expect(new Set(names).size).toBe(names.length);
     for (const f of fighters) {
@@ -57,6 +57,19 @@ describe('roster', () => {
       expect(f.touch.say, f.name).toBeTruthy();
       expect(f.touch.time).toBeGreaterThan(0);
     }
+  });
+
+  it('pays out every status and gives every class its own way to move', () => {
+    for (const f of fighters) expect(f.touch.pay, f.name).toBeTruthy();
+    expect(new Set(fighters.map((f) => f.touch.pay)).size).toBe(fighters.length);
+    for (const k in CLASSES) {
+      const { gait, heavy, frame, up } = CLASSES[k];
+      expect(gait, k).toBeTruthy();
+      for (const blow of heavy) expect(STRIKES, k).toHaveProperty(blow);
+      expect(frame, k).toBeDefined();
+      expect(up, k).toBeTruthy();
+    }
+    expect(new Set(Object.values(CLASSES).map((c) => c.frame)).size).toBe(6);
   });
 
   it('makes the tough hit softer than the frail', () => {

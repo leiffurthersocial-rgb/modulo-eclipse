@@ -1,6 +1,6 @@
 import { sfx } from '../audio/sfx.js';
 import { shots } from '../camera/shots.js';
-import { PI, cos, easeIn, max, min, pick, rand, sin, smooth, vec3 } from '../core/math.js';
+import { PI, cos, easeIn, max, min, pick, rand, random, sin, smooth, vec3 } from '../core/math.js';
 import { run, sim, tween, wait } from '../core/sim.js';
 import { KITS } from '../fighters/kits.js';
 import { afterimage } from '../fx/afterimage.js';
@@ -196,6 +196,14 @@ export function* execute(a, d) {
   if (a.pos.distanceTo(spot) > 0.6) yield* sprint(a, spot, 6.5);
   a.pos.copy(spot);
   a.face(d.pos);
+  // Not today: whoever is far behind sometimes has one answer left, and only one
+  if (d.brain && a.hp - d.hp > 200 && !d.refused && random() < 0.12 + d.brain.mind.nerve * 0.25) {
+    d.refused = true;
+    d.en = min(100, d.en + 15);
+    yield* reverse(d, a, { dmg: 60, say: 'Not today' });
+    cine(false);
+    return;
+  }
   a.pose('taunt', 200);
   yield* tween(0.3, () => glow(d.chest(), 1.6, a.c, 0.4));
   // The only blow of it that may end the fight
@@ -221,7 +229,7 @@ export function* execute(a, d) {
 }
 
 /** The attacker walks into it: their last blow is caught, and what follows is not theirs. */
-export function* reverse(d, a) {
+export function* reverse(d, a, { dmg = 88, say = 'Reversal' } = {}) {
   a.pose('slamW', 700);
   yield* wait(0.1);
   a.pose('slam', 2400);
@@ -233,7 +241,7 @@ export function* reverse(d, a) {
   impact(0.06, d.K.color);
   burst(d.chest(), 60, PARTICLE.gold, 12, { size: 0.06, life: 0.5, grav: -12 });
   warp(d.chest(), 1.3);
-  tag(d, 'Reversal');
+  tag(d, say);
   shots.shoulder(d, a);
   a.pose('open', 1400);
   sim.slowTo = 0.2;
@@ -260,7 +268,7 @@ export function* reverse(d, a) {
   yield* wait(0.14);
   d.pose('slam', 3200);
   yield* wait(0.05);
-  hit(d, a, { dmg: 88, pow: 3, fin: 1, vel: [12, 6] });
+  hit(d, a, { dmg, pow: 3, fin: 1, vel: [12, 6] });
   d.follow('slamW', 0.3);
   yield* wait(0.35);
 }

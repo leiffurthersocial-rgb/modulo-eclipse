@@ -10,7 +10,7 @@ const sky = new THREE.Mesh(
     uniforms: uniforms,
     vertexShader:
       'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform vec3 uTop,uHor,uCor,uFlC,uTop2,uHor2,uCor2;uniform vec4 uSide;uniform float uT,uFl,uDark,uFlare;${GLSL_NOISE}
+    fragmentShader: `varying vec3 d;uniform vec3 uTop,uHor,uCor,uFlC,uTop2,uHor2,uCor2;uniform vec4 uSide;uniform float uT,uFl,uDark,uFlare,uMoon;${GLSL_NOISE}
 void main(){vec3 r=normalize(d);
  // Two skies share the world while they fight over it
  float line=dot(r.xz,uSide.xy)-uSide.z*.045+(h2(floor(vec2(r.y*26.,uT*7.)))-.5)*.05,other=uSide.w*step(0.,line);
@@ -30,6 +30,8 @@ void main(){vec3 r=normalize(d);
  float k=a-R;
  c+=uCor*ry*(1.+uFlare*1.6)*(exp(-max(k,0.)*26.)*3.2+exp(-max(k,0.)*(8.-4.*uFlare))*.9)*step(0.,k)*(1.-uDark*.45);
  c=mix(c,uTop*.12,step(k,0.));
+ // What the moon has not covered yet. It closes as the fight wears on
+ float bit=step(k,0.)*step(R,length(q-vec2(-.052,-.034)*(1.-uMoon)));c=mix(c,(uCor+.25)*2.6,bit);
  c+=uCor*7.*step(abs(k-.004),.0075)*.75*(.35+1.2*pow(max(cos(an-2.2),0.),14.));
  // Curtains of light in the colour of the sky, stronger while someone holds it
  float cu=fb(vec2(sp.x*5.+uT*.05,uT*.08)),cv=e-.16-cu*.22;

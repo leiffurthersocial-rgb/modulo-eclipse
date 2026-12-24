@@ -9,13 +9,13 @@ export default {
   light: [0.08, 0.3, 1],
   scorch: '#1c50ff',
   // How they fight, see fight/classes.js
-  role: 'duelist',
+  role: 'sorcerer',
   // Stats
   reach: 1.95,
   speed: 1.06,
-  power: 1.23,
+  power: 0.98,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
-  mind: { attack: 0.55, patience: 0.55, cunning: 0.55, nerve: 0.6, reflex: 0.22, range: 0.45 },
+  mind: { attack: 0.55, patience: 0.55, cunning: 0.65, nerve: 0.6, reflex: 0.22, range: 0.65 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.053,
   leg: 18,
@@ -38,9 +38,9 @@ export default {
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
     { shape: 'crest', name: 'Breaker', wide: true, h: 1.2 },
-    { shape: 'whirl', name: 'Eddy' },
+    { shape: 'rain', name: 'Cloudburst' },
   ],
-  touch: { say: 'Soaked', time: 2.4, slow: 0.85, tire: 7 },
+  touch: { say: 'Soaked', pay: 'Undertow', time: 2.4, slow: 0.85, tire: 7 },
   projectile: { shape: 'orb', size: 0.9, speed: 22, glow: 1.4 },
   // Colour over life, bright to spent, in HDR
   particle: {

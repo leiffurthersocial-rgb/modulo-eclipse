@@ -10,7 +10,7 @@ const SAND = MOON;
 // Midnight cloth with a few stars sewn in
 const cloth = (x, y, z) => {
   const n = hash(x, y, z);
-  return n > 0.975 ? [MOON, 1.6] : n > 0.7 ? NIGHT2 : NIGHT;
+  return n > 0.992 ? [MOON, 1.6] : n > 0.7 ? NIGHT2 : NIGHT;
 };
 
 const disc = (v, y0, y1, r, c, e = 0) => {
@@ -106,7 +106,7 @@ export function build(g, B) {
   );
   g(
     'fa',
-    disc(disc(B(), -2, 0, 2.7, cloth), -3, -3, 3.1, GOLD)
+    disc(disc(B(), -2, 0, 2.7, cloth), -3, -3, 3.1, GOLD2)
       .cb(4, -7, -4, 4, NIGHT2)
       .cb(4, -10, -8, 4, '#5a5148')
       .box(-2, -8, -2, 1, -8, 1, GOLD2),

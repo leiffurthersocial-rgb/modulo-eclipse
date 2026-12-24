@@ -485,6 +485,21 @@ export const shots = {
   face() {
     setShot(sideOn(left, right, 0.02, 1.1, 3.6), true, 4, [left, right]);
   },
+  /** Both of them small under the closing sun. */
+  eclipse(a, b) {
+    const m = midpoint(a, b);
+    setShot(
+      (p, l, t) => {
+        const r = (8.6 - min(t, 3) * 0.5) * portrait();
+        p.set(m.x - SUN.x * r, 0.55, m.z - SUN.z * r);
+        l.copy(p).addScaledVector(SUN, 10).y -= 0.35;
+        return 46;
+      },
+      true,
+      4,
+      [a, b],
+    );
+  },
   ko(l0) {
     const w = l0 == left ? right : left,
       side = random() < 0.5 ? -1 : 1,

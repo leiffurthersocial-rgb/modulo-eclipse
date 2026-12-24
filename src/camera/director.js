@@ -16,7 +16,7 @@ import {
   vec3,
 } from '../core/math.js';
 import { camera } from '../render/renderer.js';
-import { SUN } from '../render/uniforms.js';
+import { SUN, uniforms } from '../render/uniforms.js';
 import { direction } from '../fight/combat.js';
 import { gate, pillars } from '../world/arenas.js';
 import { left, other, right } from '../fight/bout.js';
@@ -161,6 +161,11 @@ export function chooseShot(C, G, k = 5, cut = true) {
       (l.clone().sub(p).normalize().dot(SUN) > 0.72 ? 0.8 : 0) -
       (cam.p.distanceTo(p) < 2.5 ? 1.6 : 0) +
       (inOrder(p, l, G) ? 1.9 : 0);
+    // While the sun is covered the sky is the best of it, and seen from above there is only floor
+    if (uniforms.uMoon.value > 0.5) {
+      const e = l.clone().sub(p).normalize();
+      s += max(0, e.dot(SUN)) * 2.4 + min(0, e.y + 0.12) * 9;
+    }
     if (s > bs) {
       bs = s;
       b = fn;
@@ -169,7 +174,7 @@ export function chooseShot(C, G, k = 5, cut = true) {
   setShot(b, cut, k, G);
 }
 
-export const portrait = () => max(1, (1.35 / camera.aspect) ** 0.62);
+export const portrait = () => max(1, (1.35 / camera.aspect) ** 0.7);
 export const midpoint = (a, b) => a.pos.clone().lerp(b.pos, 0.5);
 
 // Prefers the side that keeps the eclipse behind the fight
@@ -230,7 +235,9 @@ export function stepCam(dt, sdt) {
   }
   // widen the lens until everyone who matters is in frame; re-cut if the view gets blocked
   const G = c.free ? [] : c.keep.filter((f) => f.root.visible && (f === left || f === right));
-  const w = G.length ? min(76, (Math.atan(neededLens(c.p, c.l, G)) * 360) / PI) : 0;
+  const w = G.length
+    ? min(camera.aspect < 0.8 ? 86 : 76, (Math.atan(neededLens(c.p, c.l, G)) * 360) / PI)
+    : 0;
   c.nf =
     c.cutNow || w > c.nf
       ? lerp(c.nf || 0, w, c.cutNow ? 1 : 1 - exp(-14 * dt))

@@ -20,7 +20,7 @@ const hem = (seed, len) => (x, y) => {
   // cut at an angle, bright along the cut
   const low = -len + floor(hash((x + 20) >> 1, seed) * 3);
   if (y < low) return undefined;
-  return y === low ? [prism(x + seed), 1.5] : abs(x + 0.5) > 3.6 ? PANE : facet(seed)(x, y, 0);
+  return y === low ? [LIT, 0.8] : abs(x + 0.5) > 3.6 ? PANE : facet(seed)(x, y, 0);
 };
 
 // Whoever looks at her sees themselves, and one line that was not there before
@@ -30,18 +30,14 @@ export function build(g, B) {
     .cb(6, 0, 4, 5, BLACK)
     .cb(9 + 1, 4, 11, 6, facet(2))
     .round(10, 4, 11, 6);
-  // the crack starts at the collar and goes on to the hip
-  for (const [i, x] of [2, 1, 1, 0, -1, -1, 0, -1, -2, -2, -3].entries())
-    t.set(x, 11 - i, 3, prism(i), i == 5 ? 5 : 2.4).set(x, 11 - i, 2, PANE);
-  for (const [x, y] of [
-    [2, 8],
-    [3, 7],
-    [-2, 6],
-    [-3, 7],
-    [1, 4],
-    [2, 3],
-  ])
-    t.set(x, y, 3, prism(x), 1.6);
+  // one splinter, set upright where a heart would be, and a line through it
+  for (let y = 2; y <= 10; y++) {
+    const r = 3 - Math.floor(abs(y - 6) * 0.75);
+    for (let x = -r - 1; x <= r; x++) {
+      const edge = x == -r - 1 || x == r || y == 2 || y == 10;
+      t.set(x, y, 3, edge ? LIT : x == Math.round((y - 6) * 0.5) ? BLACK : PANE, edge ? 3 : 0);
+    }
+  }
   g('tor', t);
 
   // a mirror, oval, in a thin black frame. Behind it there is only hair
@@ -68,7 +64,7 @@ export function build(g, B) {
     .round(8, 7, 10, 7, -2)
     .box(-4, -4, -5, -4, 8, 0, NIGHT)
     .box(3, -4, -5, 3, 8, 0, NIGHT);
-  for (const x of [-4, 3]) for (let z = -5; z < 1; z++) h.set(x, -5, z, prism(z), 1.2);
+  for (const x of [-4, 3]) for (let z = -5; z < 1; z++) h.set(x, -5, z, LIT, 0.8);
   g('hd', h);
   g(
     'hair',
@@ -76,7 +72,7 @@ export function build(g, B) {
   );
   g(
     'hair2',
-    B().box(-4, -4, -1, 3, 0, 0, (x, y) => (y < -3 ? [prism(x), 1.5] : BLACK)),
+    B().box(-4, -4, -1, 3, 0, 0, (x, y) => (y < -3 ? [LIT, 0.8] : BLACK)),
   );
 
   // shoulders of broken plate

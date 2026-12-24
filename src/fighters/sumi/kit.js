@@ -125,7 +125,7 @@ export const kit = {
       a.face(d.pos);
       const n = direction(a.pos, d.pos),
         from = a.pos.clone().addScaledVector(n, 1),
-        o = tiger(1.1),
+        o = tiger(1.6),
         turn = Math.atan2(n.x, n.z);
       o.rotation.y = turn;
       o.position.copy(from).y = 0.9;
@@ -135,7 +135,7 @@ export const kit = {
         a.pose(i % 2 ? 'sl2' : 'sl', 1500);
         sfx.rustle(0.7);
         yield* tween(0.13, (t) => {
-          o.scale.set(1.1, 1.1 * ((i + t) / 3), 1.1);
+          o.scale.set(1.6, 1.6 * ((i + t) / 3), 1.6);
           drip(o.position, 5, 0.8);
         });
       }

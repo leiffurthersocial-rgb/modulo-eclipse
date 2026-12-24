@@ -1,3 +1,4 @@
+import { uniforms } from '../../render/uniforms.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import {
@@ -102,7 +103,9 @@ export function* procession(a, d) {
       o.up = 0;
       return o;
     });
-  shots.giant(c, 3.4, 0.4);
+  // from the side of the road, so that they go by between here and there
+  uniforms.uDark.value = 0.55;
+  shots.border(a, d, 7.6);
   sfx.drone();
   sfx.bell(0.7, 90);
   let turn = 0,
@@ -120,16 +123,18 @@ export function* procession(a, d) {
         q = atan2(sin(inward - along), cos(inward - along));
       o.position.set(c.x + cos(g) * r, 0.15 + sin(e * 2 + i) * 0.07 - 2.4 * (1 - o.up), c.z + sin(g) * r);
       o.rotation.y = along + q * look;
-      if (random() < 0.4) wisp(o.position.clone().add(vec3(0, 0.9 + o.up * 0.2, 0)), 0.35);
+      if (o.up > 0 && random() < 0.4) wisp(o.position.clone().add(vec3(0, 0.9 + o.up * 0.2, 0)), 0.35);
+      if (o.up > 0) glow(o.position.clone().add(vec3(0, 0.85, 0)), 1.1 * o.up, 'ghost', 0.5);
     });
   };
   // a bell, and one more of them every time it is heard
-  yield* tween(1.7, (t) => {
-    M.forEach((o, i) => (o.up = smooth(max(0, min(1, t * 2 - i * 0.07)))));
+  yield* tween(2, (t) => {
+    M.forEach((o, i) => (o.up = smooth(max(0, min(1, t * 6 - i * 0.36)))));
     walk(5.4);
     if (random() < 0.12)
       burst(vec3(rand(-6, 6), 0.1, rand(-6, 6)), 6, PARTICLE.ghost, 1, { size: 0.1, life: 1.2, grav: 1 });
   });
+  uniforms.uDark.value = 0.25;
   sfx.bell(1, 70);
   shots.close(d, 0.4, 3);
   yield* tween(0.45, (t) => {
@@ -171,6 +176,7 @@ export function* procession(a, d) {
     }
   });
   M.forEach((o) => o.removeFromParent());
+  uniforms.uDark.value = 0;
   // the last in the line carries no light
   d.pose('kneel', 220);
   a.dis(0.75, 'ghost');

@@ -60,7 +60,7 @@ export const charge = (f, n) => {
 /** Footing lost. At 100 the next thing that happens to them is an execution. */
 export function stagger(f, n) {
   // Each execution makes the next one harder to earn
-  if (f.hp > 0) f.stun = min(100, f.stun + n / f.mass / (1 + 0.8 * f.executed));
+  if (f.hp > 0) f.stun = min(100, f.stun + (n * f.shaky) / f.mass / (1 + 0.8 * f.executed));
 }
 
 /** What a blow is multiplied with: who throws it, in what state, and who it lands on. */
@@ -108,10 +108,10 @@ export function hit(a, d, o = {}) {
     pow = min(pow, 2);
     vel &&= [vel[0] * 0.62, vel[1] * 0.75];
   }
-  if (!o.mercy) stagger(d, 3 + pow * 7 + q * 0.09);
+  if (!o.mercy) stagger(d, 2 + pow * 4.5 + q * 0.06);
   // A late hit must not lift someone who is already beaten back to 1
   d.hp = max(fin || d.hp <= 0 ? 0 : 1, d.hp - q);
-  charge(a, q * d.tough * 0.085);
+  charge(a, q * d.tough * 0.105);
   charge(d, q * 0.06);
   countHit(a);
   const kc = TINT[c];
@@ -208,6 +208,53 @@ export function* conduct(a, time, poses, every = 0.35, step = 0) {
   }
 }
 
+/** Off the floor, each kind in its own way. */
+const RISE = {
+  *push(d) {
+    d.pose('rise', 90);
+    yield* wait(0.2);
+    d.pose('crouch', 120);
+    shake(0.15);
+    yield* wait(0.18);
+  },
+  *scramble(d) {
+    d.pose('rise', 420);
+    yield* wait(0.13);
+    d.pose('crouch', 500);
+    yield* wait(0.08);
+  },
+  *roll(d) {
+    const n = d.fwd(),
+      s = pick([-1, 1]),
+      p = d.pos.clone(),
+      to = clampToArena(p.clone().add(vec3(n.z * s * 1.5, 0, -n.x * s * 1.5)), 10);
+    d.pose('tuck', 500);
+    yield* tween(0.26, (t) => {
+      d.pos.lerpVectors(p, to, t);
+      d.flip = PI * 2 * smooth(t) - PI * 2;
+    });
+    d.flip = 0;
+  },
+  *knee(d) {
+    d.pose('kneel', 190);
+    yield* wait(0.32);
+  },
+  // Something picks them up by the chest
+  *lifted(d) {
+    d.pose('hang', 90);
+    yield* tween(0.32, (t) => {
+      d.hov = 0.45 * Math.sin(PI * t);
+      d.shed(1, PARTICLE[d.c], 0.4, -1, 0.5);
+    });
+    d.hov = 0;
+  },
+  // Flat, then standing. No knees in it at all
+  *stiff(d) {
+    d.pose('idle', 60);
+    yield* wait(0.36);
+  },
+};
+
 export function* recover(d) {
   // The beaten stay where they fall
   if (d.hp <= 0) {
@@ -235,8 +282,7 @@ export function* recover(d) {
   if (d.poseName == 'down') {
     yield* wait(0.35);
     d.slide = min(d.slide, 0.1);
-    d.pose('rise', 150);
-    yield* wait(0.28);
+    yield* RISE[classOf(d.K).up](d);
   }
   d.air = false;
   d.pos.y = 0;

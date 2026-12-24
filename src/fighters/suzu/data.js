@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 1.6,
   speed: 1.22,
-  power: 0.91,
+  power: 0.9,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.55, patience: 0.5, cunning: 0.65, nerve: 0.55, reflex: 0.18, range: 0.65 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -31,14 +31,14 @@ export default {
   },
   bounce: { rate: 3.8, depth: 0.045, hop: true },
   // Keeps the weapon out of the floor
-  wrist: { slam: -45 },
+  flat: -25,
   combo: ['kick', 'sl2', 'sl', 'kick', 'upper'],
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
     { shape: 'whirl', name: 'Dust Devil', lift: true, swing: 'kick' },
     { shape: 'fan', name: 'Paper Cranes', n: 6, curve: 1.3, beat: 0.05 },
   ],
-  touch: { say: 'Winded', time: 1.2, tire: 16 },
+  touch: { say: 'Winded', pay: 'Breathless', time: 1.2, tire: 16 },
   projectile: { shape: 'crescent', size: 1, speed: 21, glow: 1.6, spins: true },
   // Colour over life, bright to spent, in HDR
   particle: {

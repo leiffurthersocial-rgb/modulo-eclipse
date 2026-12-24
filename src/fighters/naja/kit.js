@@ -1,3 +1,4 @@
+import { spittingCobra } from './cobra.js';
 import { underTheFloor } from './crawler.js';
 import { sfx } from '../../audio/sfx.js';
 import { noiseBurst } from '../../audio/synth.js';
@@ -5,8 +6,7 @@ import { shots } from '../../camera/shots.js';
 import { PI, cos, max, min, pick, rand, random, sin, smooth, vec3 } from '../../core/math.js';
 import { tmp } from '../../core/scratch.js';
 import { sim, tween, wait } from '../../core/sim.js';
-import { clampToArena, dash, direction, hit, slip, strike } from '../../fight/combat.js';
-import { orbGeo, projectileMaterial, thing } from '../../fight/projectiles.js';
+import { clampToArena, dash, direction, hit, strike } from '../../fight/combat.js';
 import { calmBrood, eightHeads, spit, theJar } from './brood.js';
 import { afterimage } from '../../fx/afterimage.js';
 import { blast } from '../../fx/blast.js';
@@ -223,56 +223,7 @@ export const kit = {
       hit(a, d, { dmg: 92, pow: 3, fin: 1, vel: [10, 7] });
       yield* wait(0.45);
     },
-    function* spittingCobra(a, d) {
-      call('Spitting Cobra', a);
-      if (a.pos.distanceTo(d.pos) < 5)
-        yield* dash(a, clampToArena(d.pos.clone().addScaledVector(direction(d.pos, a.pos), 6.5)), {
-          look: d.pos,
-        });
-      a.face(d.pos);
-      shots.wide(a, d);
-      const pools = [];
-      for (let i = 0; i < 5; i++) {
-        const o = thing(orbGeo, projectileMaterial.venom),
-          from = a.at(a.b.hd).addScaledVector(a.fwd(), 0.5),
-          g = rand(PI * 2),
-          direct = i == 2 || i == 4,
-          to = direct
-            ? d.pos.clone().setY(0.6)
-            : clampToArena(d.pos.clone().add(vec3(cos(g) * 1.2, 0, sin(g) * 1.2)), 10);
-        a.pose(i % 2 ? 'cast' : 'cast2', 1800);
-        kit.sounds.shot();
-        yield* tween(0.24, (t) => {
-          o.position.lerpVectors(from, to, t).y += sin(t * PI) * 1.8;
-          o.scale.setScalar(0.8 + sin(t * 20) * 0.12);
-          mist(o.position.x, o.position.y, o.position.z, 0.7);
-        });
-        o.removeFromParent();
-        spit(to, 34, 1);
-        sfx.splash(0.5);
-        for (let k = 0; k < 4; k++)
-          crater(to.x + rand(-0.7, 0.7), to.z + rand(-0.7, 0.7), 0.7, 0.03, 1.8, SCORCH.venom);
-        pools.push(to);
-        if (direct) hit(a, d, { dmg: 14, pow: 1 });
-        else slip(d, a, i);
-      }
-      // nowhere dry left to stand
-      a.pose('up', 900);
-      yield* tween(0.35, () =>
-        pools.forEach((p) => random() < 0.6 && mist(p.x + rand(-0.8, 0.8), 0.15, p.z + rand(-0.8, 0.8))),
-      );
-      sfx.glass(0.8);
-      for (const p of pools)
-        for (let i = 0; i < 6; i++)
-          spike('venom', vec3(p.x + cos(i * 1.05) * 0.5, 0, p.z + sin(i * 1.05) * 0.5), rand(1, 1.9), {
-            a: i * 1.05,
-            tilt: 0.6,
-            life: 1.2,
-          });
-      impact(0.06, a.K.color);
-      hit(a, d, { dmg: 80, pow: 3, fin: 1, vel: [5, 12] });
-      yield* wait(0.5);
-    },
+    spittingCobra,
   ],
 
   // Two small cuts, and a walk. It is only a matter of counting

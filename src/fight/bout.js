@@ -6,6 +6,7 @@ import { ARENAS, arena, raise } from '../world/arenas.js';
 import { setDome } from '../fx/dome.js';
 import { settings } from '../core/settings.js';
 import { EXCHANGES } from './exchanges.js';
+import { night, dawn, totality } from './totality.js';
 import { Fighter } from './Fighter.js';
 import { KITS } from '../fighters/kits.js';
 import { LIGHT } from '../fx/elements.js';
@@ -20,7 +21,7 @@ import { impact, screen, shake } from '../render/screen.js';
 import { deal } from './deck.js';
 import { PI, min, rand, random, sin, vec3 } from '../core/math.js';
 import { music } from '../audio/synth.js';
-import { next, save, score } from './match.js';
+import { claim, next, save, score, spoils } from './match.js';
 import { props } from './projectiles.js';
 import { history, recall, record, remember } from './rivals.js';
 import { rebuild } from '../world/destruction.js';
@@ -28,7 +29,7 @@ import { setFront } from '../fx/front.js';
 import { setHome, setMood, splitSky } from '../render/mood.js';
 import { sfx } from '../audio/sfx.js';
 import { shots } from '../camera/shots.js';
-import { sim, together, tween, wait, waitUntil } from '../core/sim.js';
+import { run, sim, together, tween, wait, waitUntil } from '../core/sim.js';
 import { uniforms } from '../render/uniforms.js';
 
 export let left = null;
@@ -71,12 +72,19 @@ export function* bout(ka, kb) {
   screen.hole = null;
   Object.assign(sim, { slowTo: 1, slow: 1, stop: 0, world: 1 });
   Object.assign(screen, { split: 0, dof: 0, impact: 0, sat: 1, shatter: 0, mirror: 0 });
+  Object.assign(night, { t: 0, seen: false });
+  uniforms.uMoon.value = 0;
   uniforms.uDark.value = uniforms.uVor.value = uniforms.uFlare.value = 0;
   setMood('home', 2);
   cine(false);
   document.body.classList.add('intro');
   left = new Fighter(ka, { en: rand(20), home: -1 });
   right = new Fighter(kb, { alt: ka == kb, en: rand(20), home: 1 });
+  // The one who stayed brings what they took. Whoever comes to take it back is a little keener
+  for (const f of [left, right]) {
+    f.spoils = ka != kb && spoils.of === f.c ? [...spoils.list] : [];
+    other(f).en += f.spoils.length * 5;
+  }
   left.vis(false);
   right.vis(false);
   hud(true);
@@ -103,7 +111,7 @@ export function* bout(ka, kb) {
       breath: 100,
       // Bout time, and when their larger moves are ready again
       age: 0,
-      ready: { special: rand(3, 6), shoot: rand(0, 2), art: rand(0.4, 1.6), style: rand(3, 9) },
+      ready: { special: rand(3, 6), shoot: rand(0, 2), art: rand(0.4, 1.6), style: rand(2, 5) },
     });
   left.brain.habits = recall(ka, kb);
   right.brain.habits = recall(kb, ka);
@@ -140,8 +148,15 @@ export function* bout(ka, kb) {
       yield* unbind(a);
       continue;
     }
+    if (play == 'totality') {
+      yield* totality(left, right);
+      continue;
+    }
     if (play == 'ultimate' || play == 'both') {
       apart(a);
+      dawn(left, right);
+      // Let it sink in. Now and then the answer comes at once
+      if (random() < 0.75) d.ready.ultimate = d.age + 5;
       a.held = 0;
       a.ults++;
       a.en = 0;
@@ -231,6 +246,7 @@ function* land(f) {
 function* finish(w) {
   const l = other(w);
   sim.tame = false;
+  run(dawn(w, l, 2.2));
   cine(true);
   sim.slowTo = 0.16;
   impact(0.12, w.K.color);
@@ -280,6 +296,7 @@ function* finish(w) {
   w.pose('win', 90);
   w.face(vec3(w.pos.x + (cam.side || 1) * 0, 0, w.pos.z + 5));
   setMood(w.c, 1.2);
+  claim(w.c, l.c);
   record(w.c, l.c);
   remember(w.c, l.c, w.brain.habits);
   remember(l.c, w.c, l.brain.habits);

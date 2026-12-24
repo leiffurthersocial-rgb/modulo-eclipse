@@ -293,8 +293,18 @@ i.pop {
   font-size: calc(clamp(11px, 0.9vw, 13px) * var(--text, 1));
   margin-top: 5px;
   color: var(--ink);
-  opacity: 0.6;
+  opacity: 0.85;
   min-height: 1.2em;
+  width: fit-content;
+  white-space: nowrap;
+  padding: 0 5px;
+  background: #0b07108c;
+}
+.side.r .mind {
+  margin-left: auto;
+}
+.side .mind:empty {
+  background: none;
 }
 .tag.count {
   animation: tag 1.1s both;
@@ -325,12 +335,23 @@ i.pop {
   transform-origin: 100% 50%;
 }
 #tally {
+  position: relative;
   font-size: calc(clamp(15px, 1.6vw, 20px) * var(--text, 1));
   padding: 3px 9px;
   background: #1f121c;
   box-shadow:
     inset 2px 2px 0 #ffffff24,
     inset -2px -2px 0 #0006;
+}
+#tally::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 8px);
+  top: calc(100% + 5px);
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(90deg, #120a10 calc(var(--moon, 0) * 100%), #ffc98a 0);
+  box-shadow: 0 0 0 2px #1f121c;
 }
 #call {
   position: fixed;

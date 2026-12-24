@@ -2,8 +2,8 @@ import { abs, hash } from '../../core/math.js';
 
 const BLACK = '#131116';
 const BLACK2 = '#1f1b22';
-const HAORI = '#4a4348';
-const HAORI2 = '#38323a';
+const HAORI = '#2e282d';
+const HAORI2 = '#221d22';
 const BONE = '#d8ccb4';
 const BONE2 = '#b0a288';
 const WAX = '#e0cfae';
@@ -36,8 +36,8 @@ export function build(g, B) {
     .cb(18, 9, 13, 10, coat)
     .round(18, 9, 13, 10);
   // the count: how many are left, painted where a crest would be
-  for (let k = 0; k < 3; k++) t.box(-2, 3 + k * 3, 4, 1, 3 + k * 3, 4, FLAME, 3);
-  t.box(-1, 2, 4, 0, 10, 4, FLAME, 2);
+  for (let k = 0; k < 3; k++) t.box(-2, 1 + k * 3, 5, 1, 1 + k * 3, 5, FLAME, 3);
+  t.box(-1, 0, 5, 0, 8, 5, FLAME, 2);
   // wax over the shoulders, years of it
   for (let x = -9; x < 9; x++)
     for (let z = -5; z < 5; z++) {
@@ -65,7 +65,7 @@ export function build(g, B) {
 
   // a long mask of bone, narrower towards the end
   const h = B().cb(8, 1, 9, 8, BLACK).round(8, 1, 9, 8);
-  for (let y = -5; y < 10; y++) {
+  for (let y = -3; y < 10; y++) {
     const w = y > 5 ? 4 : y > 0 ? 4 : y > -3 ? 3 : 2;
     h.box(-w, y, 4, w - 1, y, y > 0 ? 5 : 6, (x, Y, z) => (hash(x, Y, z) > 0.8 ? BONE2 : BONE), 0.08);
   }
@@ -95,7 +95,7 @@ export function build(g, B) {
     for (let i = 0; i < 5; i++) put(11, 17 + i, 0, 11, 18 + i, 1, BONE);
   }
   // teeth
-  h.box(-2, -3, 7, 1, -3, 7, (x) => (x % 2 ? '#0a0608' : BONE));
+  h.box(-2, -2, 7, 1, -2, 7, (x) => (x % 2 ? '#0a0608' : BONE));
   g('hd', h);
   g(
     'mane',

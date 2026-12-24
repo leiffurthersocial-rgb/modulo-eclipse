@@ -1,9 +1,9 @@
 import { abs, hash, hypot } from '../../core/math.js';
 
-const DEEP = '#565f54';
-const ROCK = '#7f8a7a';
-const PALE = '#a5ae9c';
-const MOSS = '#5f9238';
+const DEEP = '#2c332b';
+const ROCK = '#4b554a';
+const PALE = '#6a7562';
+const MOSS = '#3d6a28';
 const JADE = '#8cff58';
 
 // Layers of slate, lighter where they broke
@@ -18,7 +18,7 @@ const mossy = (top) => (x, y, z) => (y >= top - (hash(x, z) > 0.6 ? 1 : 0) ? MOS
 export function build(g, B) {
   g(
     'pel',
-    B().cb(12, -3, 3, 9, stone).round(12, -3, 3, 9).cb(14, 1, 3, 10, '#4a3a2a').box(-2, 0, 5, 1, 4, 6, PALE),
+    B().cb(12, -3, 3, 9, stone).round(12, -3, 3, 9).cb(14, 1, 3, 10, '#20241f').box(-2, 0, 5, 1, 4, 6, PALE),
   );
   const t = B()
     .cb(14, 0, 4, 9, stone)
@@ -49,7 +49,7 @@ export function build(g, B) {
   const h = B();
   h.box(-7, -1, -4, -4, 7, 3, stone).box(3, -1, -4, 6, 7, 3, stone).box(-4, -1, -4, 3, 7, -3, '#070908');
   h.box(-4, -2, -4, 3, -1, 3, DEEP);
-  h.box(-3, 3, 0, -2, 4, 0, JADE, 7).box(1, 3, 0, 2, 4, 0, JADE, 7);
+  h.box(-4, 3, 0, -2, 5, 0, JADE, 8).box(1, 3, 0, 3, 5, 0, JADE, 8);
   h.box(-10, 8, -6, 9, 10, 6, mossy(10)).round(20, 8, 10, 13);
   h.box(-8, 11, -4, 5, 11, 4, (x, y, z) => (hash(x, z) > 0.35 ? MOSS : stone(x, y, z)));
   g('hd', h);
@@ -75,6 +75,6 @@ export function build(g, B) {
   g('sh', B().cb(8, -7, 0, 8, stone).cb(10, -7, -4, 11, mossy(-4)).round(10, -7, -4, 11));
   g(
     'cl',
-    B().box(-3, -5, 0, 2, 0, 0, (x, y) => (hash(x, y) > 0.6 ? MOSS : '#4a3a2a')),
+    B().box(-3, -5, 0, 2, 0, 0, (x, y) => (hash(x, y) > 0.6 ? MOSS : '#20241f')),
   );
 }

@@ -38,21 +38,23 @@ Combos, specials and ultimates start only from an opening somebody earned, and a
 
 ## Six classes
 
-| Class     | Fighters            | Health | Damage | What they can do                                 |
-| --------- | ------------------- | ------ | ------ | ------------------------------------------------ |
-| Titan     | Ovo, Hagane, Dolmen | most   | low    | Light blows bounce off while they swing          |
-| Berserker | Raika, Kiln, Ulva   | high   | grows  | The less health they have, the harder they hit   |
-| Assassin  | Vesper, Suzu, Naja  | least  | most   | A well-timed dodge often ends behind you         |
-| Duelist   | Sival, Nerin, Orrin | normal | normal | A parry is answered at once, and hard            |
-| Sorcerer  | Aurel, Sumi, Iris   | low    | normal | A barrier swallows a blow now and then           |
-| Reaper    | Morrow, Kanna, Mujo | normal | normal | The fourth blow tears out some life and keeps it |
+| Class     | Fighters             | Health | Damage | What they can do                                 |
+| --------- | -------------------- | ------ | ------ | ------------------------------------------------ |
+| Titan     | Ovo, Hagane, Dolmen  | most   | low    | Light blows bounce off while they swing          |
+| Berserker | Raika, Kiln, Ulva    | high   | grows  | The less health they have, the harder they hit   |
+| Assassin  | Suzu, Naja, Kanna    | least  | most   | A well-timed dodge often ends behind you         |
+| Duelist   | Sival, Orrin, Aurel  | normal | normal | A parry is answered at once, and hard            |
+| Sorcerer  | Sumi, Iris, Nerin    | low    | normal | A barrier swallows a blow now and then           |
+| Reaper    | Vesper, Morrow, Mujo | normal | normal | The fourth blow tears out some life and keeps it |
 
-| ![Two duelists hold their breath before Only One Cut](docs/media/only-one-cut.jpg) | ![Aurel's signs, every one of them loaded](docs/media/sigils.jpg) |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| ![Two duelists hold their breath before Only One Cut](docs/media/only-one-cut.jpg) | ![Vesper winds in what Kiln owes](docs/media/what-you-owe.jpg) |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 
 Longer health bars belong to tougher fighters. Each class also has a set piece only it can start, and each of those goes differently against one other class.
 
-Between the big moves everyone uses **quick moves**: two of their own, small enough to come every few seconds, dodge and counter. Most leave something behind for a moment, such as frost that slows or poison that eats.
+You can also tell the classes apart by how they move: titans stomp, berserkers hunt, assassins flicker, duelists keep their guard up and circle, sorcerers drift and reapers stalk.
+
+Between the big moves everyone uses **quick moves**: two of their own, small enough to come every few seconds, dodge and counter. Most leave something behind for a moment, such as frost that slows or poison that eats. A heavy blow on somebody who still carries it pays it out, and every fighter's pays out differently.
 
 ## The fighters
 
@@ -65,14 +67,14 @@ Between the big moves everyone uses **quick moves**: two of their own, small eno
 | Suzu    | Wind      | Straw hat, twin fans, curving flights                                                   | Eye of the Storm, A Thousand Paper Sparrows, Open the Whole Fan              |
 | Morrow  | Blood     | Travels as red threads, heals by landing hits                                           | Harvest of the Red Moon, The Second Heart, Give It Back                      |
 | Ovo     | Gravity   | A floating stone golem                                                                  | Collapse, Moonfall, Down Is Where I Say                                      |
-| Nerin   | Water     | A breaking wave worn as armour, falls apart into water                                  | "High Tide, No Shore", Something Older Than the Sea, Everything Runs Down    |
+| Nerin   | Water     | A breaking wave worn as armour, calls the tide from afar                                | "High Tide, No Shore", Something Older Than the Sea, Everything Runs Down    |
 | Orrin   | Time      | A walking astronomical clock with sand in the waist                                     | The Twelfth Hour, "Once More, From the Start", As Long as It Takes           |
 | Aurel   | Sun       | Blindfolded swordsman with an eclipse behind the head                                   | Domain: Endless Noon, The Sun Comes Down, The Long Way Round                 |
 | Hagane  | Metal     | Empty armour that commands swords and iron sand                                         | Domain: Ten Thousand Swords, The Iron Remembers, A Suit in Your Size         |
 | Naja    | Poison    | An assassin under a cobra's hood, fights from the fog                                   | Domain: The Jar, "Eight Heads, One Hunger", What Lives Under the Floor       |
 | Dolmen  | Earth     | A walking grave with eyes in the doorway, raises walls                                  | Old Stones, The Floor Is Mine, The Hill Has Hands                            |
 | Sumi    | Ink       | Paints strokes that cut and tigers that bite                                            | Domain: The Blank Page, "One Breath, One Circle", Read It to the End         |
-| Kanna   | Ghost     | A burial robe with a lantern, borrows other bodies                                      | The Ones Before You, Domain: Night Procession, The Hungry One                |
+| Kanna   | Ghost     | A burial robe with a lantern, walks through people                                      | The Ones Before You, Domain: Night Procession, The Hungry One                |
 | Ulva    | Beast     | A huntress in a wolf's skin, who hunts with a real one                                  | The Long Hunt, Even the Sun, What Was Under the Skin                         |
 | Iris    | Glass     | A mirror for a face. Steps through panes and uses your own moves against you            | Domain: Everyone Here Is You, "You, But Better", The Last Picture            |
 | Mujo    | Death     | A shinigami whose shoulders are an altar of candles, with shears for the thread of life | Domain: The Room of Candles, Everything Has an End, "Weighed, and Wanting"   |
@@ -82,6 +84,15 @@ The bar at the bottom picks fighters and the arena. **Hide menu** or M leaves on
 Everyone also has three specials. Fighters parry, slip, deflect shots, raise shields and grapple, and each pair of elements reacts in its own way when beams collide.
 
 When both have an ultimate ready at the same moment, neither waits: either two beams meet, or two skies do, and the arena is split between them until one gives way.
+
+| ![Totality: only the fighters still give light](docs/media/totality.jpg) | ![Naja's Spitting Cobra](docs/media/cobra.jpg) |
+| ------------------------------------------------------------------------ | ---------------------------------------------- |
+
+When both fighters have come unbound, the eclipse closes once: **Totality**. For a few seconds there is no light in the arena but their own, and then the sun comes back.
+
+An execution is not always the end of it. Whoever is far behind sometimes answers with _Not today_ and turns it around, once.
+
+The winner stays and carries a small light on the belt for each of the last three they have beaten. In trouble, they can crush one and use that rival's quick move, once a bout. Challengers arrive a little keener for each light they see.
 
 Fighters remember each other. The game keeps the score of every pairing, whoever lost the last meeting comes back angrier, and both start with some of what they learned last time.
 

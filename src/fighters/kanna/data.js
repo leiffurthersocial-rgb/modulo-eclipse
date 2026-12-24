@@ -9,14 +9,14 @@ export default {
   light: [0.03, 0.78, 0.62],
   scorch: '#28c0a4',
   // How they fight, see fight/classes.js
-  role: 'reaper',
+  role: 'assassin',
   // Stats
   reach: 1.8,
   speed: 1.06,
-  power: 0.83,
+  power: 0.72,
   mass: 0.8,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
-  mind: { attack: 0.45, patience: 0.6, cunning: 0.8, nerve: 0.4, reflex: 0.21, range: 0.65 },
+  mind: { attack: 0.45, patience: 0.6, cunning: 0.85, nerve: 0.4, reflex: 0.21, range: 0.5 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.057,
   leg: 18,
@@ -45,7 +45,7 @@ export default {
     { shape: 'seekers', name: 'Night Lights', n: 4, size: 0.36 },
     { shape: 'behind', name: 'Cold Passing', sinks: true, swing: 'cast2' },
   ],
-  touch: { say: 'Haunted', time: 2.4, slow: 0.86 },
+  touch: { say: 'Haunted', pay: 'Possessed', time: 2.4, slow: 0.86 },
   projectile: { shape: 'orb', size: 0.8, speed: 19, glow: 2.2, volley: 7 },
   // Colour over life, bright to spent, in HDR
   particle: {

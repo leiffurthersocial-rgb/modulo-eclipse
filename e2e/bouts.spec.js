@@ -242,6 +242,57 @@ test('a reaction that stops the world lets go of it before the fight goes on', a
   expect(errors).toEqual([]);
 });
 
+test('Totality comes once, goes dark, and the light comes back', async ({ page }) => {
+  const errors = await open(page);
+  await brisk(page);
+  const seen = await page.evaluate(() => {
+    const e = window.eclipse;
+    e.sel.splice(0, 2, 'sun', 'shade');
+    e.start();
+    for (let t = 0; t < 60 && !(e.left?.brain && e.left.thought); t += 0.02) e.tick(0.02);
+    let calls = 0,
+      last = '';
+    e.left.unb = e.right.unb = 1;
+    // Kept alive for a long while, and it must still happen only once
+    for (let t = 0; t < 45; t += 0.02) {
+      e.left.hp = e.right.hp = 600;
+      e.tick(0.02);
+      const now = document.querySelector('#call').textContent;
+      if (now != last && now == 'Totality') calls++;
+      last = now;
+    }
+    return { calls, dark: e.uniforms?.uDark.value ?? 0 };
+  });
+  expect(errors).toEqual([]);
+  expect(seen.calls).toBe(1);
+  expect(seen.dark).toBeLessThan(0.9);
+});
+
+test('the winner carries something of the last three they have beaten', async ({ page }) => {
+  const errors = await open(page);
+  await brisk(page);
+  const seen = await page.evaluate(() => {
+    const e = window.eclipse,
+      out = [];
+    e.start();
+    let was = null;
+    for (let t = 0; t < 1200 && out.length < 5; t += 0.02) {
+      e.tick(0.02);
+      if (e.left === was) continue;
+      was = e.left;
+      out.push([e.left.spoils.length, e.right.spoils.length]);
+    }
+    return out;
+  });
+  expect(errors).toEqual([]);
+  expect(seen[0]).toEqual([0, 0]);
+  for (const [l, r] of seen.slice(1)) {
+    expect(Math.min(l, r)).toBe(0);
+    expect(Math.max(l, r)).toBeGreaterThan(0);
+    expect(Math.max(l, r)).toBeLessThanOrEqual(3);
+  }
+});
+
 test('every class set piece knows who it is up against', async ({ page }) => {
   const errors = await open(page);
   for (const [name, a, d] of [

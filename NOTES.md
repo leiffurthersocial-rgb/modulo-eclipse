@@ -10,6 +10,7 @@ Decisions and preferences worth remembering between sessions. How the code works
 - Everything looks made of cubes, the interface included.
 - Small text during fights.
 - A tournament, but not yet.
+- A fighter belongs in the class their body, weapon and powers suggest, even if the classes end up uneven. New fighters can fill gaps.
 - Classes that feel different but stay balanced, and small moves that keep the fight flowing.
 - Inspiration from anime (Jujutsu Kaisen, Naruto, Demon Slayer), God of War and Minecraft Dungeons. Original characters, never copies.
 

@@ -19,7 +19,7 @@ export default {
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.054,
   leg: 19,
-  rim: '#5a1c5c',
+  rim: '#93359a',
   gut: ['#ff7ae0', 2.4],
   alt: '#8aff9a',
   rig: {
@@ -47,7 +47,7 @@ export default {
     { shape: 'snare', name: 'Mind the Reeds', material: 'venom' },
     { shape: 'behind', name: 'Shed Skin' },
   ],
-  touch: { say: 'Poisoned', time: 5, burn: 5.5 },
+  touch: { say: 'Poisoned', pay: 'Fatal dose', time: 5, burn: 5.5 },
   projectile: { shape: 'orb', size: 0.7, speed: 20, glow: 1.2 },
   // Colour over life, bright to spent, in HDR
   particle: {
@@ -64,7 +64,7 @@ export default {
   // Sky top, horizon, cloud dark, cloud lit, corona, key light, key strength, ambient sky, ambient ground, ambient strength
   mood: ['#12061c', '#7a2a6c', '#220c2c', '#c05aa8', '#ff9ae0', '#ffb8ec', 2.9, '#8a5a98', '#2a1a30', 1.25],
   // The same, for the inside of their domain
-  domain: ['#05020a', '#3a0c3c', '#0c0412', '#8a2478', '#ff5ad0', '#ff9ae0', 2.4, '#7a2a78', '#30103a', 1.3],
+  domain: ['#05020a', '#241030', '#0a0612', '#4a2a5c', '#ff5ad0', '#cfc0e8', 2.6, '#54406e', '#1c1226', 1.2],
   poses: {
     idle: pose([24, -30, 0], [-22, 28, 0], [-44, 0, 34], -70, [-64, 0, 26], -60, [30, 12], 48, [-34, 12], 54),
     win: pose([10, 20, 6], [-4, -24, 12], [-90, -50, 0], -110, [20, 0, 40], -30, [10, 10], 16, [-18, 10], 30),

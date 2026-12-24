@@ -117,29 +117,27 @@ const brushGeo = (() => {
 
 /** A tiger as somebody who had only heard of one would paint it. */
 const cat = (() => {
-  const stripe = (x, y, z) => ((z + Math.round(abs(x + 0.5) * 0.6) + (y >> 1) + 60) % 5 < 2 ? INK : PAPER),
-    body = new Vox()
-      .box(-4, 0, -12, 3, 7, 8, stripe)
-      .round(8, 0, 7, 21, -2)
-      .box(-3, -1, -10, 2, -1, 6, PAPER, 0.2),
+  const stripe = (x, y, z) =>
+      (z + Math.round(abs(x + 0.5) * 0.6) + (y >> 1) + 60) % 6 < 1 ? '#fff2dc' : INK,
+    body = new Vox().box(-4, 0, -12, 3, 7, 8, stripe).round(8, 0, 7, 21, -2).box(-3, -1, -10, 2, -1, 6, INK),
     head = new Vox()
-      .box(-4, -3, 0, 3, 4, 6, (x, y, z) => (y > 1 && z < 5 ? stripe(x, y, z + 1) : PAPER))
-      .box(-3, -3, 7, 2, 0, 9, PAPER)
-      .box(-1, 0, 10, 0, 0, 10, INK)
-      .box(-5, 4, 1, -3, 6, 2, INK)
-      .box(2, 4, 1, 4, 6, 2, INK)
-      .box(-3, 1, 7, -2, 2, 7, '#ff3a20', 5)
-      .box(1, 1, 7, 2, 2, 7, '#ff3a20', 5),
+      .box(-4, -3, 0, 3, 4, 6, (x, y, z) => (y > 1 && z < 5 ? stripe(x, y, z + 1) : INK))
+      .box(-3, -3, 7, 2, 0, 9, INK)
+      .box(-1, 0, 10, 0, 0, 10, '#fff2dc')
+      .box(-5, 4, 1, -3, 6, 2, '#23232b')
+      .box(2, 4, 1, 4, 6, 2, '#23232b')
+      .box(-3, 1, 7, -2, 2, 7, '#ffffff', 9)
+      .box(1, 1, 7, 2, 2, 7, '#ffffff', 9),
     jaw = new Vox()
-      .box(-3, -1, 0, 2, 0, 5, PAPER)
+      .box(-3, -1, 0, 2, 0, 5, INK)
       .box(-3, 1, 4, -3, 2, 4, '#fff', 1)
       .box(2, 1, 4, 2, 2, 4, '#fff', 1),
     leg = new Vox()
-      .box(-2, -9, -2, 0, 1, 1, (x, y) => (y % 4 == 0 ? INK : PAPER))
+      .box(-2, -9, -2, 0, 1, 1, (x, y) => (y == -4 ? '#fff2dc' : INK))
       .box(-2, -10, -2, 0, -10, 3, INK),
     tail = new Vox();
   for (let i = 0; i < 16; i++)
-    tail.box(-1, (i * i) >> 4, -i, 0, ((i * i) >> 4) + 1, -i, i % 4 < 2 ? INK : PAPER);
+    tail.box(-1, (i * i) >> 4, -i, 0, ((i * i) >> 4) + 1, -i, i % 4 < 2 ? '#fff2dc' : INK);
   return Object.fromEntries(Object.entries({ body, head, jaw, leg, tail }).map(([k, v]) => [k, v.geo(0.08)]));
 })();
 

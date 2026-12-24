@@ -151,7 +151,13 @@ export const kit = {
       b.visible = false;
       sfx.tick(1.2);
       for (let i = 0; i < 5; i++) {
-        arc(d.chest(), 2.6, 'sun', [rand(6), rand(6), rand(6)], 0.3);
+        arc(
+          d.chest().addScaledVector(n, (i - 2) * 0.5),
+          i < 4 ? 1.5 : 2.2,
+          'sun',
+          [rand(6), rand(6), rand(6)],
+          0.3,
+        );
         if (i < 4) hit(a, d, { dmg: 9, pow: 0 });
         yield* wait(0.03);
       }

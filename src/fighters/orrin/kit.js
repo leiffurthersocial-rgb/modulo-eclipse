@@ -1,12 +1,12 @@
+import { pendulum } from './pendulum.js';
 import { hourOfSand } from './glass.js';
-import * as THREE from 'three';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, atan2, cos, floor, max, min, rand, random, sin, vec3 } from '../../core/math.js';
 import { tmp } from '../../core/scratch.js';
 import { run, sim, tween, wait } from '../../core/sim.js';
-import { clampToArena, dash, direction, hit, slip } from '../../fight/combat.js';
-import { orbGeo, projectileMaterial, props, thing } from '../../fight/projectiles.js';
+import { clampToArena, dash, direction, hit } from '../../fight/combat.js';
+import { thing } from '../../fight/projectiles.js';
 import { hold, onceMore, sweepGeo, sweepMat, twelfthHour } from './clock.js';
 import { afterimage } from '../../fx/afterimage.js';
 import { rubble } from '../../fx/debris.js';
@@ -15,9 +15,7 @@ import { SCORCH } from '../../fx/elements.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { spike } from '../../fx/spikes.js';
-import { scene } from '../../render/renderer.js';
 import { impact, screen } from '../../render/screen.js';
-import { mesh } from '../../render/voxels.js';
 import { call } from '../../ui/hud.js';
 import { crater } from '../../world/floor.js';
 import { build } from './body.js';
@@ -225,71 +223,7 @@ export const kit = {
       hit(a, d, { dmg: 74, pow: 3, fin: 1, vel: [12, 7] });
       yield* wait(0.45);
     },
-    function* pendulum(a, d) {
-      call('Pendulum', a);
-      a.pose('up', 400);
-      const o = new THREE.Group(),
-        rod = mesh(sweepGeo, sweepMat),
-        bob = mesh(orbGeo, projectileMaterial.time),
-        c = clampToArena(d.pos.clone(), 7),
-        n = direction(a.pos, c),
-        yaw = atan2(n.x, n.z);
-      rod.rotation.z = PI;
-      bob.position.y = -6.6;
-      bob.scale.setScalar(2.4);
-      o.add(rod, bob);
-      o.rotation.order = 'YXZ';
-      scene.add(o);
-      props.push(o);
-      o.position.set(c.x, 7.8, c.z);
-      d.pose('guard', 400);
-      shots.wide(a, d);
-      sfx.whoosh(0.6);
-      let done = 0;
-      // swings through the foe three times, wider each time
-      yield* tween(2.2, (t) => {
-        const w = 0.9 + t * 0.35,
-          s = -cos(t * PI * 3) * w,
-          x = sin(s) * 6.6;
-        o.rotation.set(-s, yaw, 0);
-        const q = vec3(c.x + n.x * x, 7.8 - cos(s) * 6.6, c.z + n.z * x);
-        glow(q, 2.6, 'time', 0.6);
-        for (let i = 0; i < 4; i++)
-          puff(
-            q.x + rand(-0.4, 0.4),
-            q.y + rand(-0.4, 0.4),
-            q.z + rand(-0.4, 0.4),
-            0,
-            0,
-            0,
-            0.45,
-            0.16,
-            PARTICLE.time,
-            0,
-          );
-        // he has the other end of it
-        const beat = cos(t * PI * 3) > 0 ? 'castW' : 'cast2';
-        if (a.poseName != beat) a.pose(beat, 90);
-        const i = floor(t * 3 + 0.5) - 1;
-        if (i >= done && done < 2) {
-          done++;
-          sfx.tick(0.7);
-          if (done == 1) slip(d, a, 2);
-          else hit(a, d, { dmg: 34, pow: 2 });
-        }
-        if (t < 0.8 || done > 2) return;
-        // the last pass is the one that counts
-        if (done == 2 && t > 0.82) {
-          done = 3;
-          impact(0.06, a.K.color);
-          sfx.gong();
-          hit(a, d, { dmg: 82, pow: 3, fin: 1, vel: [13, 7] });
-        }
-      });
-      o.removeFromParent();
-      burst(o.position.clone().setY(4), 60, PARTICLE.time, 6, { size: 0.12, life: 0.8, r: 1.5 });
-      yield* wait(0.35);
-    },
+    pendulum,
   ],
 
   // Six blows in no time at all. Then the time for them

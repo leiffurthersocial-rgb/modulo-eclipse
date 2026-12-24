@@ -13,6 +13,7 @@ export const screen = {
   ca: 0,
   impact: 0,
   impactC: color('#fff'),
+  way: 0,
   split: 0,
   // The picture itself: how badly it is cracked, where from, and whether it is the wrong way round
   shatter: 0,
@@ -33,9 +34,11 @@ export const shake = (a) => {
   screen.trauma = min(1, screen.trauma + a * (settings.calm ? 0.3 : 1));
 };
 
-export const impact = (t, c = '#ffffff') => {
+/** One drawn frame. `way`: what the lines do, 0 rays, 1 slashes, 2 rings, 3 cracks, 4 one cut across, 5 rain. */
+export const impact = (t, c = '#ffffff', way = 0) => {
   if (!settings.calm) {
     screen.impact = t;
+    screen.way = way;
     screen.impactC.set(c);
   }
 };

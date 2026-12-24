@@ -36,6 +36,10 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 - **The live fight.** `duel` steps two actors at once until something larger is due, then returns `{ a, d, play }` and `bout.js` plays that set piece. A brain may only use what `seen()` gives it, never the opponent's current state, and is pure logic so `tests/brain.test.js` can check it. Blow timings are in `MOVES`, which opening leads where in `SCENES`, characters in `mind` in each `data.js`.
 - **Classes.** `role` in `data.js` names one of the six in `fight/classes.js`: numbers, leanings and traits. Their set pieces are in `fight/signatures.js`. `f.hp` always runs from 0 to 1000; toughness divides the damage (`force` in `combat.js`). Heal with `heal()`.
 - **Quick moves.** `arts` in `data.js` picks a shape from `fight/arts.js`, which runs inside the live fight and may only touch the opponent through `q.hit`. `touch` is what they leave behind.
+- **Totality.** `fight/totality.js`: `night` is the state, `stepNight` runs on every live frame and `dawn` ends it. It owns `uDark` and `uMoon` while it lasts, so call `dawn` before anything else sets them.
+- **Payouts.** `touch.pay` names what a heavy blow does to somebody who carries that status (`owed` and `payOut` in `duel.js`).
+- **Class movement.** `gait`, `heavy`, `up`, `frame` and `poses` in `classes.js`. `look(name)` in `Fighter.js` finds a pose: the fighter's own, then the class's, then the shared one.
+- **Trophies.** `claim` in `match.js` keeps what the winner took; `relive` in `duel.js` uses one up.
 - **Balance.** Change `deal` in `classes.js` for a whole class, `power` in `data.js` for one fighter, and measure a few hundred bouts first.
 - **Time.** `sim.slowTo` is slow motion, `sim.stop` is hit-stop in real seconds. Set `slowTo` back to 1 at the end of a move.
 - **Stopping the world.** `sim.world` scales everything but the fighters; `f.rp` holds a fighter in a stored state. Set them back to 1 and null.

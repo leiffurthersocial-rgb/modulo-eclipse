@@ -1,3 +1,4 @@
+import { tone } from '../../audio/synth.js';
 import { yourSize } from './suit.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
@@ -19,11 +20,10 @@ import {
 } from '../../core/math.js';
 import { tmp } from '../../core/scratch.js';
 import { run, sim, tween, wait } from '../../core/sim.js';
-import { clampToArena, direction, hit, parried } from '../../fight/combat.js';
+import { clampToArena, dash, direction, hit } from '../../fight/combat.js';
 import { bladeGeo, projectileMaterial, thing } from '../../fight/projectiles.js';
 import { ironGiant, sheathe, tenThousand } from './swords.js';
 import { afterimage } from '../../fx/afterimage.js';
-import { rubble } from '../../fx/debris.js';
 import { arc, ring } from '../../fx/decals.js';
 import { SCORCH } from '../../fx/elements.js';
 import { thread } from '../../fx/lightning.js';
@@ -54,6 +54,12 @@ const blades = (n) =>
     o.scale.setScalar(0);
     return o;
   });
+
+/** Steel on steel, a little higher every time. */
+const spark = (p, i) => {
+  tone(900 + i * 130, 860 + i * 130, 0.12, 0.16, { type: 'triangle' });
+  burst(p, 16, PARTICLE.gold, 8, { size: 0.06, life: 0.4, grav: -12 });
+};
 
 export const kit = {
   build,
@@ -261,55 +267,81 @@ export const kit = {
     },
     function* nineSwords(a, d) {
       call('Nine Swords, No Hands', a);
-      const B = blades(9);
-      a.pose('taunt', 300);
-      shots.lock(a, d);
-      const seat = (i, e) => {
-        const g = (i / 9) * PI * 2 + e * 1.6,
-          y = a.yaw;
-        return a
-          .chest()
-          .add(vec3(cos(g) * 1.8 * cos(y), 0.5 + sin(g) * 1.5, -cos(g) * 1.8 * sin(y)))
-          .addScaledVector(a.fwd(), -0.5);
-      };
-      sfx.hum(0.6, 120, 420);
-      let e = 0;
-      yield* tween(0.55, (t, s) => {
-        e = s;
-        B.forEach((o, i) => {
-          o.position.copy(seat(i, e));
-          o.scale.setScalar(0.85 * clamp(t * 9 - i * 0.8));
-          o.lookAt(d.chest());
+      if (a.pos.distanceTo(d.pos) < 5.5)
+        yield* dash(a, clampToArena(d.pos.clone().addScaledVector(direction(d.pos, a.pos), 6.2)), {
+          look: d.pos,
         });
-      });
-      const base = e;
-      a.pose('cast', 700);
-      for (let i = 0; i < 9; i++) {
+      a.face(d.pos);
+      d.face(a.pos);
+      const B = blades(9),
+        n = direction(a.pos, d.pos),
+        // one behind the other over his shoulder, so that they can be counted
+        seat = (i) =>
+          a
+            .chest()
+            .addScaledVector(n, 1.4 - i * 0.62)
+            .add(vec3(0, 1.15 + i * 0.16, 0));
+      a.pose('taunt', 300);
+      shots.border(a, d, 7);
+      let shown = 0;
+      yield* tween(0.75, (t) =>
+        B.forEach((o, i) => {
+          const k = clamp(t * 10 - i);
+          if (k > 0 && i >= shown) {
+            shown++;
+            sfx.tick(0.4 + i * 0.12);
+          }
+          o.position.copy(seat(i)).y += (1 - k) * 1.2;
+          o.scale.setScalar(0.95 * k);
+          o.lookAt(o.position.clone().add(n));
+        }),
+      );
+      const stuck = [];
+      for (let i = 0; i < 8; i++) {
         const o = B[i],
           from = o.position.clone(),
-          side = vec3(rand(-1.6, 1.6), rand(1.6), rand(-1.6, 1.6)),
-          stop = i == 1 || i == 4 || i == 6;
-        if (i % 3 == 0) a.pose(i % 2 ? 'cast2' : 'cast', 1500);
+          to = d.chest().add(vec3(rand(-0.3, 0.3), 0.75 - i * 0.2, rand(-0.3, 0.3)));
+        if (i % 2 == 0) a.pose(i % 4 ? 'cast2' : 'cast', 1500);
         sfx.whoosh(0.4);
-        yield* tween(0.115, (t) => {
-          const to = d.chest();
-          o.position.lerpVectors(from, to, t * t).addScaledVector(side, sin(t * PI) * 0.6);
-          o.lookAt(to);
-          for (let j = i + 1; j < 9; j++) {
-            B[j].position.copy(seat(j, base + i * 0.115 + t * 0.115));
-            B[j].lookAt(to);
-          }
+        yield* tween(0.085, (t) => {
+          o.position.lerpVectors(from, to, t * t);
+          o.lookAt(to.clone().add(n));
+          // the rest move up
+          for (let j = i + 1; j < 9; j++) B[j].position.copy(seat(j - (i + t) * 0.6));
         });
-        if (stop) {
-          d.face(a.pos);
-          d.pose(i == 4 ? 'sl2' : 'cross', 2600);
-          parried(d, a, 0);
-          rubble(o.position, 5, 5, 6, 0.09);
-        } else if (i < 8) hit(a, d, { dmg: 10, pow: 0, at: o.position });
-        o.removeFromParent();
+        o.position.addScaledVector(n, -0.55);
+        stuck.push([o, o.position.clone().sub(d.pos)]);
+        spark(o.position, i);
+        hit(a, d, { dmg: 7, pow: 0, at: o.position, react: ['hit', 'gut', 'hit2'] });
+        stuck.forEach(([s, q]) => s.position.copy(d.pos).add(q));
       }
-      impact(0.06, a.K.color);
-      hit(a, d, { dmg: 58, pow: 3, fin: 1, vel: [12, 7] });
+      // the ninth waits until they have looked down
+      d.pose('kneel', 300);
+      a.pose('up1', 500);
+      yield* tween(0.35, () => {
+        stuck.forEach(([s, q]) =>
+          s.position
+            .copy(d.pos)
+            .add(q)
+            .add(vec3(0, -0.35, 0)),
+        );
+        B[8].position.lerp(seat(2), 0.2);
+      });
+      a.pose('cast', 2600);
+      const from = B[8].position.clone(),
+        end = d.chest().addScaledVector(n, 3);
+      sfx.slice();
+      yield* tween(0.09, (t) => {
+        B[8].position.lerpVectors(from, end, t);
+        B[8].scale.setScalar(1.7);
+      });
+      // and all of them leave the way the last one went
+      B.forEach((o) => {
+        burst(o.position, 10, PARTICLE.metal, 9, { dir: n, size: 0.1, life: 0.6 });
+        o.removeFromParent();
+      });
+      impact(0.07, a.K.color, 1);
+      hit(a, d, { dmg: 66, pow: 3, fin: 1, vel: [12, 7] });
       yield* wait(0.45);
     },
     function* polarity(a, d) {

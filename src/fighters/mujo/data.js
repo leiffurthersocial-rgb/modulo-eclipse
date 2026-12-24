@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 2.3,
   speed: 0.94,
-  power: 1.29,
+  power: 1.24,
   mass: 1.1,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.5, patience: 0.8, cunning: 0.8, nerve: 0.95, reflex: 0.24, range: 0.35 },
@@ -46,7 +46,7 @@ export default {
     { shape: 'whirl', name: 'Open and Shut' },
     { shape: 'lance', name: 'Shortest Thread' },
   ],
-  touch: { say: 'Numbered', time: 3, burn: 7 },
+  touch: { say: 'Numbered', pay: 'Called in', time: 3, burn: 7 },
   projectile: { shape: 'crescent', size: 1.15, speed: 24, glow: 1.6 },
   // Colour over life, bright to spent, in HDR
   particle: {

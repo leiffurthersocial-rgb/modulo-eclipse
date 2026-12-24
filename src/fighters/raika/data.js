@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 1.5,
   speed: 1.15,
-  power: 0.91,
+  power: 0.83,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.8, patience: 0.2, cunning: 0.45, nerve: 0.7, reflex: 0.19, range: 0.35 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -39,7 +39,7 @@ export default {
     { shape: 'through', name: 'Before the Drum', jag: 0.12, swing: 'kick' },
     { shape: 'snare', name: 'Live Wire' },
   ],
-  touch: { say: 'Shocked', time: 1.6, tire: 14 },
+  touch: { say: 'Shocked', pay: 'Grounded', time: 1.6, tire: 14 },
   projectile: { shape: 'javelin', size: 0.7, speed: 34, glow: 3.2 },
   // Colour over life, bright to spent, in HDR
   particle: {

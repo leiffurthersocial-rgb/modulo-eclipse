@@ -34,8 +34,8 @@ export function build(g, B) {
       for (let z = -5; z < 5; z++) {
         const q = abs(x + 0.5) + abs(y - 5) + abs(z + 0.5);
         if (q < 7.6) {
-          const s = abs(x + 0.5) < 3 && abs(y - 5) < 1 && z > 0;
-          h.set(x, y, z, ...(s ? [L, 8] : [].concat(st(x, y, z))));
+          const s = abs(x + 0.5) < 4 && abs(y - 5) < 1 && z > 0;
+          h.set(x, y, z, ...(s ? [L, 8] : y == 9 ? [L, 1.4] : [].concat(st(x, y, z))));
         }
       }
   g('hd', h);

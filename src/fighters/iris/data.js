@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 2.2,
   speed: 1.06,
-  power: 0.89,
+  power: 0.95,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.42, patience: 0.8, cunning: 0.95, nerve: 0.55, reflex: 0.2, range: 0.4 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -42,7 +42,7 @@ export default {
     { shape: 'copy', name: 'Yours, Briefly' },
     { shape: 'fan', name: 'Splinters', n: 7, spread: 0.1, size: 0.4 },
   ],
-  touch: { say: 'Cut', time: 2.4, burn: 7 },
+  touch: { say: 'Cut', pay: 'Splintered', time: 2.4, burn: 7 },
   projectile: { shape: 'blade', size: 0.9, speed: 30, glow: 1 },
   // Colour over life, bright to spent, in HDR. It comes apart into the colours it was made of
   particle: {

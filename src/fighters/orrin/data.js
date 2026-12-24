@@ -13,13 +13,13 @@ export default {
   // Stats
   reach: 2,
   speed: 1.03,
-  power: 1.11,
+  power: 1.26,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.45, patience: 0.7, cunning: 0.9, nerve: 0.65, reflex: 0.2, range: 0.4 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
   scale: 0.054,
   leg: 21,
-  rim: '#2c3670',
+  rim: '#5262c0',
   gut: ['#c6d2ff', 2.6],
   alt: '#c88a6a',
   rig: {
@@ -46,7 +46,7 @@ export default {
     { shape: 'rewind', name: 'Take That Back' },
     { shape: 'snare', name: 'Stuck Minute', material: 'brass', hold: 1 },
   ],
-  touch: { say: 'Running late', time: 2, slow: 0.62 },
+  touch: { say: 'Running late', pay: 'Out of time', time: 2, slow: 0.62 },
   projectile: { shape: 'hand', size: 0.8, speed: 24, glow: 1 },
   // Colour over life, bright to spent, in HDR
   particle: {
