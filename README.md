@@ -113,7 +113,7 @@ When both fighters have come unbound, the eclipse closes once: **Totality**. For
 
 Things that only happen between certain fighters:
 
-- **Two powers, one scene.** Water rolls towards ice and stops half way, a wall of it, frozen: then the ice fighter runs up it, or the wave remembers that it is water. Lightning loves armour. Fire and ice leave nothing but steam, and somebody in it. Fire burns along silk towards both ends. A wolf is thrown a bone. 110 of the 276 pairings have a scene like this, each comes once in a bout, and each has two endings.
+- **Two powers, one scene.** Water rolls towards ice and stops half way, a wall of it, frozen: then the ice fighter runs up it, or the wave remembers that it is water. Lightning loves armour. Fire and ice leave nothing but steam, and somebody in it. Fire burns along silk towards both ends. A wolf is thrown a bone. 109 of the 276 pairings have a scene like this, each comes once in a bout, and each has two endings.
 
 - **The right power, the wrong target.** What a blow leaves behind depends on who it lands on. Water puts Kiln out and freezes on Sival, armour rusts, straw burns, poison finds nothing in a skeleton and a wolf is pleased about a bone. There are 105 of these.
 - **Elements meet.** When both carry a trace of the other's element and come close, the two react on their skin and throw them apart. Every pair of elements has its own name for it.

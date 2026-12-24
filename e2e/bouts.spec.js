@@ -507,6 +507,8 @@ test('scenes for two certain powers end both ways and leave nothing behind', asy
         const { left, right, sim } = e;
         sim.co.length = 0;
         left.hp = right.hp = 1000;
+        // The live fight was cut off, perhaps in the middle of somebody stepping out of sight
+        for (const f of [left, right]) f.vis(true).dis(0);
         const [a, d] = turned ? [right, left] : [left, right];
         let over = false;
         sim.co.length = 0;
@@ -518,7 +520,15 @@ test('scenes for two certain powers end both ways and leave nothing behind', asy
         );
         for (let i = 0; i < 400 && !over; i++) e.tick(0.02);
         const hurt = 1000 - d.hp;
-        if (!over || hurt < 20 || hurt > 260 || a.hp < 900 || sim.world !== 1 || !left.root.visible)
+        if (
+          !over ||
+          hurt < 20 ||
+          hurt > 260 ||
+          a.hp < 900 ||
+          sim.world !== 1 ||
+          !left.root.visible ||
+          !right.root.visible
+        )
           bad.push([pair, turned, over, hurt | 0, a.hp | 0, sim.world]);
       }
     return bad;
