@@ -8,10 +8,12 @@ export default {
   color: '#35dcc0',
   light: [0.03, 0.78, 0.62],
   scorch: '#28c0a4',
+  // How they fight, see fight/classes.js
+  role: 'reaper',
   // Stats
   reach: 1.8,
   speed: 1.06,
-  power: 1.05,
+  power: 0.83,
   mass: 0.8,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.45, patience: 0.6, cunning: 0.8, nerve: 0.4, reflex: 0.21, range: 0.65 },
@@ -38,6 +40,12 @@ export default {
   hover: { height: 0.34, rate: 1.3, sway: 0.1, always: true },
   bounce: { rate: 1.1, depth: 0.02 },
   combo: ['cross', 'sl2', 'sl', 'upper', 'sl'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'seekers', name: 'Night Lights', n: 5, size: 0.36 },
+    { shape: 'through', name: 'Cold Passing' },
+  ],
+  touch: { say: 'Haunted', time: 2.4, tire: 12, slow: 0.88 },
   projectile: { shape: 'orb', size: 0.8, speed: 19, glow: 2.2, volley: 7 },
   // Colour over life, bright to spent, in HDR
   particle: {

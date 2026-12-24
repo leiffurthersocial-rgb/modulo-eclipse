@@ -8,10 +8,12 @@ export default {
   color: '#dfe5ea',
   light: [0.72, 0.8, 0.86],
   scorch: '#cfd8e0',
+  // How they fight, see fight/classes.js
+  role: 'titan',
   // Stats
   reach: 2.05,
   speed: 0.93,
-  power: 1.1,
+  power: 1.09,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.55, patience: 0.6, cunning: 0.45, nerve: 0.85, reflex: 0.26, range: 0.5 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -33,6 +35,12 @@ export default {
   rough: 0.3,
   bounce: { rate: 1.8, depth: 0.035 },
   combo: ['sl', 'slam', 'cross', 'sl2', 'slam'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'crest', name: 'Row of Blades', material: 'sword', h: 1 },
+    { shape: 'stance', name: 'Folded Twice', plates: 5, boost: 1.25, blows: 2, wind: 'brace' },
+  ],
+  touch: { say: 'Guard cracked', time: 1.4, guard: 26 },
   projectile: { shape: 'blade', size: 1, speed: 25, glow: 0.7 },
   // Colour over life, bright to spent, in HDR
   particle: {

@@ -8,10 +8,12 @@ export default {
   color: '#ffd166',
   light: [1, 0.7, 0.22],
   scorch: '#ffb428',
+  // How they fight, see fight/classes.js
+  role: 'titan',
   // Stats
   reach: 1.75,
   speed: 0.92,
-  power: 1.15,
+  power: 1.01,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.4, patience: 0.75, cunning: 0.5, nerve: 0.75, reflex: 0.27, range: 0.6 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -29,6 +31,12 @@ export default {
   },
   hover: { height: 0.3, rate: 1.5, sway: 0.07, always: true },
   combo: ['cross', 'jab', 'upper', 'cross', 'slam'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'hook', name: 'Come Here', w: 0.02 },
+    { shape: 'rain', name: 'Loose Change', material: 'grav' },
+  ],
+  touch: { say: 'Heavy', time: 2.6, slow: 0.74 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 0.9 },
   // Colour over life, bright to spent, in HDR
   particle: {

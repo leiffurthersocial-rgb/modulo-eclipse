@@ -8,10 +8,12 @@ export default {
   color: '#ff4d66',
   light: [1, 0.05, 0.12],
   scorch: '#ff1230',
+  // How they fight, see fight/classes.js
+  role: 'reaper',
   // Stats
   reach: 1.85,
   speed: 1.08,
-  power: 0.88,
+  power: 1.06,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.7, patience: 0.4, cunning: 0.65, nerve: 0.45, reflex: 0.22, range: 0.4 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -30,6 +32,12 @@ export default {
   },
   lifesteal: 0.14,
   combo: ['sl2', 'sl', 'jab', 'sl2', 'sl'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'stance', name: 'Blood Price', pay: 24, boost: 1.45, blows: 3 },
+    { shape: 'hook', name: 'Red Leash', w: 0.035, jag: 0.01 },
+  ],
+  touch: { say: 'Bleeding', time: 3.5, burn: 7 },
   projectile: { shape: 'crescent', size: 1, speed: 21, glow: 2, spins: true },
   // Colour over life, bright to spent, in HDR
   particle: {

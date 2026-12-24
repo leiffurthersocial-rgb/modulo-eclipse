@@ -21,7 +21,7 @@ import {
   vec3,
 } from '../../core/math.js';
 import { sim, tween, wait } from '../../core/sim.js';
-import { clampToArena, hit } from '../../fight/combat.js';
+import { clampToArena, heal, hit } from '../../fight/combat.js';
 import { launch, ruin, summon } from '../../fight/finale.js';
 import { thing } from '../../fight/projectiles.js';
 import { blast } from '../../fx/blast.js';
@@ -155,7 +155,7 @@ export function* secondHeart(a, d) {
   sfx.heart(1.2);
   const p = d.pos.clone();
   ruin(a, d, p, 186, { frame: '#ffd8dc' });
-  a.hp = min(1000, a.hp + 40);
+  heal(a, 40);
   launch(d, 3, 9, 4);
   yield* wait(0.3);
   sim.slowTo = 1;

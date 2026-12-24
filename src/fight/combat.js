@@ -1,3 +1,4 @@
+import { classOf, fury } from './classes.js';
 import { REACT, STRIKES } from './poses.js';
 import { settings } from '../core/settings.js';
 import { afterimage } from '../fx/afterimage.js';
@@ -62,6 +63,14 @@ export function stagger(f, n) {
   if (f.hp > 0) f.stun = min(100, f.stun + n / f.mass / (1 + 0.8 * f.executed));
 }
 
+/** What a blow is multiplied with: who throws it, in what state, and who it lands on. */
+export const force = (a, d) => (a.K.power * a.pw * classOf(a.K).deal * fury(a.K, a.hp)) / d.tough;
+
+/** Gives health back, worth as much as the same number would have hurt. */
+export const heal = (f, n) => {
+  if (f.hp > 0) f.hp = min(1000, f.hp + n / f.tough);
+};
+
 export function hit(a, d, o = {}) {
   const { dmg = 40, fin = 0, at = d.chest(), c = a.c, quiet, stop } = o,
     n = direction(a.pos, d.pos);
@@ -71,7 +80,7 @@ export function hit(a, d, o = {}) {
     plate(d, n.clone().negate());
     burst(at, 18, PARTICLE[d.c], 5, { dir: n.clone().negate(), size: 0.09 });
     ring(at, 1.5, d.c, 0.3, false);
-    d.hp = max(d.hp <= 0 ? 0 : 1, d.hp - dmg * 0.18 * a.K.power);
+    d.hp = max(d.hp <= 0 ? 0 : 1, d.hp - dmg * 0.18 * force(a, d));
     d.pos.addScaledVector(n, 0.25);
     sim.stop = 0.05;
     shake(0.14);
@@ -79,8 +88,8 @@ export function hit(a, d, o = {}) {
     d.shakeT = 0.08;
     return;
   }
-  const q = dmg * a.K.power * a.pw * rand(0.88, 1.12) * settings.damage;
-  if (a.K.lifesteal) a.hp = min(1000, a.hp + q * a.K.lifesteal);
+  const q = dmg * force(a, d) * rand(0.88, 1.12) * settings.damage;
+  if (a.K.lifesteal) heal(a, q * d.tough * a.K.lifesteal);
   if (pow >= 1 || random() < 0.35)
     d.chip(
       at
@@ -102,7 +111,7 @@ export function hit(a, d, o = {}) {
   if (!o.mercy) stagger(d, 3 + pow * 7 + q * 0.09);
   // A late hit must not lift someone who is already beaten back to 1
   d.hp = max(fin || d.hp <= 0 ? 0 : 1, d.hp - q);
-  charge(a, q * 0.085);
+  charge(a, q * d.tough * 0.085);
   charge(d, q * 0.06);
   countHit(a);
   const kc = TINT[c];
@@ -130,12 +139,13 @@ export function hit(a, d, o = {}) {
     d.face(a.pos);
     d.pose('fly', 240);
   } else {
-    // Someone heavy barely answers to a light blow
-    if (d.mass > 1.2 && pow < 1 && !o.react) d.shakeT = 0.06;
+    // Someone heavy barely answers to a light blow, and `still` means they do not answer at all
+    if (o.still || (d.mass > 1.2 && pow < 1 && !o.react)) d.shakeT = 0.06;
     else {
       d.pose(pick(o.react || ['hit', 'hit2', 'gut', 'hitUp']), 900);
       d.vel.fill(0);
     }
+    if (o.still) return;
     if (!d.air) d.pos.addScaledVector(n, 0.16 + 0.12 * pow);
     const tw = n.x * cos(d.yaw) - n.z * sin(d.yaw) > 0 ? 1 : -1;
     d.vel[1] += tw * rand(200, 500) * (1 + pow);

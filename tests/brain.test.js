@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Brain, CHOICES, COST, PLANS } from '../src/fight/brain.js';
+import { CLASSES } from '../src/fight/classes.js';
 import { ROSTER } from '../src/fighters/roster.js';
 
 /** The same numbers every time. */
@@ -125,6 +126,7 @@ test.each(Object.values(ROSTER).map((f) => [f.name, f]))('%s has a character of 
 });
 
 test('plans only lean on options that exist', () => {
-  const known = [...OPTIONS, 'lunge', 'shoot', 'special', 'close', 'circle', 'say', 'gap'];
-  for (const p of Object.values(PLANS)) for (const k in p) expect(known).toContain(k);
+  const known = [...OPTIONS, 'art', 'lunge', 'shoot', 'special', 'close', 'circle', 'say', 'gap'];
+  for (const p of [...Object.values(PLANS), ...Object.values(CLASSES).map((c) => c.lean)])
+    for (const k in p) expect(known).toContain(k);
 });

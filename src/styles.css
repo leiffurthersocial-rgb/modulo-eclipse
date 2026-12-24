@@ -277,6 +277,11 @@ i.pop {
     filter: brightness(1.9);
   }
 }
+.who .role {
+  font-size: calc(clamp(10px, 0.9vw, 13px) * var(--text, 1));
+  color: var(--c);
+  text-shadow: 1px 1px 0 #000a;
+}
 .side .tag {
   font-size: calc(clamp(12px, 1.1vw, 15px) * var(--text, 1));
   margin-top: 7px;
@@ -502,6 +507,17 @@ body.idle #menu:not(:focus-visible) {
 #go:hover {
   background: #fff;
 }
+@media (min-width: 901px) {
+  /* A tough fighter's health takes a second row */
+  .hp {
+    flex-wrap: wrap;
+    row-gap: calc(var(--d) + 3px);
+    width: calc((var(--h) + 3px) * 20 + var(--d));
+  }
+  .side.r .hp {
+    margin-left: auto;
+  }
+}
 @media (max-width: 1500px) {
   #call {
     bottom: max(200px, calc(9vh + 26px));
@@ -524,7 +540,7 @@ body.idle #menu:not(:focus-visible) {
   }
 }
 @media (max-width: 900px) {
-  /* Two rows of ten; the lower one goes first */
+  /* Rows of ten; the lowest one goes first */
   .hp {
     --h: 12px;
     --d: 3px;

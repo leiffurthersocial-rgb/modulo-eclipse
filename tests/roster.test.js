@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CLASSES, fury } from '../src/fight/classes.js';
 import { POSE, STRIKES } from '../src/fight/poses.js';
 import { reactionName } from '../src/fight/pairs.js';
 import { ROSTER } from '../src/fighters/roster.js';
@@ -40,6 +41,33 @@ describe('roster', () => {
       }
     });
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('has six classes of three, and quick moves nobody else has', () => {
+    for (const k in CLASSES)
+      expect(
+        fighters.filter((f) => f.role == k),
+        k,
+      ).toHaveLength(3);
+    const names = fighters.flatMap((f) => f.arts.map((o) => o.name));
+    expect(new Set(names).size).toBe(names.length);
+    for (const f of fighters) {
+      expect(f.arts, f.name).toHaveLength(2);
+      expect(f.arts[0].shape).not.toBe(f.arts[1].shape);
+      expect(f.touch.say, f.name).toBeTruthy();
+      expect(f.touch.time).toBeGreaterThan(0);
+    }
+  });
+
+  it('makes the tough hit softer than the frail', () => {
+    const { titan, assassin, berserker } = CLASSES;
+    expect(titan.tough).toBeGreaterThan(1.2);
+    expect(assassin.tough).toBeLessThan(0.9);
+    expect(assassin.deal).toBeGreaterThan(titan.deal);
+    const K = { role: 'berserker' };
+    expect(fury(K, 1000)).toBe(1);
+    expect(fury(K, 0)).toBeCloseTo(1 + berserker.rage);
+    expect(fury({ role: 'titan' }, 0)).toBe(1);
   });
 
   it('uses the same layout for every pose', () => {

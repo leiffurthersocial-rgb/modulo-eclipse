@@ -8,10 +8,12 @@ export default {
   color: '#c07bff',
   light: [0.55, 0.14, 1],
   scorch: '#a02cff',
+  // How they fight, see fight/classes.js
+  role: 'assassin',
   // Stats
   reach: 1.95,
   speed: 1.05,
-  power: 1.03,
+  power: 1.05,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.45, patience: 0.7, cunning: 0.85, nerve: 0.6, reflex: 0.22, range: 0.45 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -33,6 +35,12 @@ export default {
   // Keeps the weapon out of the floor
   wrist: { slam: -30 },
   combo: ['sl', 'sl2', 'sl', 'kick', 'sl2'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'behind', name: 'Out of Your Shadow' },
+    { shape: 'hook', name: 'Long Arm of Dusk', w: 0.09 },
+  ],
+  touch: { say: 'Dimmed', time: 3, haze: 0.12 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 0.6 },
   // Colour over life, bright to spent, in HDR
   particle: {

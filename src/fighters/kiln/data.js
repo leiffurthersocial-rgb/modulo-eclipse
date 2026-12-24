@@ -8,10 +8,12 @@ export default {
   color: '#ff8a3c',
   light: [1, 0.36, 0.07],
   scorch: '#ff5a10',
+  // How they fight, see fight/classes.js
+  role: 'berserker',
   // Stats
   reach: 1.7,
   speed: 0.88,
-  power: 1.25,
+  power: 1.17,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.9, patience: 0.15, cunning: 0.25, nerve: 0.85, reflex: 0.28, range: 0.25 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -36,6 +38,12 @@ export default {
   phase: 1,
   bounce: { rate: 1.7, depth: 0.05 },
   combo: ['cross', 'jab', 'cross', 'upper', 'slam'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'pounce', name: 'Anvil First' },
+    { shape: 'nova', name: 'Flashover' },
+  ],
+  touch: { say: 'Burning', time: 3, burn: 9 },
   projectile: { shape: 'orb', size: 1, speed: 21, glow: 2.4, volley: 4 },
   // Colour over life, bright to spent, in HDR
   particle: {

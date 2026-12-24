@@ -1,5 +1,6 @@
 import { Trail } from '../fx/trails.js';
 import { sim } from '../core/sim.js';
+import { CLASSES } from './classes.js';
 import * as THREE from 'three';
 import { DN, debris, rubble } from '../fx/debris.js';
 import { KITS } from '../fighters/kits.js';
@@ -224,6 +225,10 @@ export class Fighter {
     // What the camera has to keep in the picture
     this.wide = max(0.5, rig.shoulder * s + 0.2);
     this.tall = max(2, (this.K.leg + 24) * s);
+    // Health always runs from 1000 to 0. Someone tough loses less of it to the same blow
+    this.tough = CLASSES[this.K.role].tough;
+    this.plates = CLASSES[this.K.role].plates || 0;
+    this.marks = 0;
     this.mass = this.K.mass ?? (this.K.heavy ? 1.3 : 1);
     this.trails = this.limbTrails();
     this.update(0.001);

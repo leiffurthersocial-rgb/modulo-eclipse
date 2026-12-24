@@ -8,10 +8,12 @@ export default {
   color: '#c3ccff',
   light: [0.46, 0.55, 1],
   scorch: '#aab4ff',
+  // How they fight, see fight/classes.js
+  role: 'duelist',
   // Stats
   reach: 2,
   speed: 1.03,
-  power: 0.98,
+  power: 1.11,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.45, patience: 0.7, cunning: 0.9, nerve: 0.65, reflex: 0.2, range: 0.4 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -39,6 +41,12 @@ export default {
   // He moves the way a second hand does
   bounce: { rate: 3.14, depth: 0.02 },
   combo: ['sl', 'sl2', 'kick', 'sl', 'slam'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'rewind', name: 'Take That Back' },
+    { shape: 'snare', name: 'Stuck Minute', material: 'brass', hold: 1 },
+  ],
+  touch: { say: 'Running late', time: 2, slow: 0.62 },
   projectile: { shape: 'hand', size: 0.8, speed: 24, glow: 1 },
   // Colour over life, bright to spent, in HDR
   particle: {

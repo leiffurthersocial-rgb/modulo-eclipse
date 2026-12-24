@@ -8,10 +8,12 @@ export default {
   color: '#ff5b34',
   light: [1, 0.15, 0.025],
   scorch: '#d83a14',
+  // How they fight, see fight/classes.js
+  role: 'reaper',
   // Stats
   reach: 2.3,
   speed: 0.94,
-  power: 1.05,
+  power: 1.14,
   mass: 1.1,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.5, patience: 0.8, cunning: 0.8, nerve: 0.95, reflex: 0.24, range: 0.35 },
@@ -39,6 +41,12 @@ export default {
   phase: 3,
   bounce: { rate: 1.2, depth: 0.03 },
   combo: ['sl', 'cross', 'sl2', 'upper', 'slam'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'whirl', name: 'Open and Shut' },
+    { shape: 'lance', name: 'Shortest Thread' },
+  ],
+  touch: { say: 'Numbered', time: 3, burn: 7 },
   projectile: { shape: 'crescent', size: 1.15, speed: 24, glow: 1.6 },
   // Colour over life, bright to spent, in HDR
   particle: {

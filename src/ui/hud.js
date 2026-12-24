@@ -1,4 +1,5 @@
 import { settings } from '../core/settings.js';
+import { classOf } from '../fight/classes.js';
 import { glyph } from './glyph.js';
 import { $ } from '../core/dom.js';
 import { left, right } from '../fight/bout.js';
@@ -35,7 +36,7 @@ export function callName(f) {
   callEl.className = 'd';
   callEl.textContent = '';
   const s = document.createElement('small');
-  s.textContent = f.K.element;
+  s.textContent = `${f.K.element} · ${classOf(f.K).name}`;
   callEl.append(s, f.K.name);
   callEl.style.setProperty('--c', f.K.color);
   void callEl.offsetWidth;
@@ -77,8 +78,9 @@ const bars = [0, 1].map((i) => {
     q,
     n: q.querySelector('.d'),
     g: q.querySelector('.crest'),
+    r: q.querySelector('.role'),
     p: q.querySelector('.hp'),
-    h: new Cubes(q.querySelector('.hp'), 20),
+    h: null,
     e: new Cubes(q.querySelector('.en'), 10),
     w: q.querySelector('.en'),
     t: q.querySelector('.st'),
@@ -94,6 +96,9 @@ export function hud() {
     b.q.style.setProperty('--c', f.K.color);
     if (b.n.textContent != f.K.name) {
       b.n.textContent = f.K.name;
+      b.r.textContent = classOf(f.K).name;
+      // Tough fighters have more cubes, each worth the same
+      b.h = new Cubes(b.p, Math.round(20 * f.tough));
       b.g.innerHTML = glyph(f.c);
       for (const [k, what] of [
         ['p', 'health'],

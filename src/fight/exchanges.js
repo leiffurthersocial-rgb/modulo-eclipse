@@ -1,5 +1,6 @@
 import { worlds } from './worlds.js';
 import { COMBOS } from './combos.js';
+import { SIGNATURES } from './signatures.js';
 import { terrain } from './terrain.js';
 import { recall, wreck } from './events.js';
 import { execute, reverse } from './executions.js';
@@ -55,6 +56,7 @@ const turned = (d) => d.hp > 0 && random() < 0.2;
 export const EXCHANGES = {
   worlds,
   ...COMBOS,
+  ...SIGNATURES,
   terrain,
   recall,
   wreck,

@@ -8,10 +8,12 @@ export default {
   color: '#6fcf4e',
   light: [0.15, 0.56, 0.09],
   scorch: '#58b83c',
+  // How they fight, see fight/classes.js
+  role: 'titan',
   // Stats
   reach: 1.75,
   speed: 0.9,
-  power: 1.24,
+  power: 1.14,
   mass: 1.55,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.45, patience: 0.85, cunning: 0.3, nerve: 0.95, reflex: 0.3, range: 0.25 },
@@ -36,6 +38,12 @@ export default {
   phase: 2,
   bounce: { rate: 1.3, depth: 0.045 },
   combo: ['cross', 'slam', 'jab', 'upper', 'slam'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'crest', name: 'Buried Teeth', material: 'stone', wide: true, h: 1.3 },
+    { shape: 'pounce', name: 'Landslide', material: 'stone', high: 2.1 },
+  ],
+  touch: { say: 'Shaken', time: 1.4, guard: 30 },
   projectile: { shape: 'orb', size: 1.25, speed: 20, glow: 0.12, volley: 4 },
   // Colour over life, bright to spent, in HDR
   particle: {

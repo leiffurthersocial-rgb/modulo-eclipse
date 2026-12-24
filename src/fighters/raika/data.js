@@ -8,6 +8,8 @@ export default {
   color: '#86dcff',
   light: [0.3, 0.68, 1],
   scorch: '#46b4ff',
+  // How they fight, see fight/classes.js
+  role: 'berserker',
   // Stats
   reach: 1.5,
   speed: 1.15,
@@ -32,6 +34,12 @@ export default {
   whiteBolts: true,
   bounce: { rate: 4.6, depth: 0.05, hop: true },
   combo: ['jab', 'cross', 'kick', 'sl2', 'upper'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'through', name: 'Before the Drum', jag: 0.12, swing: 'kick' },
+    { shape: 'snare', name: 'Live Wire' },
+  ],
+  touch: { say: 'Shocked', time: 1.6, tire: 14 },
   projectile: { shape: 'javelin', size: 0.7, speed: 34, glow: 3.2 },
   // Colour over life, bright to spent, in HDR
   particle: {

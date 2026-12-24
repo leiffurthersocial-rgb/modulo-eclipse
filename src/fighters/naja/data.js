@@ -8,10 +8,12 @@ export default {
   color: '#ff6fd8',
   light: [1, 0.13, 0.62],
   scorch: '#ff40c0',
+  // How they fight, see fight/classes.js
+  role: 'assassin',
   // Stats
   reach: 1.55,
   speed: 1.14,
-  power: 1.0,
+  power: 1.08,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.5, patience: 0.65, cunning: 0.95, nerve: 0.35, reflex: 0.2, range: 0.45 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -40,6 +42,12 @@ export default {
   rough: 0.45,
   bounce: { rate: 2.2, depth: 0.06 },
   combo: ['jab', 'sl2', 'cross', 'kick', 'sl'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'snare', name: 'Mind the Reeds', material: 'venom' },
+    { shape: 'behind', name: 'Shed Skin' },
+  ],
+  touch: { say: 'Poisoned', time: 5, burn: 5.5 },
   projectile: { shape: 'orb', size: 0.7, speed: 20, glow: 1.2 },
   // Colour over life, bright to spent, in HDR
   particle: {

@@ -8,10 +8,12 @@ export default {
   color: '#f3c9ff',
   light: [0.9, 0.52, 1],
   scorch: '#e0b0ff',
+  // How they fight, see fight/classes.js
+  role: 'sorcerer',
   // Stats
   reach: 2.2,
   speed: 1.06,
-  power: 0.92,
+  power: 0.93,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.42, patience: 0.8, cunning: 0.95, nerve: 0.55, reflex: 0.2, range: 0.4 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -35,6 +37,12 @@ export default {
   rough: 0.16,
   bounce: { rate: 1.1, depth: 0.02 },
   combo: ['sl', 'sl2', 'kick', 'cross', 'slam'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'copy', name: 'Yours, Briefly' },
+    { shape: 'fan', name: 'Splinters', n: 7, spread: 0.1, size: 0.4 },
+  ],
+  touch: { say: 'Cut', time: 2.4, burn: 7 },
   projectile: { shape: 'blade', size: 0.9, speed: 30, glow: 1 },
   // Colour over life, bright to spent, in HDR. It comes apart into the colours it was made of
   particle: {

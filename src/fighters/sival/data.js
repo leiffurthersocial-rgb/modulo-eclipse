@@ -8,10 +8,12 @@ export default {
   color: '#a8fff0',
   light: [0.42, 0.95, 0.9],
   scorch: '#5af0dc',
+  // How they fight, see fight/classes.js
+  role: 'duelist',
   // Stats
   reach: 1.95,
   speed: 0.98,
-  power: 1.09,
+  power: 0.97,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.35, patience: 0.85, cunning: 0.6, nerve: 0.8, reflex: 0.23, range: 0.5 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match
@@ -23,6 +25,12 @@ export default {
   rig: { shoulder: 7.5, weapon: 1, cloth: [{ on: 'tor', x: 0, y: 10, z: -5, links: 4, length: 6.6 }] },
 
   combo: ['sl', 'sl2', 'upper', 'sl', 'slam'],
+  // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
+  arts: [
+    { shape: 'crest', name: 'First Frost', material: 'ice', h: 1.1 },
+    { shape: 'through', name: 'One Clean Line' },
+  ],
+  touch: { say: 'Chilled', time: 2.6, slow: 0.72 },
   projectile: { shape: 'javelin', size: 0.6, speed: 21, glow: 1.5 },
   // Colour over life, bright to spent, in HDR
   particle: {

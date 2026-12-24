@@ -125,6 +125,12 @@ const NAMES = {
   even: 'Both at once',
   trade: 'Blow for blow',
   worlds: 'Two skies',
+  bulwark: 'Titan: through all of it',
+  frenzy: 'Berserker: hit me again',
+  ambush: 'Assassin: count to four',
+  iaido: 'Duelist: only one cut',
+  sigils: 'Sorcerer: every one loaded',
+  harvest: 'Reaper: what you owe',
 };
 
 function listMoves() {
@@ -156,6 +162,11 @@ function listMoves() {
       'Specials',
       'specials',
       kit.specials.map((_, i) => [i, 'Special ' + (i + 1)]),
+    ),
+    group(
+      'Quick moves',
+      'arts',
+      f.K.arts.map((o, i) => [i, o.name]),
     ),
     group(
       'Exchanges',

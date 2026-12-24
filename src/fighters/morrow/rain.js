@@ -2,7 +2,7 @@ import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, cos, hash, min, rand, random, sin, smooth, vec3 } from '../../core/math.js';
 import { tween, wait } from '../../core/sim.js';
-import { clampToArena, hit } from '../../fight/combat.js';
+import { clampToArena, heal, hit } from '../../fight/combat.js';
 import { launch, ruin, summon } from '../../fight/finale.js';
 import { ring } from '../../fx/decals.js';
 import { glow } from '../../fx/halos.js';
@@ -108,7 +108,7 @@ export function* everyDrop(a, d) {
       });
     }
   ruin(a, d, c, 170, { frame: '#ffd0d8', r: 4.2 });
-  a.hp = min(1000, a.hp + 40);
+  heal(a, 40);
   launch(d, rand(-5, 5), 12, -4);
   yield* wait(0.9);
 }
