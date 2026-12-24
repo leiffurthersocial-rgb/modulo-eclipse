@@ -4,6 +4,8 @@ export default {
   id: 'fire',
   name: 'Kiln',
   element: 'Fire',
+  // Who they are. Every move should follow from it
+  story: 'A forge that nobody put out. One day it got up.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff8a3c',
   light: [1, 0.36, 0.07],

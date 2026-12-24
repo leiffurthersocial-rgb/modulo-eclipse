@@ -4,6 +4,8 @@ export default {
   id: 'glass',
   name: 'Iris',
   element: 'Glass',
+  // Who they are. Every move should follow from it
+  story: 'A mirror that grew tired of doing what you do.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#f3c9ff',
   light: [0.9, 0.52, 1],

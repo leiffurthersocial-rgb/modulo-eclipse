@@ -4,6 +4,8 @@ export default {
   id: 'tide',
   name: 'Nerin',
   element: 'Water',
+  // Who they are. Every move should follow from it
+  story: 'The sea took a sailor, and sent back the armour.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#5b8cff',
   light: [0.08, 0.3, 1],

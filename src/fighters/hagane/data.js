@@ -4,6 +4,8 @@ export default {
   id: 'metal',
   name: 'Hagane',
   element: 'Metal',
+  // Who they are. Every move should follow from it
+  story: 'The knight is long gone. The armour has its orders.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#dfe5ea',
   light: [0.72, 0.8, 0.86],

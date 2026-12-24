@@ -20,6 +20,7 @@ Decisions and preferences worth remembering between sessions. How the code works
 - The gambler with a die for a head: the owner did not like the concept.
 - The replay after a knockout.
 - The relic chest.
+- A giant anchor as Gorran's ultimate: it said nothing about who he is. Moves should come from the fighter's story (`story` in `data.js`).
 - Trophies: small lights on the winner's belt that could be used up for a beaten rival's move.
 - Arena giants, both the ones that woke up and the statues behind the arena. The arena is scenery and rarely takes part.
 - Beaten fighters standing up again before they fade.

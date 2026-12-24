@@ -4,6 +4,8 @@ export default {
   id: 'earth',
   name: 'Dolmen',
   element: 'Earth',
+  // Who they are. Every move should follow from it
+  story: 'A grave that would like some peace and quiet.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#6fcf4e',
   light: [0.15, 0.56, 0.09],

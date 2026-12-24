@@ -16,6 +16,9 @@ describe('roster', () => {
     for (const key of ['reach', 'speed', 'power', 'scale', 'leg']) expect(f[key], key).toBeGreaterThan(0);
     for (const key of ['color', 'scorch', 'rim', 'alt']) expect(f[key], key).toMatch(/^#[0-9a-f]{6}$/i);
     expect(f.light).toHaveLength(3);
+    // short enough to read while they walk in
+    expect(f.story.length).toBeGreaterThan(20);
+    expect(f.story.length).toBeLessThan(56);
     expect(f.gut).toHaveLength(2);
     expect(f.mood).toHaveLength(10);
     expect(f.particle.ramp).toHaveLength(4);

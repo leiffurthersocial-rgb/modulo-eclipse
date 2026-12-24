@@ -4,6 +4,8 @@ export default {
   id: 'beast',
   name: 'Ulva',
   element: 'Beast',
+  // Who they are. Every move should follow from it
+  story: 'Hunted the last wolf, and put it on. It fits.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#e4f03c',
   light: [0.86, 0.92, 0.03],

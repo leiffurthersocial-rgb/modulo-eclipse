@@ -4,6 +4,8 @@ export default {
   id: 'time',
   name: 'Orrin',
   element: 'Time',
+  // Who they are. Every move should follow from it
+  story: 'Came a minute late to a duel, and wound it back.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#c3ccff',
   light: [0.46, 0.55, 1],

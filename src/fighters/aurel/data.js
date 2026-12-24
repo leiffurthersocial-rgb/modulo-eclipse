@@ -4,6 +4,8 @@ export default {
   id: 'sun',
   name: 'Aurel',
   element: 'Sun',
+  // Who they are. Every move should follow from it
+  story: 'Looked at the sun for too long. It looked back.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#fff0c4',
   light: [1, 0.76, 0.42],

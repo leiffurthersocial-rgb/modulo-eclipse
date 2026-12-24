@@ -4,6 +4,8 @@ export default {
   id: 'wind',
   name: 'Suzu',
   element: 'Wind',
+  // Who they are. Every move should follow from it
+  story: 'A letter that never arrived, and learned to fly.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#b4ee62',
   light: [0.5, 1, 0.32],

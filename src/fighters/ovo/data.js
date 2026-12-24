@@ -4,6 +4,8 @@ export default {
   id: 'grav',
   name: 'Ovo',
   element: 'Gravity',
+  // Who they are. Every move should follow from it
+  story: 'A moon that fell down, and has not forgiven it.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ffd166',
   light: [1, 0.7, 0.22],

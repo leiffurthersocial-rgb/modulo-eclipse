@@ -1,4 +1,4 @@
-import { coldMirrors } from './mirrors.js';
+import { nightWatch } from './watch.js';
 import { glacierSword, hail } from './glacier.js';
 import { build } from './body.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
@@ -358,7 +358,7 @@ export const kit = {
       yield* wait(0.4);
     },
     glacierSword,
-    coldMirrors,
+    nightWatch,
   ],
 
   reset() {

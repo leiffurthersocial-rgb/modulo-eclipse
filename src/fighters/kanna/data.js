@@ -4,6 +4,8 @@ export default {
   id: 'ghost',
   name: 'Kanna',
   element: 'Ghost',
+  // Who they are. Every move should follow from it
+  story: 'Buried without a name. Walks with all the others.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#35dcc0',
   light: [0.03, 0.78, 0.62],

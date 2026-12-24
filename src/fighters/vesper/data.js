@@ -4,6 +4,8 @@ export default {
   id: 'shade',
   name: 'Vesper',
   element: 'Shadow',
+  // Who they are. Every move should follow from it
+  story: 'Harvests by night, since the sun stopped coming.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#c07bff',
   light: [0.55, 0.14, 1],

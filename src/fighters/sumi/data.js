@@ -4,6 +4,8 @@ export default {
   id: 'ink',
   name: 'Sumi',
   element: 'Ink',
+  // Who they are. Every move should follow from it
+  story: 'A portrait that turned out better than the painter.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#cbb48c',
   light: [0.8, 0.7, 0.52],

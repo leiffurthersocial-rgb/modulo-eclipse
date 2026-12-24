@@ -372,6 +372,14 @@ i.pop {
   color: var(--c);
   margin-bottom: 4px;
 }
+#call p {
+  margin: 6px 0 0;
+  max-width: 34em;
+  font:
+    400 calc(clamp(12px, 1.05vw, 15px) * var(--text, 1))/1.35 'Pixelify Sans',
+    monospace;
+  color: #e8dfd4;
+}
 #call.on {
   animation: cin 2.4s steps(5) both;
 }
@@ -597,7 +605,11 @@ body.idle #menu:not(:focus-visible) {
 }
 @media (max-width: 760px) {
   #call {
-    bottom: max(300px, 32vh);
+    bottom: 14vh;
+  }
+  /* above the open menu */
+  body:not(.idle) #call {
+    bottom: 402px;
   }
   .pick {
     flex: 1 1 0;

@@ -4,6 +4,8 @@ export default {
   id: 'chain',
   name: 'Gorran',
   element: 'Chains',
+  // Who they are. Every move should follow from it
+  story: 'They thought he was the danger. He was the lock.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#7d72ff',
   light: [0.2, 0.14, 1],

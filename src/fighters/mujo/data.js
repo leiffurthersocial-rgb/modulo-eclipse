@@ -4,6 +4,8 @@ export default {
   id: 'death',
   name: 'Mujo',
   element: 'Death',
+  // Who they are. Every move should follow from it
+  story: 'Keeps a candle for everybody. Yours is rather short.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff5b34',
   light: [1, 0.15, 0.025],

@@ -18,7 +18,7 @@ const who = (k) => `${ROSTER[k].name}, ${ROSTER[k].element}, ${classOf(ROSTER[k]
   p.innerHTML = Object.keys(ROSTER)
     .map(
       (k) =>
-        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${who(k)}" title="${who(k)}">${glyph(k)}</button>`,
+        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${who(k)}" title="${who(k)}. ${ROSTER[k].story}">${glyph(k)}</button>`,
     )
     .join('');
   p.onclick = (e) => {

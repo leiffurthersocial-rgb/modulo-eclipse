@@ -31,8 +31,10 @@ import { impact, screen, shake } from '../../render/screen.js';
 import { call, tag } from '../../ui/hud.js';
 import { crater, wave } from '../../world/floor.js';
 import { build } from './body.js';
-import { broken, solitary, whatHeldHim } from './bonds.js';
-// Everything that was meant to hold him is now something he can throw.
+import { broken, solitary } from './bonds.js';
+import { heWasTheLock } from './door.js';
+// They said he was the danger, and chained him to a door under the world. He was never the danger. He was the lock.
+// So: the beam on his shoulders is the bar of that door, the locks are its locks, and he knows every way to hold on.
 
 /** Where the right hand holds the chain. */
 const fist = (a) => a.at(a.handR);
@@ -392,5 +394,5 @@ export const kit = {
     last({ vel: [n.x || n.z ? 5 : 4, 8] });
   },
 
-  ultimates: [solitary, broken, whatHeldHim],
+  ultimates: [solitary, broken, heWasTheLock],
 };

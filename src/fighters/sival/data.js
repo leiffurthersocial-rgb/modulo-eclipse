@@ -4,6 +4,8 @@ export default {
   id: 'ice',
   name: 'Sival',
   element: 'Ice',
+  // Who they are. Every move should follow from it
+  story: 'The last of a watch that nobody came to relieve.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#a8fff0',
   light: [0.42, 0.95, 0.9],

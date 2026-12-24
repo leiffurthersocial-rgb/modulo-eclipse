@@ -4,6 +4,8 @@ export default {
   id: 'blood',
   name: 'Morrow',
   element: 'Blood',
+  // Who they are. Every move should follow from it
+  story: 'Gave everything once. Has come to collect.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff4d66',
   light: [1, 0.05, 0.12],

@@ -160,9 +160,9 @@ export function* thunderHound(a, d) {
   yield* wait(0.4);
 }
 
-/** Bars of lightning walk inward until there is no room left. */
+/** Where the sky kept its dog. The bars walk inward, as they did every night. */
 export function* cage(a, d) {
-  call('Birdcage', a);
+  call('The Old Kennel', a);
   a.pose('cast', 500);
   sfx.charge(0.4);
   yield* wait(0.3);

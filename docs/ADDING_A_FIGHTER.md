@@ -3,12 +3,13 @@
 A fighter is one folder. The engine, the picker, the particles, the floor glow and the sky all read from it.
 
 1. **Copy the closest folder** in `src/fighters/`, for example `sival` for someone with a sword or `ovo` for someone who floats.
-2. **Edit `data.js`.** Give a new `id`, `name` and `element`. The `id` also becomes the particle name (`PARTICLE.<id>`), the light name and the scorch name (`SCORCH.<id>`). `glyph` is the 8 by 8 picker icon. `ward` picks the shield pattern (`cells`, `flow`, `rings`, `facets` or `strands`) and `weather` says what fills the air during their ultimates.
-3. **Build the body in `body.js`.** Call `g(part, vox)` for each of `pel`, `tor`, `hd`, `ua`, `fa`, `th`, `sh`, plus `cl` for cloth, `wpn` for a weapon and `drum` for halo pieces if the rig uses them. Arms and legs hang down from y = 0. A colour can carry a glow: `['#ff8a30', 3]`.
-4. **Write `kit.js`.**
-5. **Register it** in `roster.js` and `kits.js`. The order in `roster.js` is the order in the picker.
-6. **Name its reactions** with every other element in `src/fight/pairs.js`; a unit test lists any that are missing. An effect of their own goes in `src/fight/reactions.js`. Then add the id to `IDS` in `e2e/bouts.spec.js` and `e2e/pixels.spec.js`.
-7. Run `npm run check`, then `npm run build && npm run e2e`, and look at the pictures in `e2e/artifacts/`.
+2. **Write the story first.** One line, under 56 characters, as `story` in `data.js`. It is shown when they walk in. Every special and ultimate should follow from it: if a move would suit somebody else just as well, it is the wrong move.
+3. **Edit `data.js`.** Give a new `id`, `name` and `element`. The `id` also becomes the particle name (`PARTICLE.<id>`), the light name and the scorch name (`SCORCH.<id>`). `glyph` is the 8 by 8 picker icon. `ward` picks the shield pattern (`cells`, `flow`, `rings`, `facets` or `strands`) and `weather` says what fills the air during their ultimates.
+4. **Build the body in `body.js`.** Call `g(part, vox)` for each of `pel`, `tor`, `hd`, `ua`, `fa`, `th`, `sh`, plus `cl` for cloth, `wpn` for a weapon and `drum` for halo pieces if the rig uses them. Arms and legs hang down from y = 0. A colour can carry a glow: `['#ff8a30', 3]`.
+5. **Write `kit.js`.**
+6. **Register it** in `roster.js` and `kits.js`. The order in `roster.js` is the order in the picker.
+7. **Name its reactions** with every other element in `src/fight/pairs.js`; a unit test lists any that are missing. An effect of their own goes in `src/fight/reactions.js`. Then add the id to `IDS` in `e2e/bouts.spec.js` and `e2e/pixels.spec.js`.
+8. Run `npm run check`, then `npm run build && npm run e2e`, and look at the pictures in `e2e/artifacts/`.
 
 ## The kit
 

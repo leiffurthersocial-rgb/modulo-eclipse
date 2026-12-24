@@ -4,6 +4,8 @@ export default {
   id: 'volt',
   name: 'Raika',
   element: 'Lightning',
+  // Who they are. Every move should follow from it
+  story: 'The dog that guarded the sky. It slipped its lead.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#86dcff',
   light: [0.3, 0.68, 1],

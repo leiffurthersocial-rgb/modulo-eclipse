@@ -10,11 +10,9 @@ import {
   floor,
   hash,
   hypot,
-  lerp,
   max,
   min,
   rand,
-  random,
   sin,
   smooth,
   vec3,
@@ -25,14 +23,14 @@ import { domain, launch, ruin, summon, undomain } from '../../fight/finale.js';
 import { thing } from '../../fight/projectiles.js';
 import { chain } from '../../fx/chain.js';
 import { rubble } from '../../fx/debris.js';
-import { ring, well } from '../../fx/decals.js';
+import { ring } from '../../fx/decals.js';
 import { SCORCH } from '../../fx/elements.js';
 import { glow } from '../../fx/halos.js';
-import { PARTICLE, burst, puff } from '../../fx/particles.js';
+import { PARTICLE, burst } from '../../fx/particles.js';
 import { impact, screen, shake } from '../../render/screen.js';
 import { Vox, voxMat } from '../../render/voxels.js';
 import { crater, wave } from '../../world/floor.js';
-// A cell, what is left of the chains, and the thing at the other end of the longest one.
+// A cell, and what is left of the chains. What they were tied to is in door.js.
 const GLOW = '#8a7cff',
   IRONS = (x, y, z) => (hash(x, y, z) > 0.75 ? '#8a8ea6' : hash(x, y, z) > 0.4 ? '#686c82' : '#525568');
 const mat = voxMat(0.13, { rough: 0.4, metal: 0.4, bev: 0.6, rim: '#4038a0' });
@@ -314,156 +312,4 @@ const beamGeo = (() => {
   return v.geo(0.1);
 })();
 
-// An anchor, for something that must never leave
-const anchorGeo = (() => {
-  const v = new Vox();
-  v.box(-3, -20, -3, 2, 22, 2, IRONS).box(-12, 14, -2, 11, 18, 1, IRONS);
-  for (let g = -1.25; g <= 1.25; g += 0.02)
-    for (let r = 22; r < 28; r++) {
-      const w = r > 25 && abs(g) < 0.2 ? 4 : 3;
-      for (let z = -w; z < w; z++)
-        v.set(floor(sin(g) * r), floor(6 - cos(g) * r), z, IRONS(floor(g * 30), r, z));
-    }
-  // flukes
-  for (const s of [-1, 1])
-    for (let i = 0; i < 11; i++)
-      for (let k = -(11 - i) * 0.6; k < (11 - i) * 0.6; k++)
-        v.box(
-          s * 23 - s * floor(k * 0.4) - (s > 0 ? 1 : 0),
-          floor(-4 + i + k * 0.3),
-          -3,
-          s * 23 - s * floor(k * 0.4),
-          floor(-4 + i + k * 0.3),
-          2,
-          i > 8 ? GLOW : IRONS,
-          i > 8 ? 2.4 : 0,
-        );
-  for (let g = 0; g < 6.3; g += 0.08)
-    v.box(floor(cos(g) * 5), floor(27 + sin(g) * 5), -1, floor(cos(g) * 5), floor(27 + sin(g) * 5), 0, IRONS);
-  // what is written on it is a name
-  for (let y = -14; y < 12; y += 4) v.box(-1, y, 3, 0, y + 2, 3, GLOW, 3);
-  return v.geo(0.13);
-})();
-
-/** There was always something at the other end. He has never been strong enough before. */
-export function* whatHeldHim(a, d) {
-  yield* summon(a, 'What Held Him Here', { pose: 'grab' });
-  const h = vec3(0, 0, -1.4),
-    o = thing(anchorGeo, mat);
-  o.visible = false;
-  a.pos.set(-3.6, 0, 1.4);
-  d.pos.set(3.2, 0, 1.2);
-  a.face(h);
-  d.face(h);
-  shots.giant(vec3(-0.6, 1, 0), 2.2, 0.18);
-  // straight down, for longer than there is floor
-  well(h.clone().setY(0.03), 2.2, 6);
-  crater(h.x, h.z, 2.4, 0.5, 1.6, SCORCH.chain);
-  rubble(h, 30, 6, 8);
-  sfx.crumble();
-  let up = -7;
-  const eye = () => vec3(h.x, up > -3 ? up + 3.6 : -0.6, h.z),
-    lip = vec3(h.x - 1.3, 0.35, h.z + 0.5),
-    line = () => {
-      if (up < -3.4) {
-        chain(a.at(a.handR).lerp(a.at(a.handL), 0.5), lip, { size: 0.42 });
-        chain(lip, vec3(h.x, -2.5, h.z), { size: 0.42 });
-      } else chain(a.at(a.handR).lerp(a.at(a.handL), 0.5), eye(), { size: 0.42 });
-    };
-  // hand over hand. The floor knows before anybody sees it
-  for (let i = 0; i < 5; i++) {
-    a.pose(i % 2 ? 'grab' : 'crouch', 500);
-    sfx.block();
-    const u = up;
-    yield* tween(
-      0.36 - i * 0.02,
-      (t) => {
-        up = u + 1.5 * t;
-        a.shakeT = 0.04;
-        a.pos.x = -3.6 - 0.12 * (i + t);
-        screen.trauma = max(screen.trauma, 0.12 + i * 0.08);
-        glow(vec3(h.x, 0.3, h.z), 1.5 + i, a.c, 0.5);
-        o.visible = up > -6;
-        o.position.set(h.x, up, h.z);
-        line();
-        if (random() < 0.5)
-          puff(h.x + rand(-1, 1), 0, h.z + rand(-1, 1), 0, rand(2, 5), 0, 0.9, 0.16, PARTICLE.chain, 0);
-      },
-      easeOut,
-    );
-    wave(h, 0.3 + i * 0.14);
-    sfx.thud(0.6 + i * 0.15);
-    rubble(h, 6 + i * 3, 5, 6);
-    hit(a, d, { dmg: 7 + i * 2, pow: 0, react: ['winded', 'kneel'], quiet: 1 });
-  }
-  // and now all of it
-  a.pose('bear', 900);
-  sfx.roar();
-  sfx.bell(1.4, 55);
-  shots.giant(vec3(0, 3, 0), 5, 0.4);
-  const u = up;
-  yield* tween(0.75, (t) => {
-    up = u + (6.6 - u) * easeOut(t);
-    o.position.set(h.x, up, h.z);
-    o.rotation.y = t * 2.4;
-    line();
-    rubble(vec3(h.x, 0.2, h.z), 1, 5, 9);
-    d.pose('open', 200);
-    d.face(h);
-  });
-  shake(0.7);
-  // round once, because it is that heavy
-  const g0 = atan2(h.x - a.pos.x, h.z - a.pos.z);
-  let struck = false;
-  sfx.whoosh(1.6);
-  yield* tween(
-    0.95,
-    (t) => {
-      const g = g0 + t * PI * 2 + t * 0.4,
-        r = 5 + sin(t * PI) * 1.6;
-      a.yawTo = a.yaw = g;
-      a.pose('spin', 500);
-      o.position.set(a.pos.x + sin(g) * r, lerp(6.6, 2.6, sin(t * PI)), a.pos.z + cos(g) * r);
-      o.rotation.set(0, g + (PI / 2) * (1 - 0.6 * sin(t * PI)), 1.1 * sin(t * PI));
-      chain(a.at(a.handR), o.position.clone().add(vec3(0, 2.6, 0)), { size: 0.42 });
-      const near = atan2(d.pos.x - a.pos.x, d.pos.z - a.pos.z),
-        off = atan2(sin(g - near), cos(g - near));
-      if (!struck && t > 0.3 && abs(off) < 0.3) {
-        struck = true;
-        shake(0.6);
-        hit(a, d, { dmg: 42, pow: 2, vel: [3, 7] });
-      }
-    },
-    smooth,
-  );
-  if (!struck) hit(a, d, { dmg: 42, pow: 2, vel: [3, 7] });
-  // then where it has always wanted to go
-  shots.under(d, 5, 7);
-  a.pose('slamW', 800);
-  const p = o.position.clone();
-  yield* tween(0.45, (t) => {
-    o.position.lerpVectors(p, vec3(d.pos.x, 9.4, d.pos.z), smooth(t));
-    o.rotation.set(0, o.rotation.y * (1 - t), 0);
-    chain(a.at(a.handR), o.position.clone().add(vec3(0, 3.4, 0)), { size: 0.42 });
-  });
-  a.pose('slam', 2600);
-  d.free = d.air = false;
-  const e = d.pos.clone().setY(0),
-    y = d.pos.y;
-  yield* tween(0.17, (t) => {
-    o.position.set(e.x, 9.4 - 6.6 * t * t, e.z);
-    d.pos.set(e.x, min(y, max(0, 5 * (1 - t))), e.z);
-    chain(a.at(a.handR), o.position.clone().add(vec3(0, 3.4, 0)), { size: 0.42 });
-  });
-  d.pos.copy(e);
-  ruin(a, d, e, 178, { frame: '#d8d0ff', r: 5, deep: 1 });
-  sfx.bell(1.6, 49);
-  launch(d, 6, 9, 5);
-  // it stays where it is. It is good at that
-  yield* tween(0.7, () =>
-    chain(a.at(a.handR), o.position.clone().add(vec3(0, 3.4, 0)), { size: 0.42, sag: 0.8 }),
-  );
-  yield* tween(0.5, (t) => (o.position.y = 2.8 - 7 * t * t));
-  o.removeFromParent();
-  yield* wait(0.2);
-}
+export { beamGeo, mat as ironMat };

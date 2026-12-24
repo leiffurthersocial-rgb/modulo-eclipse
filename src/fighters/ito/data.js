@@ -4,6 +4,8 @@ export default {
   id: 'silk',
   name: 'Ito',
   element: 'Silk',
+  // Who they are. Every move should follow from it
+  story: 'Came to mend the curtains. Never left the ceiling.',
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff7ea8',
   light: [1, 0.16, 0.36],
