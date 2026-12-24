@@ -4,10 +4,10 @@ const BLACK = '#0c0b14';
 const NIGHT = '#17152a';
 const PANE = '#2a2748';
 const LIT = '#f6d8ff';
-const PINK = '#ff9ae0';
-const CYAN = '#9af0ff';
-/** What a cut edge does with light: the same white, taken apart. */
-export const prism = (t) => [LIT, PINK, CYAN][((floor(t) % 3) + 3) % 3];
+const LILAC = '#d9a8ff';
+const VIOLET = '#a47ee6';
+/** What a cut edge does with light: the same light, a little weaker each time. */
+export const prism = (t) => [LILAC, VIOLET, LILAC][((floor(t) % 3) + 3) % 3];
 
 /** Facets: planes of slightly different black, with a bright line where some of them meet. */
 const facet = (seed) => (x, y, z) => {
@@ -127,8 +127,8 @@ export function build(g, B) {
           x,
           y,
           0,
-          abs(x + 0.5 + y * 0.12) > w - 0.6 ? prism(y >> 2) : '#8c86b8',
-          abs(x + 0.5 + y * 0.12) > w - 0.6 ? 1.1 : 0.25,
+          x + 0.5 + y * 0.12 > w - 0.6 ? LILAC : '#2c2844',
+          x + 0.5 + y * 0.12 > w - 0.6 ? 1.3 : 0,
         );
   }
   g('drum', d);

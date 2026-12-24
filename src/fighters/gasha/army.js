@@ -1,6 +1,8 @@
+import { portrait, setShot } from '../../camera/director.js';
 import { spike } from '../../fx/spikes.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
+import { camera } from '../../render/renderer.js';
 import {
   PI,
   atan2,
@@ -124,8 +126,13 @@ export function* rollCall(a, d) {
       const q = hypot(h.x - d.pos.x, h.z - d.pos.z),
         // nobody grabs the general by the leg
         own = hypot(h.x - a.pos.x, h.z - a.pos.z) < 1.5,
+        lens = hypot(h.x - camera.position.x, h.z - camera.position.z) < 2.8,
         near = max(0, 1 - q / 2.6),
-        up = own ? 0 : min(1, max(0, out * 14 - hypot(h.x - c.x, h.z - c.z) * 0.9)) * (1 - low),
+        up = lens
+          ? 0
+          : own
+            ? a.pos.y / 1.1
+            : min(1, max(0, out * 14 - hypot(h.x - c.x, h.z - c.z) * 0.9)) * (1 - low),
         w = atan2(d.pos.x - h.x, d.pos.z - h.z);
       A.set(h.x, -1.55 + up * (1.1 + near * 0.45 + sin(t0 * 4 + h.f) * 0.12), h.z);
       arms.put(i, A, (1 - near) * 0.4 + sin(t0 * 3 + h.f) * 0.15, w + sin(h.y) * 0.4 * near, 0, h.s);
@@ -154,7 +161,18 @@ export function* rollCall(a, d) {
     easeOut,
   );
   d.pose('fly', 300);
-  shots.flurry(d);
+  // past whoever is being passed round, at the one they are passed round for
+  setShot(
+    (p, l) => {
+      p.copy(d.pos).sub(a.pos).setY(0).normalize();
+      l.copy(a.pos).lerp(d.pos, 0.35).y = 1.9;
+      p.multiplyScalar(4 * portrait()).add(d.pos).y = 2.7;
+      return 58;
+    },
+    true,
+    8,
+    [a, d],
+  );
   const g0 = atan2(c.x, c.z),
     r0 = max(3.5, hypot(c.x, c.z)),
     n0 = direction(vec3(), a.pos);
@@ -166,6 +184,8 @@ export function* rollCall(a, d) {
     d.pos.set(sin(g) * r, 1.35 + Math.abs(sin(t * 34)) * 0.32, cos(g) * r);
     d.spin = t * 9;
     a.face(d.pos);
+    // he has a good place to watch it from
+    a.pos.y = 1.25 * smooth(min(1, t * 5));
     if (t * 7 > beat + 0.6) {
       beat++;
       hit(a, d, { dmg: 13, pow: 0, react: ['fly', 'hang', 'open'], stop: 0.02, quiet: beat % 2 });
@@ -177,7 +197,7 @@ export function* rollCall(a, d) {
   // to the front, please
   const p = d.pos.clone(),
     at = clampToArena(a.pos.clone().addScaledVector(n0, -2.3)).setY(0);
-  shots.lock(a, d);
+  shots.border(a, d, 7);
   a.face(at);
   a.pose('slamW', 300);
   yield* tween(
@@ -185,12 +205,14 @@ export function* rollCall(a, d) {
     (t) => {
       d.pos.lerpVectors(p, at, t).y = 1.35 + sin(t * PI) * 3.6;
       d.flip = -PI / 2 - t * PI * 1.5;
+      a.pos.y = 1.25 * (1 - t);
       reach();
     },
     smooth,
   );
   yield* tween(0.16, () => reach());
   a.pose('slam', 3200);
+  a.pos.y = 0;
   d.flip = d.spin = d.pos.y = 0;
   yield* tween(0.05, () => reach());
   ruin(a, d, at, 158, { frame: a.K.color, size: 2.8 });
@@ -445,6 +467,8 @@ export function* roomForOneMore(a, d) {
       d.yaw = d.yawTo = a.yaw;
       o.position.copy(d.pos).y += 1.25;
       o.rotation.y = a.yaw;
+      // a light behind them, so that they stand out against it
+      glow(A.copy(d.chest()).addScaledVector(a.fwd(), -0.7), 2, 'bone', 0.6);
     };
   o.scale.setScalar(1.05);
   a.pos.copy(c);
@@ -463,7 +487,16 @@ export function* roomForOneMore(a, d) {
   shake(0.7);
   sfx.roar();
   hit(a, d, { dmg: 26, pow: 1, react: ['open'] });
-  shots.under(a, 3.2, 7.4);
+  setShot(
+    (p, l, t) => {
+      l.copy(a.pos).y += 2.3;
+      p.set(a.pos.x + 1.6 - t * 0.5, a.pos.y * 0.5 + 1.7, a.pos.z + 6.2 * portrait());
+      return 54;
+    },
+    true,
+    9,
+    [a],
+  );
   yield* tween(0.55, () => inside());
   // breathe in
   for (let i = 0; i < 4; i++) {
@@ -485,14 +518,13 @@ export function* roomForOneMore(a, d) {
   // everybody jumps
   a.pose('crouch', 500);
   yield* tween(0.24, () => inside());
-  shots.giant(c, 3.4, 0.4);
   sfx.whoosh(1.3);
   a.air = true;
   a.pose('open', 600);
   yield* tween(
     0.5,
     (t) => {
-      a.pos.y = 6.5 * t;
+      a.pos.y = 4.2 * t;
       inside();
     },
     easeOut,
@@ -501,7 +533,7 @@ export function* roomForOneMore(a, d) {
   yield* tween(
     0.24,
     (t) => {
-      a.pos.y = 6.5 * (1 - t);
+      a.pos.y = 4.2 * (1 - t);
       a.flip = 1.35 * t;
       inside();
       if (t < 0.9) puff(a.pos.x, a.pos.y + 1, a.pos.z, 0, 2, 0, 0.5, 0.3, PARTICLE.bone, 0);

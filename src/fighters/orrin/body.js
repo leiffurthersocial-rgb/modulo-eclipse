@@ -43,12 +43,17 @@ export function build(g, B) {
 
   // glass: wide, a neck no thicker than a finger, wide again
   const t = B(),
-    R = [5.2, 4.4, 3, 1.5, 1.5, 3, 4.6];
-  for (let y = 0; y < 7; y++) disc(t, y, y, R[y], SAND, y == 3 || y == 4 ? 3 : 0.2);
+    R = [5.4, 4.6, 3.2, 1.5, 1.5, 3.2, 4.8];
+  for (let y = 0; y < 7; y++) disc(t, y, y, R[y], SAND, y == 3 || y == 4 ? 4 : 0.5);
   for (const x of [-7, 6]) t.box(x, 0, -1, x, 7, 0, GOLD);
   disc(t, 7, 7, 6.2, GOLD);
   // the chest, square shoulders tapering to the glass
   t.cb(12, 8, 12, 7, cloth).round(12, 8, 12, 7);
+  // and the same glass again on the chest, where it can be read
+  for (let y = 7; y < 13; y++) {
+    const w = [4, 3, 1, 1, 3, 4][y - 7];
+    t.box(-w, y, 3, w - 1, y, 4, MOON, y == 9 || y == 10 ? 4 : 1.5);
+  }
   t.cb(10, 13, 13, 6, NIGHT2).round(10, 13, 13, 6);
   // a collar that stands up behind the head
   for (let x = -7; x < 7; x++)
@@ -80,7 +85,7 @@ export function build(g, B) {
   };
   for (let y = 0; y < 11; y++) front(0, y, GOLD);
   // the day eye is a slit, the night eye a crescent
-  for (const x of [-3, -2]) front(x, 6, '#ffe2b0', 4);
+  for (const x of [-4, -3, -2]) front(x, 6, MOON, 6);
   for (const [x, y] of [
     [2, 8],
     [3, 8],
@@ -90,7 +95,7 @@ export function build(g, B) {
     [2, 4],
     [3, 4],
   ])
-    front(x, y, MOON, 5);
+    front(x, y, MOON, 6);
   // a sundial's blade in place of a hat
   for (let z = -5; z < 4; z++)
     for (let y = 9; y < 11 + (4 - z) * 0.95; y++)
@@ -135,17 +140,16 @@ export function build(g, B) {
   // the twelve hours he has left
   g('drum', B().box(-1, -1, 0, 0, 0, 1, MOON, 2.6));
 
-  // the hand of a great clock, hollow moon and all
+  // the hand of a great clock, spade and all
   const w = B().box(-1, -1, -12, 0, 0, 14, GOLD2);
   disc2(w, -13, 2.2, GOLD);
   for (let z = 6; z < 9; z++) w.box(-3, -1, z, 2, 0, z, GOLD);
   for (let z = 9; z < 46; z++)
     for (let x = -7; x < 7; x++) {
-      const m = hypot(x + 0.5, z - 27.5),
-        blade = z > 32 ? (46 - z) / 5 : z < 23 ? 1.1 : 0,
-        rim = m < 6.6 && hypot(x + 0.5, z - 28.6) > 4;
-      if (!rim && abs(x + 0.5) >= blade) continue;
-      const edge = rim ? m > 5.4 : abs(x + 0.5) > blade - 1;
+      // thin, then a spade, then a point
+      const blade = z > 26 ? (z > 32 ? (46 - z) * 0.33 : (z - 25) * 0.66) : 1.1;
+      if (abs(x + 0.5) >= blade) continue;
+      const edge = z > 26 && abs(x + 0.5) > blade - 1;
       w.box(x, -1, z, x, 0, z, edge ? MOON : GOLD, edge ? 1.5 : 0.15);
     }
   g('wpn', w);

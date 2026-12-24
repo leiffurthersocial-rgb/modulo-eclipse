@@ -1,3 +1,4 @@
+import { portrait, setShot } from '../../camera/director.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, atan2, cos, easeIn, easeOut, min, rand, random, sin, smooth, vec3 } from '../../core/math.js';
@@ -39,13 +40,26 @@ const FAR = 64 * 0.17;
 export function* bottomless(a, d) {
   yield* summon(a, 'Bottomless', { pose: 'castW' });
   const c = clampToArena(d.pos.clone().setY(0), 6),
-    top = 8.4,
+    top = 7,
     n = direction(c, a.pos);
   a.pos.copy(clampToArena(c.clone().addScaledVector(n, 2.1)));
   a.face(c);
   a.pose('slam', 1800);
   sfx.slice();
-  shots.giant(c, 4.2, 0.35);
+  const eye = n.clone().applyAxisAngle(vec3(0, 1, 0), 1.25),
+    /** From the side, both doors and him; now and then straight down through the upper one. */
+    side = () =>
+      setShot(
+        (p, l) => {
+          l.copy(c).y = 3.3;
+          p.copy(c).addScaledVector(eye, 7.6 * portrait()).y = 3.4;
+          return 62;
+        },
+        true,
+        6,
+        [d],
+      );
+  side();
   const long = { s: 1.35, life: 30, flat: true },
     G = [gate(c.clone().setY(0.07), n, long), gate(c.clone().setY(top), n, long)];
   d.pose('open', 600);
@@ -64,6 +78,18 @@ export function* bottomless(a, d) {
       y += top + 1.6;
       pass++;
       sfx.whoosh(min(1.2, 0.3 + v * 0.02));
+      if (pass == 3)
+        setShot(
+          (p, l) => {
+            l.copy(c).y = 0;
+            p.copy(c).addScaledVector(eye, 1.2).y = top + 3.2;
+            return 58;
+          },
+          true,
+          7,
+          [d],
+        );
+      if (pass == 5) side();
       burst(vec3(c.x, top - 0.2, c.z), 8, PARTICLE.rift, 4, { size: 0.12, life: 0.4 });
       // he stands beside it and is in no hurry
       if (pass > 1) {
@@ -96,6 +122,7 @@ export function* bottomless(a, d) {
         );
     }
     glow(c.clone().setY(0.3), 2, 'rift', 0.5);
+    uniforms.uDark.value = min(0.4, t * 3);
   });
   // then somebody closes the lower one
   a.pose('up1', 700);
@@ -111,6 +138,7 @@ export function* bottomless(a, d) {
   a.pose('slam', 2800);
   yield* tween(0.16, (t) => (d.pos.y = top * (1 - t)), easeIn);
   G[1]?.shut();
+  uniforms.uDark.value = 0;
   d.spin = d.flip = d.pos.y = 0;
   ruin(a, d, c, 190, { frame: a.K.color, size: 3.4, r: 4.4, deep: 0.85 });
   launch(d, -n.x * 3, 10, -n.z * 3);
@@ -134,19 +162,35 @@ export function* largeDoor(a, d) {
   gate(small, n, { s: 0.28, life: 9 });
   sfx.chime(900);
   yield* wait(0.5);
-  shots.giant(c, 5.2, 0.35);
+  // past the small one, at what comes out of the large one
+  const look = vec3(),
+    big = c.clone().setY(4.6),
+    behind = small.clone().addScaledVector(n, -3).addScaledVector(s, 1.7);
+  setShot(
+    (p, l) => {
+      look.lerp(big, 0.12);
+      l.copy(small).lerp(look, 0.55);
+      p.copy(behind).y = 1.7;
+      return 64;
+    },
+    true,
+    9,
+    [a, d],
+  );
+  look.copy(big);
   /** Three times: where the large one opens, and where the point comes down. */
   const cuts = [
-    [s.clone().multiplyScalar(5.6).addScaledVector(n, -1).setY(7.2), 0.9],
-    [s.clone().multiplyScalar(-5.6).setY(7.2), 0.9],
-    [n.clone().multiplyScalar(-1.4).setY(11.4), 1],
+    [s.clone().multiplyScalar(5.6).addScaledVector(n, 1.4).setY(5.2), 0.9],
+    [s.clone().multiplyScalar(-5).addScaledVector(n, 1.4).setY(5.2), 0.9],
+    [n.clone().multiplyScalar(2).setY(7.4), 1],
   ];
   for (let i = 0; i < 3; i++) {
     const last = i == 2,
       hole = c.clone().add(cuts[i][0]),
       at = d.pos.clone().setY(0),
       dir = at.clone().sub(hole).normalize();
-    gate(hole, dir, { s: 3.4 + i * 0.5, life: last ? 1.7 : 0.95 });
+    big.copy(hole).lerp(at, 0.35);
+    gate(hole, dir, { s: 2.7 + i * 0.4, life: last ? 1.7 : 0.95 });
     sfx.whoosh(1);
     ring(hole, 4, 'rift', 0.4, false);
     d.pose(i ? 'winded' : 'guard', 400);
@@ -173,7 +217,11 @@ export function* largeDoor(a, d) {
     if (last) {
       uniforms.uDark.value = 0;
       a.face(at);
-      ruin(a, d, at, 176, { frame: a.K.color, size: 3.4, r: 4.4, deep: 0.8 });
+      crater(at.x, at.z, 2.4, 0.4, 1.3, SCORCH.rift);
+      shake(0.6);
+      sfx.boom(0.9);
+      yield* wait(0.3);
+      ruin(a, d, at, 176, { frame: a.K.color, size: 2.4, r: 4.4, deep: 0.8 });
       launch(d, n.x * 6, 9, n.z * 6);
       shots.fall(a, d);
       yield* wait(0.35);
@@ -259,7 +307,7 @@ export function* wrongRoom(a, d) {
   hit(a, d, { dmg: 14, pow: 1, react: ['open'] });
   const rooms = ROOMS.filter(([k]) => k != d.c).slice(0, 3);
   let g = atan2(n.x, n.z);
-  for (const [i, [sky, live]] of rooms.entries()) {
+  for (const [sky, live] of rooms) {
     // open it, throw them in, follow
     const from = c.clone().addScaledVector(n, -0.8),
       to = c.clone().addScaledVector(n, 3.4),
@@ -288,7 +336,17 @@ export function* wrongRoom(a, d) {
     a.pose('dash', 1600);
     yield* tween(0.13, (t) => a.pos.lerpVectors(p2, to, t));
     a.vis(false);
-    // somewhere else entirely
+    // through it, and somewhere else entirely
+    setShot(
+      (p, l, t) => {
+        l.copy(door).addScaledVector(n, 3);
+        p.copy(door).addScaledVector(n, -2.2 + t * 17);
+        return 74;
+      },
+      true,
+      9,
+    );
+    yield* wait(0.12);
     white(0.5, a.K.color);
     setMood(sky, 60);
     sfx.sink();
@@ -296,7 +354,7 @@ export function* wrongRoom(a, d) {
     n = vec3(sin(g), 0, cos(g));
     const out = c.clone().addScaledVector(n, -3.2);
     gate(out.clone().setY(2.1), n, { s: 1.35, life: 0.7 });
-    shots.giant(c, 2.2, 0.4 - i * 0.3);
+    shots.lock(a, d);
     yield* wait(0.12);
     d.vis(true).pose('fly', 900);
     a.vis(true);

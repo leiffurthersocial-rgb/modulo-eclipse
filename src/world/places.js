@@ -494,13 +494,25 @@ export function stands(g) {
         w.set(x, y, z, some(rock, x >> 1, y, z >> 1));
         if (!k) w.box(x, y - 5, z, x, y - 1, z, bay == 0 ? '#6a564a' : some(rock, x >> 1, r, z >> 1));
       }
-      if (hash(i >> 1, r, 5) > 0.42 && i % 2) {
+      if (hash(i >> 2, r, 5) > 0.2 && i % 4 == 1) {
         const R = 53.4 + r * 3,
           x = floor(Math.cos(a) * R),
           z = floor(sin(a) * R),
-          e = hash(i, r) > 0.35;
-        w.box(x, y + 1, z, x, y + 2 + (hash(i, r, 2) > 0.7 ? 1 : 0), z, '#1a1218');
-        w.set(x, y + 3, z, e ? '#ff8a4a' : '#1a1218', e ? 2.6 : 0);
+          e = hash(i, r) > 0.55,
+          tx = -sin(a),
+          tz = Math.cos(a),
+          up = y + 2 + (hash(i, r, 2) > 0.7 ? 1 : 0),
+          coat = ['#1a1218', '#2a1c20', '#241a26'][floor(hash(i, r, 7) * 3)],
+          eye = hash(i, r, 8) > 0.4 ? '#ff8a4a' : '#c8a070';
+        // shoulders, a head, and in some of them a pair of eyes
+        for (let k = -1; k < 2; k++)
+          w.box(floor(x + tx * k), y + 1, floor(z + tz * k), floor(x + tx * k), up, floor(z + tz * k), coat);
+        for (const k of [-0.7, 0.7]) {
+          const X = floor(x + tx * k),
+            Z = floor(z + tz * k);
+          w.box(X, up + 1, Z, X, up + 2, Z, coat);
+          if (e) w.set(X, up + 2, Z, eye, 1.4);
+        }
         // some of them have brought something to wave
         if (hash(i, r, 9) > 0.93)
           w.box(x, y + 4, z, x, y + 8, z, '#4a3428').box(x, y + 7, z, x + 1, y + 8, z + 1, '#a02830');

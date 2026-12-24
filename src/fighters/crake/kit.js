@@ -237,7 +237,7 @@ export const kit = {
       const N = 90,
         c = d.pos.clone().setY(0),
         n = direction(a.pos, d.pos);
-      shots.giant(c, 2.4, 0.35);
+      shots.border(a, d, 7);
       a.pose('castW', 600);
       yield* wait(0.2);
       a.pose('cast', 2200);
@@ -270,7 +270,7 @@ export const kit = {
       a.pose('up1', 500);
       sfx.roar();
       let hits = 0;
-      yield* tween(1.25, (t) => {
+      yield* tween(0.95, (t) => {
         S.forEach((s, i) => {
           const m = mate(i),
             // in five waves, each straight through to the other side
@@ -291,6 +291,12 @@ export const kit = {
           d.pos.copy(c);
         }
       });
+      // they sit down on it first, the way they do
+      shots.under(d, 2.6, 5, a);
+      d.pose('crouch', 700);
+      sfx.rustle(0.6);
+      yield* tween(0.3, (t) => wheel(N, q.copy(c).setY(1.1), 0.5 - 0.1 * t, 1.2, t * 0.3, 1));
+      hit(a, d, { dmg: 6, pow: 0, react: ['guard'], quiet: 1 });
       // everybody takes a corner
       d.air = true;
       d.pose('hang', 300);

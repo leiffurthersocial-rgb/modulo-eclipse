@@ -23,23 +23,6 @@ const ringOf = (v, r, w, c, e) => {
   return v;
 };
 
-/** Draws a line of voxels on whatever is in front of it. */
-const line = (v, pts, z) => {
-  for (let i = 1; i < pts.length; i++) {
-    const [a, b] = [pts[i - 1], pts[i]],
-      n = max(abs(a[0] - b[0]), abs(a[1] - b[1]));
-    for (let k = 0; k <= n; k++)
-      v.set(
-        Math.round(a[0] + ((b[0] - a[0]) * k) / n),
-        Math.round(a[1] + ((b[1] - a[1]) * k) / n),
-        z,
-        STAR,
-        0.8,
-      );
-  }
-  for (const [x, y] of pts) v.set(x, y, z, HOT, 5).set(x, y, z + 1, STAR, 3);
-};
-
 // A coat with nobody in it. Where a head would be, a very small star, and rings to measure it with
 export function build(g, B) {
   const p = B().cb(8, -2, 3, 6, cloth).round(8, -2, 3, 6).cb(10, 1, 2, 7, BRASS2).round(10, 1, 2, 7);
@@ -47,25 +30,13 @@ export function build(g, B) {
   g('pel', p);
 
   const t = B().cb(8, 0, 4, 6, cloth).cb(10, 4, 9, 6, cloth).cb(14, 9, 12, 7, cloth).round(14, 9, 12, 7);
-  line(
-    t,
-    [
-      [-5, 11],
-      [-2, 9],
-      [0, 6],
-      [3, 8],
-      [4, 11],
-    ],
-    4,
-  );
-  line(
-    t,
-    [
-      [0, 6],
-      [-1, 2],
-    ],
-    4,
-  );
+  // one star, four points, right over where a heart would be
+  for (let x = -4; x < 4; x++)
+    for (let y = 2; y < 12; y++) {
+      const X = abs(x + 0.5),
+        Y = abs(y - 6.5);
+      if ((X < 1 && Y < 5) || (Y < 1 && X < 4) || X + Y < 2.4) t.set(x, y, 3, STAR, X + Y < 1.6 ? 4 : 2.4);
+    }
   // a collar that opens like a cup
   for (let y = 11; y < 21; y++) {
     const r = 3.4 + (y - 11) * 0.46;
@@ -74,6 +45,11 @@ export function build(g, B) {
         const q = hypot(x + 0.5, z + 0.5);
         if (q > r || q < r - 1.3) continue;
         const front = z > 0 && abs(x + 0.5) < 2.2 + (y - 11) * 0.5;
+        if (z < 0 && y > 12 && q > r - 1.3) {
+          // black behind it, or it would have nothing to shine against
+          t.set(x, y, z, DEEP);
+          continue;
+        }
         if (front || (y > 17 && hash(floor(Math.atan2(z, x) * 3), 4) > 0.5 + (20 - y) * 0.2)) continue;
         t.set(x, y, z, q > r - 0.7 ? cloth(x, y, z) : DEEP);
       }
@@ -87,17 +63,18 @@ export function build(g, B) {
     for (let y = 1; y < 9; y++)
       for (let z = -4; z < 4; z++) {
         const q = hypot(x + 0.5, y - 4.5, z + 0.5);
-        if (q < 2.7) h.set(x, y, z, q < 1.9 ? HOT : '#ffb088', 2.6);
+        if (q < 2.7) h.set(x, y, z, '#ff8a5c', 0.75);
         else if (
           abs(x + 0.5) + abs(y - 4.5) + abs(z + 0.5) < 5 &&
           [x + 0.5, y - 4.5, z + 0.5].filter((k) => abs(k) < 1).length > 1
         )
-          h.set(x, y, z, STAR, 2.4);
+          h.set(x, y, z, STAR, 1.1);
       }
+  // it looks at you
+  for (const x of [-2, 1]) h.box(x, 4, 2, x, 5, 3, HOT, 7);
   g('hd', h);
   g('orb1', ringOf(B(), 8.6, 2, BRASS, 0.35).set(8, 0, 0, HOT, 5).set(-9, 0, 0, HOT, 3));
-  g('orb2', ringOf(B(), 7, 1, STAR, 1.3));
-  g('orb3', ringOf(B(), 10.4, 1, BRASS2, 0.2).box(9, -1, -1, 10, 0, 0, HOT, 5));
+  g('orb2', ringOf(B(), 7, 1, BRASS2));
 
   g('ua', B().cb(4, -8, 1, 4, cloth).cb(6, -2, 2, 6, cloth).round(6, -2, 2, 6).cb(6, -3, -3, 6, BRASS2));
   // sleeves with the night in them
@@ -105,10 +82,12 @@ export function build(g, B) {
   for (let y = -8; y < -2; y++) {
     const w = 3 + floor((-2 - y) * 0.6);
     f.box(-w, y, -w - 1, w - 1, y, w - 1, (x, Y, z) =>
-      max(abs(x + 0.5), abs(z + 1)) > w - 1.2 ? (Y == -8 ? [STAR, 0.9] : cloth(x, Y, z)) : DEEP,
+      max(abs(x + 0.5), abs(z + 1)) > w - 1.2 ? (Y == -8 && z > 0 ? [STAR, 0.7] : cloth(x, Y, z)) : DEEP,
     );
   }
-  f.cb(2, -11, -8, 3, HOT, 1.2).box(-2, -11, 0, -2, -9, 0, STAR, 1.2).box(1, -11, 0, 1, -9, 0, STAR, 1.2);
+  f.cb(2, -11, -8, 3, '#c87a58', 0.35)
+    .box(-2, -11, 0, -2, -9, 0, '#c87a58', 0.35)
+    .box(1, -11, 0, 1, -9, 0, '#c87a58', 0.35);
   g('fa', f);
   g('th', B().cb(4, -10, 1, 4, NIGHT));
   g('sh', B().cb(4, -10, 0, 4, NIGHT2).cb(4, -11, -9, 6, BRASS2, 0, 1));

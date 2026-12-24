@@ -8,8 +8,7 @@ const CORD = '#8a1c24';
 const INK = '#0d0e12';
 
 // Lacquered plates, laced in rows
-const lames = (x, y, z) =>
-  (y + 60) % 3 == 0 ? ((x + z + 60) % 3 ? INK : CORD) : hash(x, y, z) > 0.8 ? IRON2 : IRON;
+const lames = (x, y, z) => ((y + 60) % 3 == 0 ? INK : hash(x, y, z) > 0.8 ? IRON2 : IRON);
 
 // Armour with nobody in it, walking because the iron remembers how
 export function build(g, B) {
@@ -58,7 +57,7 @@ export function build(g, B) {
       const X = abs(x + 0.5),
         o = hypot(X, (y - 18) * 0.92),
         i = hypot(X, (y - 20.5) * 0.96);
-      if (o < 10.6 && i > 8.3 && y < 26) h.box(x, y, 5, x, y, 5, i < 9.2 ? EDGE : STEEL, i < 9.2 ? 2.2 : 0.1);
+      if (o < 10.6 && i > 8.3 && y < 26) h.box(x, y, 5, x, y, 5, i < 9.2 ? EDGE : STEEL, i < 9.2 ? 1.2 : 0);
     }
   h.box(-2, 8, 5, 1, 11, 6, CORD);
   g('hd', h);
@@ -108,7 +107,7 @@ export function build(g, B) {
     .box(-9, 0, 0, -4, 0, 0, (x) => (x % 2 ? CORD : INK))
     .box(-3, -1, -1, -3, 1, 1, '#8a6a3c');
   for (let x = -2; x < 14; x++)
-    d.box(x, x > 11 ? 0 : -1, 0, x, x > 12 ? 0 : 1, 0, (X, y) => (y < 0 ? EDGE : STEEL), 0.25);
+    d.box(x, x > 11 ? 0 : -1, 0, x, x > 12 ? 0 : 1, 0, (X, y) => (y < 0 ? '#5c626c' : '#3a3e46'));
   g('drum', d);
 
   // the big one

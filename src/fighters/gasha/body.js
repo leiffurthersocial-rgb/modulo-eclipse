@@ -1,8 +1,9 @@
 import { abs, floor, hash, hypot } from '../../core/math.js';
 
 const PALE = '#e6dcc0';
-const BONE = '#cfc19c';
-const OLD = '#a08f6c';
+const BONE = '#8a7c62';
+const OLD = '#5c5040';
+const WORN = '#75684f';
 const EARTH = '#241d18';
 const CLOTH = '#3b2620';
 const IRON = '#3a3c40';
@@ -10,8 +11,10 @@ export const MARROW = '#c8ff78';
 
 export const bony = (x, y, z) => {
   const h = hash(x, y, z);
-  return h > 0.84 ? OLD : h > 0.4 ? BONE : PALE;
+  return h > 0.84 ? OLD : h > 0.45 ? BONE : WORN;
 };
+/** Only his own face is this clean. */
+const his = (x, y, z) => (hash(x, y, z) > 0.8 ? '#cfc19c' : PALE);
 const earth = (x, y, z) => (hash(x, y, z) > 0.8 ? '#342a22' : EARTH);
 
 /** Seven wide, looking along +Z. Somebody is still in there if `e` is above 0. */
@@ -81,11 +84,10 @@ export function build(g, B) {
   // collarbones, and the ones who carry on his shoulders
   t.cb(24, 13, 15, 5, bony, 0, -1).round(24, 13, 15, 5, -1);
   t.cb(20, 14, 16, 8, earth, 0, -2);
-  skull(t, -9, 16, 2, 3.4);
+  skull(t, -9, 16, 2, 0);
   skull(t, -14, 14, -1, 0);
-  skull(t, -10, 21, -2, 0);
   skull(t, 11, 16, 2, 0);
-  skull(t, 15, 14, -1, 3.4);
+  skull(t, 15, 14, -1, 0);
   // their colours, still flying
   t.box(2, 6, -9, 3, 38, -8, (x, y) => (y % 7 ? '#4a3828' : IRON));
   t.box(-6, 33, -9, 11, 34, -8, '#4a3828').box(2, 39, -9, 3, 42, -8, BONE);
@@ -110,7 +112,7 @@ export function build(g, B) {
       for (let z = -5; z < 5; z++) {
         const q = hypot((x + 0.5) / 5, (y - 4.4) / 5.2, (z + 0.5) / 5.2);
         if (q > 1.04 || (y < 2 && z < -1)) continue;
-        h.set(x, y, z, bony(x, y, z));
+        h.set(x, y, z, his(x, y, z));
       }
   h.box(-4, 3, 4, -2, 5, 5, '#0c0a08').box(1, 3, 4, 3, 5, 5, '#0c0a08');
   h.box(-3, 3, 5, -2, 4, 5, MARROW, 8).box(1, 3, 5, 2, 4, 5, MARROW, 8);
@@ -166,7 +168,7 @@ export function build(g, B) {
   const face = ['..####..', '.######.', '.#..#..#', '.#..#..#', '..##.##.', '...###..'];
   g(
     'flag2',
-    flag((x, y) => face[-y]?.[x + 4] == '#' && [MARROW, 1.5]),
+    flag((x, y) => face[-y]?.[x + 4] == '#' && [MARROW, 0.4]),
   );
   g(
     'flag3',

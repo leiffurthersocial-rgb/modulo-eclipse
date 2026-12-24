@@ -208,7 +208,7 @@ export const kit = {
       o.removeFromParent();
       a.pose('open', 2600);
       impact(0.07, a.K.color);
-      blast(hold, 'star', 1.7);
+      blast(hold, 'star', 0.9);
       ring(hold, 5, 'star', 0.5, false);
       ring(c, 6, 'star', 0.6);
       crater(c.x, c.z, 2.8, 0.3, 1.5, SCORCH.star);
@@ -226,20 +226,20 @@ export const kit = {
       const c = clampToArena(d.pos.clone().setY(0), 7),
         q = vec3(c.x, 1.25, c.z),
         // what a camera sees that was left out all night: every star a piece of a circle
-        T = [...Array(66)].map((_, i) => ({
-          k: i % 3,
-          g: rand(6.3),
-          r: rand(-0.28, 0.28),
-          l: rand(0.25, 0.7),
-          w: rand(0.7, 1.4),
+        T = [...Array(80)].map((_, i) => ({
+          k: (i >> 4) % 3,
+          g: (i % 16) * (PI / 8) + (i >> 4) * 0.7,
+          r: ((i >> 4) - 2) * 0.12,
+          l: (PI / 8) * (i % 4 == 3 ? 0.45 : 1.06),
+          w: 0.7,
         })),
         A = vec3(),
         B = vec3(),
         // three rings, each leaning another way
         lean = [
-          [0.25, 0.3],
-          [-0.5, 0.2],
-          [0.15, -0.6],
+          [0.3, 0.34],
+          [0.36, 0.3],
+          [0.26, 0.38],
         ],
         at = (o, k, g, r) => {
           const x = cos(g) * r,
@@ -252,18 +252,20 @@ export const kit = {
       const step = (v) => {
         turn += v * sim.dt;
         T.forEach((s, i) => {
-          const g = s.g + turn * (s.k % 2 ? -1 : 1) * (1 + s.k * 0.2),
-            r = R * (0.62 + s.k * 0.24) + s.r * min(1, R / 3),
+          const g = s.g + turn * (1 + s.k * 0.12),
+            r = R * (0.62 + s.k * 0.24 + s.r),
             // the faster it goes, the longer the trail
-            l = s.l * (0.4 + min(1.4, v * 0.14));
+            l = s.l * min(1, 0.35 + v * 0.09);
           at(A, s.k, g, r);
           at(B, s.k, g + l, r);
           lines.aim(i, A, B, on * s.w * 0.55, A.distanceTo(B) * 1.05);
+          if (!(i % 4)) glow(B, 0.35 * on, 'star', 1);
         });
         lines.count = T.length;
         uniforms.uDark.value = on * 0.45;
       };
-      shots.giant(c, 2.2, 0.4);
+      shots.under(d, 1.9, 5.4, a);
+      q.y = 4.8;
       a.pose('up1', 380);
       sfx.hum(0.9);
       d.pose('guard', 400);
@@ -277,6 +279,8 @@ export const kit = {
         n = 0;
       yield* tween(1.35, (t) => {
         R = 5.6 - smooth(t) * 3.4;
+        // and all of it comes down
+        q.y = 4.8 - 3.55 * smooth(min(1, t * 1.5));
         step(1.4 + t * t * 13);
         if (t > next) {
           next += 0.13;

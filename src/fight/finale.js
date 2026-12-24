@@ -38,12 +38,14 @@ export function* summon(a, name, { pose = 'up', time = 1, sky = 2.6, k = 150, st
 
 /** The finishing hit of an ultimate at p, with everything that belongs to it. */
 export function ruin(a, d, p, dmg, { frame = '#ffffff', flash = 0.5, size = 3, r = 3.7, deep = 0.5 } = {}) {
-  impact(0.12, frame, classOf(a.K).frame);
-  white(flash, a.K.color);
+  // The pale ones would only turn the picture white
+  const k = a.K.pale ? 0.6 : 1;
+  impact(a.K.pale ? 0.07 : 0.12, frame, classOf(a.K).frame);
+  white(flash * k, a.K.color);
   sim.stop = 0.27;
   hit(a, d, { dmg, pow: 3, fin: 1, quiet: 1 });
   if (d.hp <= 0) sim.stop = 0.05;
-  blast(p.clone().setY(max(0.4, p.y)), a.c, size);
+  blast(p.clone().setY(max(0.4, p.y)), a.c, size * k);
   crater(p.x, p.z, r, deep, 1.7, SCORCH[a.c]);
   rubble(p, 90, 10, 12);
   wave(p, 1, 15);

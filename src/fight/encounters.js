@@ -10,13 +10,14 @@ import {
   easeOut,
   floor,
   hash,
+  hypot,
   max,
   min,
-  pick,
   rand,
   random,
   sin,
   smooth,
+  sqrt,
   vec3,
 } from '../core/math.js';
 import { sim, together, tween, wait } from '../core/sim.js';
@@ -37,7 +38,7 @@ import { PARTICLE, burst, puff } from '../fx/particles.js';
 import { spike } from '../fx/spikes.js';
 import { twister } from '../fx/twister.js';
 import { dropWard, raiseWard, strikeWard } from '../fx/ward.js';
-import { scene } from '../render/renderer.js';
+import { camera, scene } from '../render/renderer.js';
 import { impact, screen, shake, white } from '../render/screen.js';
 import { uniforms } from '../render/uniforms.js';
 import { Vox, voxMat } from '../render/voxels.js';
@@ -96,8 +97,8 @@ function* square(f, o, gap) {
 }
 
 /** The blow that settles it. */
-function finish(a, d, { dmg = 62, vel = [11, 8], at } = {}) {
-  impact(0.07, a.K.color, 3);
+function finish(a, d, { dmg = 62, vel = [7, 9], at } = {}) {
+  glow(at || d.chest(), 3, a.c, 0.9, 0.25);
   blast(at || d.chest(), a.c, 1.3);
   ring(d.pos, 5, a.c, 0.5);
   crater(d.pos.x, d.pos.z, 1.9, 0.2, 1.2, SCORCH[a.c]);
@@ -106,6 +107,8 @@ function finish(a, d, { dmg = 62, vel = [11, 8], at } = {}) {
   shake(0.5);
   sfx.boom(0.9);
   hit(a, d, { dmg, pow: 3, fin: 1, vel });
+  if (!sim.over) sim.stop = max(sim.stop, 0.12);
+  shots.fall(a, d);
 }
 
 /** In, one great blow, and done. */
@@ -127,7 +130,7 @@ function* settle(a, d, o) {
   a.pose('sl', 3200);
   slash(a, [0.4, 0], 2.6, d.chest());
   finish(a, d, o);
-  yield* wait(0.45);
+  yield* wait(0.7);
 }
 
 const scenes = {
@@ -272,7 +275,7 @@ const scenes = {
     } else {
       for (let i = 0; i < 5; i++) bolt(T[i], o.at(o.b.hd), { c: f.c, w: 0.1, life: 0.45 });
       finish(f, o, { vel: [4, 12] });
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
     return n;
   },
@@ -286,24 +289,29 @@ const scenes = {
     f.pose('cast', 1500);
     o.pose('cast', 1500);
     sfx.beam(0.8);
+    // a low bank that rises, and never right in front of the lens
     const fog = (k, r) => {
-      for (let i = 0; i < 12 * k; i++) {
+      for (let i = 0; i < 9 * k; i++) {
         const g = rand(PI * 2),
-          q = rand(r);
+          q = r * sqrt(random()),
+          x = m.x + cos(g) * q,
+          z = m.z + sin(g) * q;
+        if (hypot(x - camera.position.x, z - camera.position.z) < 3.4) continue;
         puff(
-          m.x + cos(g) * q,
-          rand(0.2, 2.4),
-          m.z + sin(g) * q,
-          cos(g) * 0.8,
-          rand(0.2, 0.9),
-          sin(g) * 0.8,
-          rand(0.6, 1),
-          rand(0.12, 0.34),
-          pick([PARTICLE.snow, PARTICLE.dust]),
+          x,
+          rand(0.05, 1),
+          z,
+          cos(g) * 0.5,
+          rand(0.3, 1),
+          sin(g) * 0.5,
+          rand(0.7, 1.2),
+          rand(0.06, 0.15),
+          PARTICLE.dust,
           0,
         );
       }
     };
+    const eyes = (q) => glow(q.at(q.b.hd), 1.1, q.c, 1);
     yield* tween(0.8, (t) => {
       beam(beams[0], palm(f), m, 0.12 + t * 0.1, f.c);
       beam(beams[1], palm(o), m, 0.12 + t * 0.1, o.c);
@@ -314,13 +322,19 @@ const scenes = {
     beams[0].visible = beams[1].visible = false;
     sfx.dissolve();
     // in there, two pairs of eyes, and then one
-    yield* tween(0.5, () => fog(2.4, 5.5));
+    yield* tween(0.5, (t) => {
+      uniforms.uDark.value = t * 0.78;
+      fog(2, 5);
+      eyes(f);
+      eyes(o);
+    });
     shots.alone(d);
     a.vis(false);
     d.pose('guard', 260);
     sfx.heart(1);
     yield* tween(0.75, (t) => {
-      fog(1.8, 5);
+      fog(1.4, 5);
+      eyes(d);
       d.yawTo += 5 * sim.dt * (t < 0.5 ? 1 : -1.4);
     });
     const back = d.pos.clone().addScaledVector(beside(n, random() < 0.5 ? 1 : -1), 3);
@@ -331,7 +345,11 @@ const scenes = {
     glow(a.at(a.b.hd), 1.6, a.c, 1, 0.4);
     tag(d, 'Where?');
     fog(2, 4);
-    yield* wait(0.12);
+    yield* tween(0.14, (t) => {
+      eyes(a);
+      uniforms.uDark.value = 0.78 * (1 - t);
+    });
+    uniforms.uDark.value = 0;
     yield* settle(a, d);
   },
 
@@ -406,7 +424,7 @@ const scenes = {
     });
     d.spin = 0;
     finish(a, d, { vel: [8, 5] });
-    yield* wait(0.45);
+    yield* wait(0.7);
   },
 
   /** A line has two ends, and it burns towards both of them. */
@@ -475,7 +493,7 @@ const scenes = {
         thread(w.clone().setY(1.1), P.clone(), 0.05, 0.06, o.c);
       });
       finish(o, f);
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
   },
 
@@ -576,7 +594,7 @@ const scenes = {
       dropWard(G);
       for (const c of C) burst(o.chest(), 12, PARTICLE[c], 9, { size: 0.13, life: 0.7 });
       finish(f, o);
-      yield* wait(0.45);
+      yield* wait(0.7);
     } else {
       // every pane has a limit
       strikeWard(G, n, 1);
@@ -639,7 +657,7 @@ const scenes = {
       o.pose('slam', 2800);
       yield* wait(0.05);
       finish(o, f, { vel: [5, 11] });
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
   },
 
@@ -686,7 +704,7 @@ const scenes = {
         });
       b.removeFromParent();
       finish(o, f, { at: c, vel: [8, 9] });
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
   },
 
@@ -741,7 +759,7 @@ const scenes = {
       yield* tween(0.1, (t) => (f.pos.y = 2.6 * (1 - t)));
       f.air = false;
       finish(o, f, { vel: [4, 9] });
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
   },
 
@@ -803,7 +821,7 @@ const scenes = {
     d.pos.y = 0;
     a.pose('upper', 3200);
     finish(a, d, { vel: [6, 12] });
-    yield* wait(0.45);
+    yield* wait(0.7);
   },
 
   /** Things that are thrown at gravity do not always arrive. */
@@ -939,7 +957,7 @@ const scenes = {
       q.removeFromParent();
       tag(o, 'That one was older');
       finish(o, f);
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
   },
 
@@ -995,7 +1013,7 @@ const scenes = {
     yield* tween(0.22, (t) => d.pos.copy(e).setY(4.2 - 3 * t), easeIn);
     a.pose('upper', 3200);
     finish(a, d, { vel: [8, 11] });
-    yield* wait(0.45);
+    yield* wait(0.7);
   },
 
   /** They settle it up there. */
@@ -1057,7 +1075,7 @@ const scenes = {
     );
     B.forEach((b) => b.removeFromParent());
     finish(a, d);
-    yield* wait(0.45);
+    yield* wait(0.7);
     return n;
   },
 
@@ -1123,7 +1141,7 @@ const scenes = {
     if (a === f) {
       sea.hide();
       finish(f, o, { vel: [12, 6] });
-      yield* wait(0.45);
+      yield* wait(0.7);
     } else {
       // now all of the water is a little bit theirs
       tag(o, 'Now it is mine');
@@ -1147,7 +1165,7 @@ const scenes = {
         burst(P.clone(), 16, PARTICLE[o.c], 8, { size: 0.22, life: 0.8, dir: n.clone().negate() });
       }
       finish(o, f, { vel: [10, 8] });
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
   },
 
@@ -1189,7 +1207,7 @@ const scenes = {
         );
       burst(palm(f), 60, PARTICLE[o.c], 14, { dir: n, size: 0.16, life: 0.5 });
       finish(f, o);
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
   },
 
@@ -1234,7 +1252,7 @@ const scenes = {
       rubble(m, 50, 11, 6);
       burst(m.clone().setY(1.2), 60, PARTICLE.dust, 10, { dir: n, size: 0.26, life: 0.8 });
       finish(f, o, { vel: [13, 7] });
-      yield* wait(0.45);
+      yield* wait(0.7);
     } else {
       o.pose('bear', 900);
       sfx.charge(0.3);
@@ -1247,7 +1265,7 @@ const scenes = {
       rubble(m, 60, 12, 8);
       burst(m.clone().setY(1.2), 60, PARTICLE[o.c], 12, { dir: n.clone().negate(), size: 0.18, life: 0.7 });
       finish(o, f, { vel: [12, 8] });
-      yield* wait(0.45);
+      yield* wait(0.7);
     }
   },
 
@@ -1298,7 +1316,7 @@ const scenes = {
     sfx.bell(1, 120);
     yield* wait(0.12);
     finish(a, d, { vel: [5, 8] });
-    yield* wait(0.45);
+    yield* wait(0.7);
   },
 
   /** The wrong side of the wind. */

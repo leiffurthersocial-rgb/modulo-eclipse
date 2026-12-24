@@ -26,6 +26,7 @@ export default {
     ],
   },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
+  pale: true,
   color: '#d9f2b0',
   light: [0.52, 0.86, 0.26],
   scorch: '#a8d868',
@@ -50,7 +51,7 @@ export default {
     shoulder: 12.5,
     shoulderY: 11,
     hipWidth: 3.6,
-    neck: 16,
+    neck: 19,
     neckZ: 3,
     hand: -12,
     cloth: [

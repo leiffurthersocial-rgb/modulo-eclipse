@@ -35,13 +35,14 @@ export function* longWayRound(a, d) {
   const c = clampToArena(d.pos.clone().setY(0), 3),
     N = 5,
     // No two the same distance away, and none between the camera and the middle
+    turn = 0.94 + 0.75 - PI / 2,
     RAD = [5.4, 7, 6, 6.6, 5],
     RISE = [0.2, 2.4, 1, 3.2, 0.6],
     seat = (i, k = 1) =>
       vec3(
-        c.x + cos((i * PI * 2) / N - 0.94) * RAD[i] * k,
+        c.x + cos((i * PI * 2) / N - turn) * RAD[i] * k,
         0.9 + RISE[i],
-        c.z + sin((i * PI * 2) / N - 0.94) * RAD[i] * k,
+        c.z + sin((i * PI * 2) / N - turn) * RAD[i] * k,
       ),
     M = [...Array(N)].map((_, i) => {
       const o = thing(discGeo, mirrorMat);
@@ -52,10 +53,10 @@ export function* longWayRound(a, d) {
   d.pos.copy(c);
   a.pos.copy(clampToArena(c.clone().addScaledVector(direction(c, a.pos), 7), 10));
   a.face(c);
-  shots.giant(c, 5.5, 0.4);
+  shots.giant(c, 3, 0.4);
   yield* tween(0.8, (t) => {
     M.forEach((o, i) => {
-      o.scale.setScalar(max(0.01, easeOut(clamp(t * 2 - i * 0.2))));
+      o.scale.setScalar(max(0.01, 0.62 * easeOut(clamp(t * 2 - i * 0.2))));
       o.rotation.y += 0.2 * (1 - t);
       o.lookAt(c.x, 1.4, c.z);
       if (random() < 0.05) sfx.chime(620 + i * 90);
@@ -63,8 +64,8 @@ export function* longWayRound(a, d) {
     d.pose('guard', 200);
   });
   // low and from the side, so that it is a road and not a star
-  uniforms.uDark.value = 0.45;
-  shots.giant(c, 3.6, 0.75);
+  uniforms.uDark.value = 0.75;
+  shots.giant(c, 2.4, 0.75);
   // from the sword to the first, to the third, to the fifth...
   a.pose('cast', 700);
   sfx.beam(1.6);
@@ -89,7 +90,7 @@ export function* longWayRound(a, d) {
   });
   // they turn, all of them, and look at the same thing
   d.pose('open', 260);
-  shots.giant(c, 4.5, -0.3);
+  shots.giant(c, 3, 0.6);
   sfx.charge(0.9);
   yield* tween(0.95, (t) => {
     M.forEach((o, i) => {

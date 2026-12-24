@@ -126,7 +126,7 @@ export const kit = {
       o.rotation.order = 'YXZ';
       sfx.tick(0.6);
       sfx.charge(0.3);
-      shots.sky(a, d);
+      shots.swung(a, d);
       const g = atan2(d.pos.x - a.pos.x, d.pos.z - a.pos.z) - PI * 0.9;
       let q = 0,
         k = 0,

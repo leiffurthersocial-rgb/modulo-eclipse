@@ -23,6 +23,7 @@ export default {
     ],
   },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
+  pale: true,
   color: '#f3c9ff',
   light: [0.9, 0.52, 1],
   scorch: '#e0b0ff',

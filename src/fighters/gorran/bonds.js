@@ -97,7 +97,7 @@ export function* solitary(a, d) {
     o.position.x = c.x;
   }
   // through the bars, from every side
-  shots.giant(vec3(1, 1, 0), 2.4, 0.5);
+  shots.border(a, d, 7);
   a.pose('up', 700);
   for (let i = 0; i < 6; i++) {
     const g = i * 2.4,
@@ -109,7 +109,7 @@ export function* solitary(a, d) {
     burst(d.chest(), 10, PARTICLE.chain, 6, { size: 0.12, life: 0.5 });
     hit(a, d, { dmg: 11, pow: i % 2, react: ['hit', 'hit2', 'gut'], stop: 0.03 });
     d.pos.copy(c);
-    yield* wait(0.06);
+    yield* tween(0.06, () => glow(d.chest(), 1.5, 'chain', 0.6));
   }
   // he takes hold of the ring on top, and turns
   yield* wait(0.2);

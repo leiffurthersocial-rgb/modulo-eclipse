@@ -212,7 +212,7 @@ export const kit = {
       const c = d.pos.clone().setY(0),
         C = [...Array(7)].map((_, i) => {
           const g = (i / 7) * PI * 2;
-          return candle(vec3(c.x + cos(g) * 2.1, 9, c.z + sin(g) * 2.1), 1.5);
+          return candle(vec3(c.x + cos(g) * 2.1, 9, c.z + sin(g) * 2.1), 2.3);
         });
       sfx.whoosh(0.6);
       yield* tween(0.4, (t) =>
@@ -225,7 +225,7 @@ export const kit = {
       );
       C.forEach((o) => (o.position.y = 0));
       sfx.thud(0.7);
-      shots.above(a, d);
+      shots.figure(a, d);
       d.pose('guard', 400);
       a.pose('taunt', 300);
       // one, two
@@ -236,7 +236,8 @@ export const kit = {
         a.face(o.position);
         a.pose(i % 2 ? 'castW' : 'cast', 1100);
         sfx.tick(1);
-        blast(o.position.clone().setY(0.5), 'death', 0.5);
+        burst(o.position.clone().setY(1), 10, PARTICLE.dust, 1.2, { size: 0.12, life: 1, grav: 2 });
+        uniforms.uDark.value = 0.1 * (i + 1);
         crater(o.position.x, o.position.z, 0.8, 0.1, 1, SCORCH.death);
         d.face(o.position);
         hit(a, d, { dmg: 7, pow: 0, react: ['hit', 'hit2', 'gut'] });
@@ -248,6 +249,7 @@ export const kit = {
       a.pose('up1', 500);
       shots.lock(a, d);
       sim.slowTo = 0.5;
+      uniforms.uDark.value = 0;
       yield* tween(0.2, (t) => l.burn(1.4 + t * 3));
       sim.slowTo = 1;
       a.pose('slam', 1800);

@@ -138,7 +138,7 @@ export const kit = {
         o.scale.setScalar(rand(0.5, 1.2));
         return o;
       });
-      shots.wide(a, d);
+      shots.swung(a, d);
       sfx.drone();
       run(conduct(a, 1.45, ['cast2', 'castW', 'up'], 0.36));
       let q = 0;
@@ -170,6 +170,7 @@ export const kit = {
       const t = pillars
         .filter((p) => p.up)
         .sort((x, y) => hypot(x.x - d.pos.x, x.z - d.pos.z) - hypot(y.x - d.pos.x, y.z - d.pos.z))[0];
+      shots.fall(a, d);
       hit(a, d, { dmg: 60, pow: 3, fin: 1, vel: [14, 5] });
       if (t) {
         const m = direction(d.pos, t);

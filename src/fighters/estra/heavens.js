@@ -1,3 +1,4 @@
+import { portrait, setShot } from '../../camera/director.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import {
@@ -183,7 +184,20 @@ export function* hunterLetsGo(a, d) {
       );
       o.removeFromParent();
     };
-  // two to find the range
+  // two to find the range, seen from where they land
+  const B = d.pos.clone().sub(O).setY(0).normalize();
+  setShot(
+    (p, l) => {
+      p.copy(d.pos).addScaledVector(B, 3.7 * portrait());
+      p.x += 1.1;
+      p.y = 0.75;
+      l.copy(P[6]).lerp(d.pos, 0.62).y = 3.7;
+      return 66;
+    },
+    true,
+    8,
+    [d],
+  );
   for (let i = 0; i < 2; i++) {
     a.pose('castW', 500);
     yield* tween(0.24, string, smooth);
@@ -199,7 +213,7 @@ export function* hunterLetsGo(a, d) {
   d.pose('winded', 300);
   // and one because he means it
   sfx.charge(1);
-  shots.giant(vec3(), 7, -0.1);
+  shots.giant(vec3(), 5.8, -0.1);
   a.pose('up1', 260);
   yield* tween(
     0.95,

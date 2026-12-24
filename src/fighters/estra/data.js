@@ -32,6 +32,7 @@ export default {
     ],
   },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
+  pale: true,
   color: '#ffb99a',
   light: [1, 0.4, 0.22],
   scorch: '#ff9a70',
@@ -63,7 +64,6 @@ export default {
     turning: [
       { on: 'hd', at: [0, 5, 0], part: 'orb1', axis: 'y', rate: 0.9 },
       { on: 'hd', at: [0, 5, 0], part: 'orb2', axis: 'x', rate: 0.6 },
-      { on: 'hd', at: [0, 5, 0], part: 'orb3', axis: 'z', rate: -1.3, tilt: [1.1, 0.5, 0] },
     ],
   },
   rough: 0.55,
