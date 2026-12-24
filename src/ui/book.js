@@ -2,6 +2,9 @@ import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { sim } from '../core/sim.js';
 import { CLASSES, classOf } from '../fight/classes.js';
+import { TOLD, encounterOf } from '../fight/meetings.js';
+import { mixOf } from '../fight/mix.js';
+import { reactionName } from '../fight/pairs.js';
 import { career } from '../fight/rivals.js';
 import { sel, start } from '../fight/match.js';
 import { left } from '../fight/bout.js';
@@ -101,13 +104,15 @@ const cubes = (n) => {
 const badge = (K) => el('span', { className: 'badge', innerHTML: glyph(K.id) });
 
 /** Closes the book and shows the move in a real fight. */
-function watch(K, list, i) {
+function watch(K, list, i, foe) {
   close();
   setPaused(false);
   let side = sel.indexOf(K.id);
-  if (side < 0 || !left) {
+  if (side < 0 || !left || (foe && sel[1 - side] !== foe)) {
     side = Math.max(0, side);
     sel[side] = K.id;
+    if (foe) sel[1 - side] = foe;
+    else if (sel[0] === sel[1]) sel[1 - side] = all.find((o) => o !== K).id;
     start();
   }
   sim.force = { side, list, i };
@@ -121,6 +126,39 @@ const moves = (K, list, rows) =>
       const b = el('button', { type: 'button', textContent: 'Watch', onclick: () => watch(K, list, i) });
       b.setAttribute('aria-label', 'Watch ' + name);
       return el('li', {}, el('div', {}, el('b', { textContent: name }), el('p', { textContent: text })), b);
+    }),
+  );
+/** Everybody this one shares a scene with, and what their hits do to each other. */
+const meetings = (K) =>
+  el(
+    'ul',
+    {},
+    ...all.flatMap((O) => {
+      const e = O !== K && encounterOf(K.id, O.id);
+      if (!e) return [];
+      const small = [
+          [K, mixOf(K.id, O.id)],
+          [O, mixOf(O.id, K.id)],
+        ].filter(([, m]) => m),
+        name = reactionName(K.id, O.id),
+        b = el('button', {
+          type: 'button',
+          textContent: 'Watch',
+          onclick: () => watch(K, 'exchanges', 'encounter', O.id),
+        });
+      b.setAttribute('aria-label', `Watch ${K.name} and ${O.name}: ${name}`);
+      return el(
+        'li',
+        {},
+        el(
+          'div',
+          {},
+          el('b', { textContent: `${O.name}: ${name}` }),
+          el('p', { textContent: TOLD[e.k] }),
+          ...small.map(([Q, m]) => el('p', { textContent: `When ${Q.name} hits: ${m.say}` })),
+        ),
+        b,
+      );
     }),
   );
 const facts = (rows) =>
@@ -214,6 +252,7 @@ function turn(K, go) {
           K.arts.map((o) => [o.name, SHAPES[o.shape]]),
         ),
       ),
+      part('Only with some', meetings(K)),
       part(`What ${K.element.toLowerCase()} does`, facts(trace(K.touch))),
       part(
         `As a ${C.name.toLowerCase()}`,

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ROSTER } from '../src/fighters/roster.js';
-import { WHO, encounterOf } from '../src/fight/meetings.js';
+import { TOLD, WHO, encounterOf } from '../src/fight/meetings.js';
 
 const ids = Object.keys(ROSTER);
 
 describe('scenes for two certain powers', () => {
   it('only names powers that exist', () => {
+    for (const [name] of WHO) expect(TOLD[name], name).toBeTruthy();
     for (const [name, first, second] of WHO)
       for (const c of [...first, ...second]) expect(ids, `${name}: ${c}`).toContain(c);
   });

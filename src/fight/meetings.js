@@ -39,3 +39,28 @@ export function encounterOf(a, b) {
   }
   return null;
 }
+
+/** What happens in each of them, for the character overview. */
+export const TOLD = {
+  freeze:
+    'A wave rolls in and freezes on the spot. Somebody uses it as a ramp, or breaks it from the inside.',
+  conduct: 'Lightning runs along everything they have spread on the floor, towards both of them.',
+  steam: 'Hot meets cold, and nobody can see anything. One of them does not need to.',
+  firestorm: 'The wind makes a column, a spark sets it alight, and it belongs to whoever is stronger.',
+  fuse: 'What was meant to hold somebody burns like a fuse, or is swung round as a whip of fire.',
+  shadow: 'The brighter the light, the darker the one place behind it.',
+  prism: 'A beam goes into a pane and comes out as seven, or goes straight through it.',
+  through: 'Every blow goes through somebody who is not there, until they have to touch something.',
+  fetch: 'A bone is thrown, and caught between the teeth. It is still part of somebody.',
+  severed: 'One snip, and everything that hung by a thread comes down.',
+  tug: 'Both hold one end, and both pull.',
+  orbit: 'Whatever is thrown goes into orbit first, and then in whichever direction somebody decides.',
+  held: 'Everything stops a hand away from its target. One of them walks round to have a look.',
+  doors: 'Five doors in two seconds, and the last one opens in the wrong place.',
+  flocks: 'They settle it above their heads, one bird at a time.',
+  washed: 'A flood takes the wall down with it, or carries what was in the wall.',
+  drunk: 'One of them drinks from the other, and it does not taste right.',
+  stuck: 'The blade goes into the stone without trouble. Getting it out is another matter.',
+  colleagues: 'They know each other. A bow, a light between them, one cut.',
+  downwind: 'A cloud is blown back to where it came from.',
+};
