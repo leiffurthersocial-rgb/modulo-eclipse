@@ -109,7 +109,7 @@ export const CLASSES = {
     answer: 'gone',
     what: 'A dodge often ends behind you',
     tough: 0.86,
-    deal: 1.29,
+    deal: 1.31,
     ambush: 1.8,
     play: 'ambush',
     gait: {

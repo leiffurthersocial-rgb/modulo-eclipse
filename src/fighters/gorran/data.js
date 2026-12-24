@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 1.95,
   speed: 0.96,
-  power: 1.12,
+  power: 1.08,
   mass: 1.25,
   heavy: true,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
