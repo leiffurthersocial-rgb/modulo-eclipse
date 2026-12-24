@@ -1,13 +1,13 @@
 import { $ } from '../core/dom.js';
 import { ROSTER } from '../fighters/roster.js';
-import { atan2, clamp, exp, hypot } from '../core/math.js';
+import { clamp, exp, hypot } from '../core/math.js';
 import { cam } from '../camera/director.js';
-import { camera, canvas } from '../render/renderer.js';
+import { canvas } from '../render/renderer.js';
 import { classOf } from '../fight/classes.js';
 import { score, sel, start } from '../fight/match.js';
 import { setSound } from '../audio/synth.js';
 import { settings } from '../core/settings.js';
-import { choosePlace, setPaused, setSpeed } from './panel.js';
+import { choosePlace, chooseView, setPaused, setSpeed } from './panel.js';
 import { tally } from './hud.js';
 import { glyph } from './glyph.js';
 
@@ -18,7 +18,7 @@ const who = (k) => `${ROSTER[k].name}, ${ROSTER[k].element}, ${classOf(ROSTER[k]
   p.innerHTML = Object.keys(ROSTER)
     .map(
       (k) =>
-        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${who(k)}" title="${who(k)}. ${ROSTER[k].story}">${glyph(k)}</button>`,
+        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${who(k)}" title="${who(k)}">${glyph(k)}</button>`,
     )
     .join('');
   p.onclick = (e) => {
@@ -101,12 +101,7 @@ toggle('#snd', (v) => {
 
 toggle('#rot', (v) => (settings.rotate = v));
 
-toggle('#cam', (v) => {
-  cam.free = v;
-  const d = camera.position.clone().sub(cam.l);
-  cam.az = atan2(d.x, d.z);
-  cam.dist = clamp(d.length(), 5, 16);
-});
+toggle('#cam', (v) => chooseView(v ? 'free' : 'auto'));
 
 toggle('#slo', (v) => setSpeed(v ? 0.35 : 1));
 toggle('#calm', (v) => {

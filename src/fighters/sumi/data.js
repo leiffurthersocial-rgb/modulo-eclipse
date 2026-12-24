@@ -6,6 +6,22 @@ export default {
   element: 'Ink',
   // Who they are. Every move should follow from it
   story: 'A portrait that turned out better than the painter.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Paper Tiger', 'Paints a tiger that leaps, bites and shakes them. It was only ever paint.'],
+      ['Crossed Out', 'Strokes hang in the air where the brush went, and then they cut.'],
+      ['Still Wet', 'Throws a puddle of ink that makes them slip, holds their legs and skates through.'],
+    ],
+    ultimates: [
+      ['The Blank Page', 'The world turns to paper. Sumi paints strokes and creatures on it, and signs it.'],
+      [
+        'One Breath, One Circle',
+        'A giant brush draws one circle round them, tightens it and puts the dot in the middle.',
+      ],
+      ['Read It to the End', 'They stand in a giant book. The lines get up and attack, then it falls shut.'],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#cbb48c',
   light: [0.8, 0.7, 0.52],

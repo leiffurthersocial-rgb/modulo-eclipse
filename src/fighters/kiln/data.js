@@ -6,6 +6,25 @@ export default {
   element: 'Fire',
   // Who they are. Every move should follow from it
   story: 'A forge that nobody put out. One day it got up.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Falling Forge', 'Jumps out of sight and comes down on them like a meteor.'],
+      ['Vein of the World', 'Splits the floor. The crack runs to them and erupts under their feet.'],
+      ['Bellows', 'One long breath in, and an even longer one of fire out.'],
+    ],
+    ultimates: [
+      ['First Kiln Dragon', 'A dragon of magma climbs out of a crater, coils round the arena and dives.'],
+      [
+        'Caldera',
+        'The arena swells into a volcano with them on top. It goes off, and Kiln puts the lid back on.',
+      ],
+      [
+        'Hit It Until It Listens',
+        'Puts them on an anvil as wide as a room. Three blows, each hotter than the last.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff8a3c',
   light: [1, 0.36, 0.07],

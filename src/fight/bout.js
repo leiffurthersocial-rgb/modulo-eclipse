@@ -70,7 +70,7 @@ export function* bout(ka, kb) {
   splitSky(null);
   attractor.on = 0;
   screen.hole = null;
-  Object.assign(sim, { slowTo: 1, slow: 1, stop: 0, world: 1 });
+  Object.assign(sim, { over: false, slowTo: 1, slow: 1, stop: 0, world: 1 });
   Object.assign(screen, { split: 0, dof: 0, impact: 0, sat: 1, shatter: 0, mirror: 0 });
   Object.assign(night, { t: 0, seen: false });
   uniforms.uMoon.value = 0;
@@ -243,38 +243,29 @@ function* finish(w) {
   sim.tame = false;
   run(dawn(w, l, 2.2));
   cine(true);
-  sim.slowTo = 0.16;
+  sim.slowTo = 1;
   impact(0.12, w.K.color);
   shots.ko(l);
   music(0.2);
   sfx.boom(1);
-  yield* wait(0.35);
-  sim.slowTo = 0.6;
+  yield* wait(0.12);
   // They fade in whatever position the last blow left them, once they have come down
   if (l.pos.y > 0.05 && !l.free) {
     l.free = l.air = true;
     l.v.set(0, 0, 0);
   }
-  // Weightless for a moment, then down at full speed
-  let hung = 0;
   const flew = l.free;
-  yield* waitUntil(() => {
-    if ((hung += sim.dt) > 0.22) sim.slowTo = 1;
-    return !l.free;
-  }, 3);
+  yield* waitUntil(() => !l.free, 3);
   if (flew) {
-    sim.slowTo = 0.3;
     wave(l.pos, 0.45);
     burst(l.pos.clone().setY(0.1), 40, PARTICLE.dust, 5, { size: 0.3, life: 1.3, grav: -1 });
     sfx.thud(1.3);
     shake(0.5);
-    yield* wait(0.07);
   }
   l.fallen = true;
   l.free = l.air = false;
   l.pos.y = 0;
-  yield* wait(0.35);
-  sim.slowTo = 1;
+  yield* wait(0.45);
   l.m.u.uDisC.value.setRGB(...LIGHT[w.c]);
   sfx.dissolve();
   yield* tween(1.5, (t) => {

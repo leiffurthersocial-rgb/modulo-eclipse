@@ -57,6 +57,9 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 - **Rivals.** `rivals.js` keeps who beat whom in the browser's storage and hands each new `Brain` half of its old habits.
 - **Stagger.** Hits fill `f.stun`; at 100 the next exchange is an execution. A kit's `execution(a, d, last)` is its own; `last({ vel })` is the only blow in it that may end the bout. Executions are not finishers: `sim.tame` tones down their last hit.
 - **Interface.** Bars are rows of cubes (`Cubes` in `ui/hud.js`), corners are square, shadows are hard and animations use `steps()`. Keep new parts in that style.
+- **Character overview.** `ui/book.js` is the page, `ui/stage.js` puts a live `Fighter` on a stone high above the arena, in the same scene, while the fight is paused; `dismiss()` puts everything back. Names and texts are `about` in `data.js`, in the order of the kit's lists.
+- **Fixed cameras.** `settings.view` picks one of `VIEWS` in `camera/views.js`; 'auto' is the director, who goes on cutting behind the scenes. With `settings.film` entrances and set pieces are still the director's.
+- **The end of a bout.** `sim.over` is set by the blow that takes someone to zero and switches off all slow motion until the next bout. The owner does not want slow motion on a kill.
 - **Cameras.** Ordinary cuts go through `chooseShot`, which scores candidates for framing and blocked views. Pass the fighters who must stay visible as `keep`.
 - **Body axes.** A fighter faces +Z, so their right side is -X. Pose angles are degrees; for arms and legs a negative swing goes forward.
 

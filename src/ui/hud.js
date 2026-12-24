@@ -38,9 +38,7 @@ export function callName(f) {
   callEl.textContent = '';
   const s = document.createElement('small');
   s.textContent = `${f.K.element} · ${classOf(f.K).name}`;
-  const story = document.createElement('p');
-  story.textContent = f.K.story;
-  callEl.append(s, f.K.name, story);
+  callEl.append(s, f.K.name);
   callEl.style.setProperty('--c', f.K.color);
   void callEl.offsetWidth;
   show('on');

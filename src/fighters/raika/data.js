@@ -6,6 +6,31 @@ export default {
   element: 'Lightning',
   // Who they are. Every move should follow from it
   story: 'The dog that guarded the sky. It slipped its lead.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Stormwalk', 'Calls lightning down six times, each strike closer. The last one lands on top of them.'],
+      [
+        'Six Cuts of Rain',
+        'Becomes a bolt and passes through them six times, then finishes with a seventh cut.',
+      ],
+      ['The Old Kennel', 'Bars of lightning close in from all sides. Then a bolt comes down in the middle.'],
+    ],
+    ultimates: [
+      [
+        'Eight Drums Break Heaven',
+        'Rises into a storm, hammers the floor with lightning and throws a spear made of it.',
+      ],
+      [
+        'The Sky Lets Go of Its Dog',
+        'A wolf of pure lightning runs down out of the clouds, takes them by the middle and shakes.',
+      ],
+      [
+        'Everywhere I Have Been',
+        'Draws a net of lightning by running. Then every line is pulled tight at once.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#86dcff',
   light: [0.3, 0.68, 1],

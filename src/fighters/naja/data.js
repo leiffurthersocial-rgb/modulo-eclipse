@@ -6,6 +6,19 @@ export default {
   element: 'Poison',
   // Who they are. Every move should follow from it
   story: 'A hundred went into the jar. One came out.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Three Bites', 'Three quick bites that each stay in. The poison does the rest without her.'],
+      ['Breathe In', 'Three of her in the fog, and none of them real. The fourth is right behind them.'],
+      ['Spitting Cobra', 'A giant cobra leans over her shoulder and spits until no dry floor is left.'],
+    ],
+    ultimates: [
+      ['The Jar', 'Closes the arena in a glass jar and fills it with poison. She swims in it, they do not.'],
+      ['Eight Heads, One Hunger', 'Eight snakes come out of the floor, bite in turn, and then all at once.'],
+      ['What Lives Under the Floor', 'A giant centipede surfaces, winds itself round them and looks down.'],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff6fd8',
   light: [1, 0.13, 0.62],

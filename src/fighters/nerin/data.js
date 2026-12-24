@@ -6,6 +6,25 @@ export default {
   element: 'Water',
   // Who they are. Every move should follow from it
   story: 'The sea took a sailor, and sent back the armour.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Undertow', 'A whirlpool in the floor pulls them under and a column of water throws them out.'],
+      ['Thin as a Coin', 'A jet of water that cuts stone, three passes. The first two can be ducked.'],
+      ['Three Puddles', 'Sinks into one puddle and jumps out of another, five times in a row.'],
+    ],
+    ultimates: [
+      ['High Tide, No Shore', 'A wave as high as the sky stands up, and Nerin rides it in.'],
+      [
+        'Something Older Than the Sea',
+        'The floor turns to water. A whale circles once and comes up, mouth first.',
+      ],
+      [
+        'Everything Runs Down',
+        'Pulls the plug. They go round the drain, closer every time, and it all comes back up.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#5b8cff',
   light: [0.08, 0.3, 1],

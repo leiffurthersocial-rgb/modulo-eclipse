@@ -36,6 +36,7 @@ import { stepQuads } from './fx/decals.js';
 import { stepSpikes } from './fx/spikes.js';
 // Adds the sky, the eclipse and the sea of clouds to the scene
 import './world/sky.js';
+import { look, presenting, stepStage } from './ui/stage.js';
 import { tickIdle } from './ui/controls.js';
 import { stepPanel } from './ui/panel.js';
 import { unbind } from './fight/unbound.js';
@@ -47,7 +48,9 @@ let frames = 0;
 function tick(real) {
   real = min(real, 0.05);
   sim.real += real;
-  sim.slow = lerp(sim.slow, sim.slowTo, 1 - exp(-22 * real));
+  // Once it is decided nothing is drawn out any more, whatever the move had planned
+  if (sim.over) sim.slow = 1;
+  else sim.slow = lerp(sim.slow, sim.slowTo, 1 - exp(-22 * real));
   let dt = real * sim.slow * sim.speed;
   if (!settings.hitStop) sim.stop = 0;
   if (sim.stop > 0) {
@@ -152,12 +155,14 @@ function frame(t) {
   const real = (t - prev) / 1000;
   prev = t;
   if (real > 1) return;
-  if (!settings.paused) tick(real);
+  const show = presenting();
+  if (show) stepStage(real);
+  else if (!settings.paused) tick(real);
   else if (settings.step > 0) {
     settings.step--;
     tick(1 / 60);
   } else if (cam.free) stepCam(real, 0);
-  draw(cam.l);
+  draw(show ? look : cam.l);
   tickIdle(real);
   stepPanel(real);
   // Trade resolution for smoothness on slower machines
@@ -198,6 +203,7 @@ if (flags.has('debug') || flags.has('manual'))
     tick,
     draw,
     cam,
+    camera,
     sim,
     screen,
     uniforms,

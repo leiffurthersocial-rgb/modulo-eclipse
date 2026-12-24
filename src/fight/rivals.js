@@ -31,6 +31,18 @@ export const history = (a, b) => ({
   owed: a !== b && !!wins[b + '>' + a]?.last,
 });
 
+/** Everything `a` has fought here: [won, all]. */
+export const career = (a) => {
+  let won = 0,
+    all = 0;
+  for (const k in wins) {
+    const [w, l] = k.split('>');
+    if (w === a) won += wins[k].n;
+    if (w === a || l === a) all += wins[k].n;
+  }
+  return [won, all];
+};
+
 export const forget = () => (wins = {});
 
 /** Half of what was learned last time is still there, the rest has to be seen again. */

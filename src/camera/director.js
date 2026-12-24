@@ -24,6 +24,7 @@ import { screen } from '../render/screen.js';
 import { shots } from './shots.js';
 import { sim } from '../core/sim.js';
 import { swell } from '../world/floor.js';
+import { fixedView } from './views.js';
 
 export const cam = {
   p: vec3(0, 3, 11),
@@ -206,6 +207,7 @@ export function stepCam(dt, sdt) {
   const c = cam;
   c.t += sdt;
   let k = 1 - exp(-c.k * dt);
+  const own = c.free ? null : fixedView(c.wp, c.wl, dt);
   if (c.free) {
     const m = left && right ? midpoint(left, right) : vec3();
     c.wl.set(m.x * 0.6, 1.3 + m.y * 0.6, m.z * 0.6);
@@ -217,7 +219,13 @@ export function stepCam(dt, sdt) {
     );
     c.wf = 42;
     k = 1 - exp(-9 * dt);
+  } else if (own.fov) {
+    c.wf = own.fov * min(1.3, portrait() ** 0.4);
+    k = 1 - exp(-7 * dt);
+    // The director goes on cutting behind the scenes
+    c.cut = own.turned;
   } else if (c.fn) c.wf = (c.fn(c.wp, c.wl, c.t) || 42) * min(1.45, portrait() ** 0.6);
+  if (own?.turned) c.cut = true;
   if (c.cut) {
     c.p.copy(c.wp);
     c.l.copy(c.wl);
@@ -234,7 +242,12 @@ export function stepCam(dt, sdt) {
     c.p.z *= 12.4 / r;
   }
   // widen the lens until everyone who matters is in frame; re-cut if the view gets blocked
-  const G = c.free ? [] : c.keep.filter((f) => f.root.visible && (f === left || f === right));
+  const G =
+    c.free || (own.fov && settings.view != 'side')
+      ? []
+      : own.fov
+        ? [left, right]
+        : c.keep.filter((f) => f.root.visible && (f === left || f === right));
   const w = G.length
     ? min(camera.aspect < 0.8 ? 86 : 76, (Math.atan(neededLens(c.p, c.l, G)) * 360) / PI)
     : 0;
@@ -243,7 +256,7 @@ export function stepCam(dt, sdt) {
       ? lerp(c.nf || 0, w, c.cutNow ? 1 : 1 - exp(-14 * dt))
       : lerp(c.nf || 0, w, 1 - exp(-2 * dt));
   c.cutNow = 0;
-  if (c.auto && !c.free && G.length == 2) {
+  if (c.auto && !c.free && !own.fov && G.length == 2) {
     c.bad = blocked(c.p, G) > 0 ? c.bad + sdt : max(0, c.bad - sdt * 2);
     if (c.bad > 0.35 && c.t > 0.7) {
       c.bad = 0;

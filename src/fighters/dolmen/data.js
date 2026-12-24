@@ -6,6 +6,22 @@ export default {
   element: 'Earth',
   // Who they are. Every move should follow from it
   story: 'A grave that would like some peace and quiet.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Fault Line', 'Tears the floor open under them and closes it once they have fallen back in.'],
+      ['Pocket Mountain', 'Throws a boulder. While they are busy holding it, Dolmen punches through it.'],
+      ['Room for One', 'Raises walls round them, knocks, and drops the roof.'],
+    ],
+    ultimates: [
+      ['Old Stones', 'Eight standing stones close a circle and fall on each other like dominoes.'],
+      [
+        'The Floor Is Mine',
+        'Lifts the piece of floor they stand on into the sky and comes through it from below.',
+      ],
+      ['The Hill Has Hands', 'Two hands as big as houses come out of the ground and have a look at them.'],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#6fcf4e',
   light: [0.15, 0.56, 0.09],

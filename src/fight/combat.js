@@ -117,6 +117,11 @@ export function hit(a, d, o = {}) {
   const kc = TINT[c];
   d.m.u.uFlash.value.setRGB(...kc).multiplyScalar(0.45 + pow * 0.35);
   sim.stop = max(sim.stop, stop ?? [0.05, 0.09, 0.15, 0.24][min(3, pow | 0)] * a.mass ** 0.6);
+  // The last blow does not hold anything up
+  if (d.hp <= 0) {
+    sim.over = true;
+    sim.stop = min(sim.stop, 0.05);
+  }
   d.shakeT = 0.13 + pow * 0.05;
   shake(0.16 + pow * 0.17);
   screen.kick = max(screen.kick, pow * 0.35);

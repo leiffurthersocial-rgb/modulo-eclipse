@@ -6,6 +6,25 @@ export default {
   element: 'Silk',
   // Who they are. Every move should follow from it
   story: 'Came to mend the curtains. Never left the ceiling.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Needlework', 'Drops from above, stabs nine times with whatever arm is free, and ties it off.'],
+      ["Cat's Cradle", 'Catches them in a web that changes shape, and is in the way every time.'],
+      ['Running Stitch', 'Sews straight through them, in on one side and out on the other. Then pulls.'],
+    ],
+    ultimates: [
+      [
+        'The Long Seam',
+        'Stitches right across the arena floor, then pulls the thread and the room together.',
+      ],
+      ['The Sewing Room', 'Wraps them in a cocoon and puts needles in it. They were never the one to hatch.'],
+      [
+        'The Rest of Her',
+        'Eight giant legs come down out of the sky, and then a face, to see what it caught.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff7ea8',
   light: [1, 0.16, 0.36],

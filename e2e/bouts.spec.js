@@ -305,6 +305,62 @@ test('the page runs on its own and every control works', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('the overview shows everybody in 3D and starts their moves', async ({ page }) => {
+  const errors = await open(page, '?debug');
+  await brisk(page);
+  const up = () => page.evaluate(() => window.eclipse.scene.children.filter((o) => o.position.y > 60).length);
+  await page.locator('#set').click({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Characters' }).click({ timeout: 30_000 });
+  const book = page.locator('#book');
+  await expect(book).toBeVisible();
+  const before = await up();
+  const k = await page.evaluate(() => Object.keys(window.eclipse.ROSTER ?? {}).length);
+  await expect(book.locator('[data-k]')).toHaveCount(k || 20);
+  for (const id of ['chain', 'grav', 'silk']) {
+    await book.locator(`[data-k=${id}]`).click({ timeout: 30_000 });
+    await expect(book.locator('article h2')).toBeVisible();
+    await page.waitForTimeout(700);
+    // One at a time, and nobody is left behind
+    expect(await up()).toBe(before);
+  }
+  await page.keyboard.press('Escape');
+  await expect(book).toBeHidden();
+  expect(await page.evaluate(() => window.eclipse.settings.paused)).toBe(false);
+  expect(await up()).toBe(0);
+  await page.locator('#set').click({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Characters' }).click({ timeout: 30_000 });
+  await book.locator('[data-k=chain]').click({ timeout: 30_000 });
+  await book.getByRole('button', { name: 'Watch He Was the Lock' }).click({ timeout: 30_000 });
+  await expect(book).toBeHidden();
+  expect(await page.evaluate(() => window.eclipse.sel.includes('chain'))).toBe(true);
+  expect(await page.evaluate(() => window.eclipse.sim.force)).toMatchObject({ list: 'ultimates', i: 2 });
+  expect(errors).toEqual([]);
+});
+
+test('every camera keeps the fight in view', async ({ page }) => {
+  const errors = await open(page);
+  const lost = await page.evaluate(() => {
+    const { tick, settings, camera, cam } = window.eclipse,
+      out = {};
+    settings.film = false;
+    for (let i = 0; i < 400; i++) tick(0.02);
+    for (const v of ['side', 'wide', 'top', 'left', 'right', 'auto']) {
+      settings.view = v;
+      let n = 0;
+      for (let i = 0; i < 250; i++) {
+        tick(0.02);
+        camera.updateMatrixWorld();
+        const p = cam.l.clone().project(camera);
+        if (!(Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1)) n++;
+      }
+      out[v] = n;
+    }
+    return out;
+  });
+  for (const v in lost) expect(lost[v], v).toBeLessThan(5);
+  expect(errors).toEqual([]);
+});
+
 test('an arena can be chosen, and the menu hidden', async ({ page }) => {
   const errors = await open(page);
   for (const [k, name] of [

@@ -7,6 +7,9 @@ export const settings = {
   quality: 2,
   scale: min(devicePixelRatio || 1, 1.75),
   rotate: true,
+  // Which camera, see camera/views.js, and whether entrances and ultimates are filmed all the same
+  view: 'auto',
+  film: true,
   // How strongly the camera shakes
   shake: 1,
   // Whether resolution and effects drop by themselves when frames take too long

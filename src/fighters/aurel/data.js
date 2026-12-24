@@ -6,6 +6,28 @@ export default {
   element: 'Sun',
   // Who they are. Every move should follow from it
   story: 'Looked at the sun for too long. It looked back.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['First Light', 'It goes dark. Then one line of light, for as long as it takes to put the sword away.'],
+      ['Eight Mirrors', 'A beam bounces between bronze mirrors, and every bounce crosses the middle.'],
+      ["Don't Look", 'Lifts the blindfold for a moment. They swing at what is burnt into their eyes.'],
+    ],
+    ultimates: [
+      [
+        'Endless Noon',
+        'A white sky with no shade anywhere. They cannot reach Aurel, and then the sun leans in.',
+      ],
+      [
+        'The Sun Comes Down',
+        'Drops a small sun. They catch it, and Aurel cuts it in half with them behind it.',
+      ],
+      [
+        'The Long Way Round',
+        'Sends the light of a low sun from mirror to mirror and cuts along the last ray.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#fff0c4',
   light: [1, 0.76, 0.42],

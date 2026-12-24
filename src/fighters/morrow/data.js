@@ -6,6 +6,22 @@ export default {
   element: 'Blood',
   // Who they are. Every move should follow from it
   story: 'Gave everything once. Has come to collect.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Garden of Needles', 'Drops of blood rise, stretch into needles, wait, and then all go at once.'],
+      ['Thread Waltz', 'Hangs them up in red threads and cuts past them four times.'],
+      ['Short Lead', 'Ties a thread to them and swings them into the floor, left, right and left again.'],
+    ],
+    ultimates: [
+      [
+        'Harvest of the Red Moon',
+        'The floor floods, threads hang from the moon, and a ring of scythes closes.',
+      ],
+      ['The Second Heart', 'Grows a second heart out of what it takes from them. Then a hand closes.'],
+      ['Give It Back', 'It rains blood. The rain stops in the air, turns its points inwards and comes in.'],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff4d66',
   light: [1, 0.05, 0.12],

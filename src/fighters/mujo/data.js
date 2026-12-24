@@ -6,6 +6,28 @@ export default {
   element: 'Death',
   // Who they are. Every move should follow from it
   story: 'Keeps a candle for everybody. Yours is rather short.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Red Thread', 'Pulls the thread they have been tied to for years, and cuts it.'],
+      [
+        'Count the Candles',
+        'Puts out candles one after another, and each is felt. The last one lights itself again.',
+      ],
+      [
+        'After You',
+        'Kicks them through a door with nothing behind it. They fall out of another one, into the shears.',
+      ],
+    ],
+    ultimates: [
+      ['The Room of Candles', 'Finds their candle among thousands. Puts out the others first, then theirs.'],
+      ['Everything Has an End', 'A pair of shears as wide as the arena closes on the thread they hang from.'],
+      [
+        'Weighed, and Wanting',
+        'Weighs them against a single flame on giant scales. They are found too heavy.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ff5b34',
   light: [1, 0.15, 0.025],

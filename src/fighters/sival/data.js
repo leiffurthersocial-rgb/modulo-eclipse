@@ -6,6 +6,31 @@ export default {
   element: 'Ice',
   // Who they are. Every move should follow from it
   story: 'The last of a watch that nobody came to relieve.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Winter Walks First', 'A wave of ice spikes runs across the floor and grows until it reaches them.'],
+      ['Glass Coffin', 'Freezes them inside a block of ice, then breaks it with two cuts.'],
+      [
+        'Clear Sky, Falling Knives',
+        'Nine lances of ice fall one by one. They slip some of them, but not the largest.',
+      ],
+    ],
+    ultimates: [
+      [
+        'Absolute Winter',
+        'Everything goes still, peaks close around them, and one tap of the sword breaks it all.',
+      ],
+      [
+        'The Glacier Draws Its Sword',
+        'A sword as tall as a tower comes down out of the clouds, point first.',
+      ],
+      [
+        'The Watch Is Not Over',
+        'Wakes eight frozen guards. They close a ring of spears, and Sival strikes last.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#a8fff0',
   light: [0.42, 0.95, 0.9],

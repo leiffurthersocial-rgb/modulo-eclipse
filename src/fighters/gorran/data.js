@@ -6,6 +6,28 @@ export default {
   element: 'Chains',
   // Who they are. Every move should follow from it
   story: 'They thought he was the danger. He was the lock.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Wrecking Ball', 'Swings the iron weight three times round and brings it straight down.'],
+      ['Four Walls', 'Chains come out of the floor and hold their arms and legs. He takes a run at it.'],
+      [
+        'Once Round the Yard',
+        'Drags them all the way round the arena on a chain and slams them down in the middle.',
+      ],
+    ],
+    ultimates: [
+      [
+        'Solitary',
+        'Drops a cage on them, strikes through the bars and swings the whole thing round his head.',
+      ],
+      ['Nothing Left to Break', 'Tears off the last of his chains and the beam, and uses all of it.'],
+      [
+        'He Was the Lock',
+        'Lets go of the door he guards. What is behind it drags them in, and he slams it shut.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#7d72ff',
   light: [0.2, 0.14, 1],

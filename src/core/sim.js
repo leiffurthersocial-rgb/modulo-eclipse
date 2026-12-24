@@ -11,6 +11,8 @@ export const sim = {
   slowTo: 1,
   co: [],
   speed: 1,
+  // Somebody has been beaten: no more slow motion in this bout
+  over: false,
   world: 1,
 };
 export const run = (g) => (sim.co.push(g), g);

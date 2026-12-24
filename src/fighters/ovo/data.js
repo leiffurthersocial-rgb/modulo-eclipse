@@ -6,6 +6,19 @@ export default {
   element: 'Gravity',
   // Who they are. Every move should follow from it
   story: 'A moon that fell down, and has not forgiven it.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Heavier Than Stone', 'Drops a block of nothing but weight on them, and closes a hand.'],
+      ['Orbit', 'Pulls them into orbit with the rubble, faster and faster, and lets go.'],
+      ['Satellites', 'Five small moons circle Ovo and are let go one at a time.'],
+    ],
+    ultimates: [
+      ['Collapse', 'Opens a black hole over the arena. Everything loose falls in, and so do they.'],
+      ['Moonfall', 'A moon comes down. They hold it up for a while, until somebody sits on it.'],
+      ['Down Is Where I Say', 'Changes which way is down, so they fall into one wall after another.'],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#ffd166',
   light: [1, 0.7, 0.22],

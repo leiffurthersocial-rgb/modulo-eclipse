@@ -6,6 +6,25 @@ export default {
   element: 'Ghost',
   // Who they are. Every move should follow from it
   story: 'Buried without a name. Walks with all the others.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Borrowed Hands', 'Slips into their body and makes them hit themselves. Then the wall.'],
+      ['Nobody Home', 'Three blows go straight through. Then a hand takes something out of them and closes.'],
+      ['Follow the Light', 'A pretty little flame leads them on. Five more come from behind.'],
+    ],
+    ultimates: [
+      ['The Ones Before You', 'Everybody who ever fell here gets up for one blow each.'],
+      [
+        'Night Procession',
+        'A line of hooded figures with lanterns walks through them. The last carries no light.',
+      ],
+      [
+        'The Hungry One',
+        'A giant skeleton climbs over the edge of the arena, grabs them and eats them. Briefly.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#35dcc0',
   light: [0.03, 0.78, 0.62],

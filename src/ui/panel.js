@@ -1,4 +1,5 @@
 import { ARENAS } from '../world/arenas.js';
+import { openBook } from './book.js';
 import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { sim } from '../core/sim.js';
@@ -10,8 +11,11 @@ import { debris } from '../fx/debris.js';
 import { bolts } from '../fx/lightning.js';
 import { puffs } from '../fx/particles.js';
 import { holdSound } from '../audio/synth.js';
+import { VIEW_NAMES } from '../camera/views.js';
+import { cam } from '../camera/director.js';
+import { atan2, clamp } from '../core/math.js';
 import { resize, setQuality } from '../render/post.js';
-import { renderer } from '../render/renderer.js';
+import { camera, renderer } from '../render/renderer.js';
 // The settings panel. Every row is described once below; the page builds itself from that.
 const KEY = 'modulo-eclipse-settings';
 const panel = $('#panel');
@@ -102,11 +106,26 @@ export const setSpeed = (v) => {
 const sync = (id) => rows.find((r) => r.id === id)?.sync();
 
 /** Changes a setting from outside the panel, and remembers it like one changed inside. */
-export function choosePlace(v) {
-  const r = rows.find((q) => q.id === 'place');
+const change = (id, v) => {
+  const r = rows.find((q) => q.id === id);
   r.set(v);
   r.mine = true;
   store();
+};
+export const choosePlace = (v) => change('place', v);
+export const chooseView = (v) => change('view', v);
+
+function setView(v) {
+  settings.view = VIEW_NAMES.some(([k]) => k === v) ? v : 'auto';
+  const free = settings.view === 'free';
+  if (free && !cam.free) {
+    // From wherever the camera is now
+    const d = camera.position.clone().sub(cam.l);
+    cam.az = atan2(d.x, d.z);
+    cam.dist = clamp(d.length(), 5, 16);
+  }
+  cam.free = free;
+  $('#cam').setAttribute('aria-pressed', free);
 }
 
 // The move picker lists whatever the chosen side can do
@@ -156,12 +175,12 @@ function listMoves() {
     group(
       'Ultimates',
       'ultimates',
-      kit.ultimates.map((_, i) => [i, 'Ultimate ' + (i + 1)]),
+      kit.ultimates.map((_, i) => [i, f.K.about.ultimates[i][0]]),
     ),
     group(
       'Specials',
       'specials',
-      kit.specials.map((_, i) => [i, 'Special ' + (i + 1)]),
+      kit.specials.map((_, i) => [i, f.K.about.specials[i][0]]),
     ),
     group(
       'Quick moves',
@@ -211,6 +230,20 @@ panel.append(
     el('h1', { textContent: 'Settings' }),
     el('button', { type: 'button', id: 'panel-close', textContent: 'Close', onclick: () => open(false) }),
   ),
+  el(
+    'div',
+    { className: 'acts' },
+    act('Characters', () => {
+      open(false);
+      openBook();
+    }),
+  ),
+  part(
+    'Camera',
+    choose(VIEW_NAMES, { ...flag('view'), set: setView, label: 'Camera' }),
+    check({ ...flag('film'), label: 'Film entrances and ultimates' }),
+    slide(0, 1.5, 0.1, { ...flag('shake'), label: 'Camera shake', show: percent }),
+  ),
   part(
     'Display',
     slide(0.6, 1.8, 0.1, {
@@ -230,7 +263,6 @@ panel.append(
       get: () => bare,
       set: (v) => document.body.classList.toggle('bare', (bare = v)),
     }),
-    slide(0, 1.5, 0.1, { ...flag('shake'), label: 'Camera shake', show: percent }),
     choose(
       [
         [3, 'Ultra'],

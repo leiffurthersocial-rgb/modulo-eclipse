@@ -6,6 +6,22 @@ export default {
   element: 'Beast',
   // Who they are. Every move should follow from it
   story: 'Hunted the last wolf, and put it on. It fits.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Fetch', 'The wolf drags them back by the ankle, and Ulva finishes it with her claws.'],
+      ['Both Sides at Once', 'Ulva from the left, the wolf from the right, and then both together.'],
+      ['Voice of the Valley', 'Howls. Everything after that is fast, and ends with both hands.'],
+    ],
+    ultimates: [
+      ['The Long Hunt', 'Five wolves run circles round them, closer every time. The last bite is hers.'],
+      ['Even the Sun', 'A wolf as big as the sky swallows the sun, and then spits it out on them.'],
+      [
+        'What Was Under the Skin',
+        'Turns into a giant wolf, catches them, shakes them, and is only her again.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#e4f03c',
   light: [0.86, 0.92, 0.03],

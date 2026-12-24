@@ -6,6 +6,31 @@ export default {
   element: 'Wind',
   // Who they are. Every move should follow from it
   story: 'A letter that never arrived, and learned to fly.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Nine Sparrows', 'Nine curving blades of wind from above. The ninth is the heavy one.'],
+      ['Whirl Gate', 'A whirlwind carries them up, and a blow from above sends them back down.'],
+      [
+        'The Cut Arrives Later',
+        'Three cuts that keep growing as they fly. The third is wider than the target is tall.',
+      ],
+    ],
+    ultimates: [
+      [
+        'Eye of the Storm',
+        'Three whirlwinds become one, with both of them inside and half the arena following.',
+      ],
+      [
+        'A Thousand Paper Sparrows',
+        'A flock of paper birds circles the sky, folds into one great bird and dives.',
+      ],
+      [
+        'Open the Whole Fan',
+        'A fan taller than a house. Two sweeps push them back, the third blows them away.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#b4ee62',
   light: [0.5, 1, 0.32],

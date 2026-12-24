@@ -6,6 +6,22 @@ export default {
   element: 'Glass',
   // Who they are. Every move should follow from it
   story: 'A mirror that grew tired of doing what you do.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['That Was Yours', 'A reflection of them steps out of a mirror and uses one of their own specials.'],
+      ['Wrong Side of the Glass', 'Swaps left and right. They land a very good blow on the wrong one.'],
+      ['Seven Years', 'Walks through a pane of glass, and all of the splinters go for them.'],
+    ],
+    ultimates: [
+      [
+        'Everyone Here Is You',
+        'A room of mirrors, and in every one it is them. Then the reflections come out.',
+      ],
+      ['You, But Better', 'Her reflection of them uses their own ultimate against them.'],
+      ['The Last Picture', 'Steps up to the screen and taps it. The picture cracks, and they crack with it.'],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#f3c9ff',
   light: [0.9, 0.52, 1],

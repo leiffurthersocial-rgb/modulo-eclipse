@@ -6,6 +6,31 @@ export default {
   element: 'Metal',
   // Who they are. Every move should follow from it
   story: 'The knight is long gone. The armour has its orders.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Iron Tide', 'A wave of black iron sand rolls in. They jump, and it follows them up.'],
+      [
+        'Nine Swords, No Hands',
+        'Nine swords wait behind the shoulder and leave one by one. The ninth waits longest.',
+      ],
+      ['Polarity', 'Pulls them in, pushes them away, and pulls them in again with the sword out.'],
+    ],
+    ultimates: [
+      [
+        'Ten Thousand Swords',
+        'A hill of abandoned swords. Hagane uses them up one by one, then calls all of them.',
+      ],
+      [
+        'The Iron Remembers',
+        "Every blade and nail in the ground stands up as one giant that follows Hagane's swing.",
+      ],
+      [
+        'A Suit in Your Size',
+        'An empty armour closes round them piece by piece. It fits, and it keeps shrinking.',
+      ],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#dfe5ea',
   light: [0.72, 0.8, 0.86],

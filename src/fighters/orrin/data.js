@@ -6,6 +6,31 @@ export default {
   element: 'Time',
   // Who they are. Every move should follow from it
   story: 'Came a minute late to a duel, and wound it back.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      [
+        'Sweep of the Second Hand',
+        'A huge clock hand sweeps the floor. The first is jumped, the second ducked, the third lands.',
+      ],
+      [
+        'A Borrowed Minute',
+        'Hits them again and again with nothing to show for it. Then every blow lands at once.',
+      ],
+      [
+        'Pendulum',
+        'Walks calmly through a swinging blade that always just misses him, and never misses them.',
+      ],
+    ],
+    ultimates: [
+      ['The Twelfth Hour', 'A great clock strikes, one blow an hour. At twelve only Orrin can still move.'],
+      [
+        'Once More, From the Start',
+        'Beats them, winds time back, and beats them again. The last time he does it differently.',
+      ],
+      ['As Long as It Takes', 'Shuts them in an hourglass that fills with sand, and then turns it over.'],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#c3ccff',
   light: [0.46, 0.55, 1],

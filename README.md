@@ -61,7 +61,7 @@ Between the big moves everyone uses **quick moves**: two of their own, small eno
 
 ## The fighters
 
-Each has a story in one line, shown when they walk in, and their moves come from it. Gorran was chained to a door because he was the only one who could keep it shut; in his ultimate he lets go of it for a moment. Sival wakes the rest of a watch that froze at its post.
+Each has a story in one line, and their moves come from it. **Settings**, then **Characters** shows all of them: pick a symbol and the fighter stands there in 3D to be turned round, with their story, strengths and every move, and **Watch** plays a move in a fight. Gorran was chained to a door because he was the only one who could keep it shut; in his ultimate he lets go of it for a moment. Sival wakes the rest of a watch that froze at its post.
 
 | Fighter | Element   | Style                                                                                                                                                                    | Ultimates                                                                    |
 | ------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
@@ -86,7 +86,7 @@ Each has a story in one line, shown when they walk in, and their moves come from
 | Gorran  | Chains    | _They thought he was the danger. He was the lock._ A prisoner who fights with the beam, the locks and the weight that held him. The locks break one by one as he is hurt | Domain: Solitary, Nothing Left to Break, He Was the Lock                     |
 | Ito     | Silk      | _Came to mend the curtains. Never left the ceiling._ A seamstress with four more arms than she shows at first, who comes down from above on a thread                     | The Long Seam, Domain: The Sewing Room, The Rest of Her                      |
 
-The bar at the bottom picks fighters and the arena. **Hide menu** or M leaves only the fight; the small **Menu** button or M brings the bar back. **Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
+The bar at the bottom picks fighters and the arena. **Hide menu** or M leaves only the fight; the small **Menu** button or M brings the bar back. **Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens the character overview, the camera (the director, from the side, the whole arena, from above, behind either fighter, or free), text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
 
 Everyone also has three specials. Fighters parry, slip, deflect shots, raise shields and grapple, and each pair of elements reacts in its own way when beams collide.
 

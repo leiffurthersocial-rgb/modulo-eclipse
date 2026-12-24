@@ -6,6 +6,28 @@ export default {
   element: 'Shadow',
   // Who they are. Every move should follow from it
   story: 'Harvests by night, since the sun stopped coming.',
+  // What the overview says about their big moves, in the order of the lists in kit.js
+  about: {
+    specials: [
+      ['Moonless Orbit', 'Throws the scythe out in a wide loop, then follows it with a cut in person.'],
+      ['Hand of the Well', 'A giant hand rises out of the shadow under them, closes, lifts and slams.'],
+      [
+        'Murder of Crows',
+        'Flights of crows pour out of the cloak. The last ones come together as one big bird.',
+      ],
+    ],
+    ultimates: [
+      [
+        'The Long Night',
+        'All light goes out and only eyes are left. Two huge hands hold them for a single cut.',
+      ],
+      [
+        'Your Own Shadow',
+        'Their own shadow stands up, knows every move they have, and then holds them still.',
+      ],
+      ['The Moon Is Only a Blade', 'Takes the moon down and reaps the whole arena with it, pass after pass.'],
+    ],
+  },
   // Interface colour, light colour (linear RGB), scorch colour on the floor
   color: '#c07bff',
   light: [0.55, 0.14, 1],

@@ -3,7 +3,7 @@
 A fighter is one folder. The engine, the picker, the particles, the floor glow and the sky all read from it.
 
 1. **Copy the closest folder** in `src/fighters/`, for example `sival` for someone with a sword or `ovo` for someone who floats.
-2. **Write the story first.** One line, under 56 characters, as `story` in `data.js`. It is shown when they walk in. Every special and ultimate should follow from it: if a move would suit somebody else just as well, it is the wrong move.
+2. **Write the story first.** One line, under 56 characters, as `story` in `data.js`. It is shown in the character overview, and `about` next to it names and describes the three specials and three ultimates in the order of the kit's lists. Every special and ultimate should follow from it: if a move would suit somebody else just as well, it is the wrong move.
 3. **Edit `data.js`.** Give a new `id`, `name` and `element`. The `id` also becomes the particle name (`PARTICLE.<id>`), the light name and the scorch name (`SCORCH.<id>`). `glyph` is the 8 by 8 picker icon. `ward` picks the shield pattern (`cells`, `flow`, `rings`, `facets` or `strands`) and `weather` says what fills the air during their ultimates.
 4. **Build the body in `body.js`.** Call `g(part, vox)` for each of `pel`, `tor`, `hd`, `ua`, `fa`, `th`, `sh`, plus `cl` for cloth, `wpn` for a weapon and `drum` for halo pieces if the rig uses them. Arms and legs hang down from y = 0. A colour can carry a glow: `['#ff8a30', 3]`.
 5. **Write `kit.js`.**
