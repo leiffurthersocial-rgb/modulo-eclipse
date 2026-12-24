@@ -10,6 +10,12 @@ A voxel fighting spectacle that runs itself in the browser. Pick two of twenty-f
 | ![Ito's The Rest of Her](docs/media/rest-of-her.jpg) | ![Gorran's He Was the Lock](docs/media/door.jpg) |
 | ---------------------------------------------------- | ------------------------------------------------ |
 
+| ![Nerin's wave meets Sival and freezes on the spot](docs/media/frozen-wave.jpg) | ![Raika finds out that armour conducts](docs/media/conducts.jpg) |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+
+| ![Crake, Taller at Night](docs/media/taller-at-night.jpg) | ![Kiri's Small Door, Large Door](docs/media/large-door.jpg) | ![Estra's The Hunter Lets Go](docs/media/constellation.jpg) |
+| --------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
+
 | ![Mujo weighs Raika's life against a candle](docs/media/scales.jpg) | ![Kiln and Sival split the far side of the moon](docs/media/far-side.jpg) |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 
