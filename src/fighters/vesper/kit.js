@@ -1,5 +1,5 @@
 import { fourHarvests } from './harvest.js';
-import { crows, ownShadow } from './shadow.js';
+import { gleaning, ownShadow } from './shadow.js';
 import { build } from './body.js';
 import { Fighter, parts } from '../../fight/Fighter.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
@@ -229,7 +229,7 @@ export const kit = {
       h.hide();
       yield* wait(0.2);
     },
-    crows,
+    gleaning,
   ],
 
   // The floor takes them to the waist. The scythe goes round once, low

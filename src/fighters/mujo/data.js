@@ -15,8 +15,8 @@ export default {
         'Puts out candles one after another, and each is felt. The last one lights itself again.',
       ],
       [
-        'After You',
-        'Kicks them through a door with nothing behind it. They fall out of another one, into the shears.',
+        'Last of the Wax',
+        'Wax rises round them and sets. He lights the wick, waits until it has burned down, and trims it.',
       ],
     ],
     ultimates: [

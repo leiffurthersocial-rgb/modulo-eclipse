@@ -11,10 +11,7 @@ export default {
     specials: [
       ['Moonless Orbit', 'Throws the scythe out in a wide loop, then follows it with a cut in person.'],
       ['Hand of the Well', 'A giant hand rises out of the shadow under them, closes, lifts and slams.'],
-      [
-        'Murder of Crows',
-        'Flights of crows pour out of the cloak. The last ones come together as one big bird.',
-      ],
+      ['Gleaning', 'A row of their own shadows stands up like corn. Every one that is cut down is felt.'],
     ],
     ultimates: [
       [

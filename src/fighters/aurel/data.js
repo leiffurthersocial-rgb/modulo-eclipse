@@ -10,7 +10,10 @@ export default {
   about: {
     specials: [
       ['First Light', 'It goes dark. Then one line of light, for as long as it takes to put the sword away.'],
-      ['Eight Mirrors', 'A beam bounces between bronze mirrors, and every bounce crosses the middle.'],
+      [
+        'What It Saw',
+        'Lifts the blindfold a little. Wherever he looks, the floor burns, and he looks twice.',
+      ],
       ["Don't Look", 'Lifts the blindfold for a moment. They swing at what is burnt into their eyes.'],
     ],
     ultimates: [

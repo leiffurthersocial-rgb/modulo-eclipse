@@ -1,12 +1,14 @@
+import { rubble } from '../../fx/debris.js';
+import { SCORCH } from '../../fx/elements.js';
+import { crater } from '../../world/floor.js';
 import { longWayRound } from './morning.js';
 import { sfx } from '../../audio/sfx.js';
 import { sound } from '../../audio/synth.js';
 import { shots } from '../../camera/shots.js';
-import { PI, clamp, cos, floor, min, pick, rand, random, sin, smooth, vec3 } from '../../core/math.js';
+import { PI, abs, cos, floor, min, pick, rand, random, sin, smooth, vec3 } from '../../core/math.js';
 import { tmp } from '../../core/scratch.js';
 import { sim, tween, wait } from '../../core/sim.js';
 import { clampToArena, dash, direction, hit, slip, strike } from '../../fight/combat.js';
-import { orbGeo, projectileMaterial, thing } from '../../fight/projectiles.js';
 import { endlessNoon, star, sunComesDown } from './star.js';
 import { afterimage } from '../../fx/afterimage.js';
 import { blast } from '../../fx/blast.js';
@@ -14,7 +16,7 @@ import { arc, beam, beams, ring } from '../../fx/decals.js';
 import { glow } from '../../fx/halos.js';
 import { bolt, thread } from '../../fx/lightning.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
-import { impact, white } from '../../render/screen.js';
+import { impact, shake, white } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { call } from '../../ui/hud.js';
 import { build } from './body.js';
@@ -165,49 +167,75 @@ export const kit = {
       hit(a, d, { dmg: 74, pow: 3, fin: 1, vel: [9, 8] });
       yield* wait(0.45);
     },
-    function* eightMirrors(a, d) {
-      call('Eight Mirrors', a);
-      a.pose('up1', 500);
-      const c = d.pos.clone(),
-        M = [...Array(8)].map((_, i) => {
-          const g = (i / 8) * PI * 2,
-            o = thing(orbGeo, projectileMaterial.sun);
-          o.position.set(c.x + cos(g) * 4, 0.7 + (i % 3) * 1.1, c.z + sin(g) * 4);
-          o.lookAt(c.x, 1.2, c.z);
-          o.scale.set(0, 0, 0);
-          return o;
-        });
-      shots.above(a, d);
-      sfx.chime(700);
-      yield* tween(0.45, (t) => M.forEach((o, i) => o.scale.set(clamp(t * 8 - i), clamp(t * 8 - i), 0.12)));
-      a.pose('cast', 1600);
-      sfx.beam(1);
-      // every bounce crosses the middle, and the middle is occupied
-      let p = a.at(a.handR);
-      for (let i = 0; i < 9; i++) {
-        const q = M[(i * 3) % 8].position,
-          b = beams[i % 4];
-        if (i % 3 == 0) a.pose(['cast', 'castW', 'cast2'][i / 3], 1300);
-        yield* tween(0.075, (t) => beam(b, p, p.clone().lerp(q, min(1, t * 1.4)), 0.07, 'sun'));
-        glow(q, 2, 'sun', 1, 0.2);
-        sfx.chime(700 + i * 90);
-        if (i == 1 || i == 3) slip(d, a, i);
-        else if (i > 1) hit(a, d, { dmg: 8, pow: 0 });
-        p = q.clone();
-        if (i > 2) beams[(i + 1) % 4].visible = false;
-      }
-      const at = d.chest();
-      yield* tween(0.22, () =>
-        M.forEach((o) => bolt(o.position, at, { w: 0.03, life: 0.06, c: 'sun', j: 0.02 })),
-      );
-      beams.forEach((b) => (b.visible = false));
-      M.forEach((o) => {
-        burst(o.position, 8, PARTICLE.sun, 3, { size: 0.08 });
-        o.removeFromParent();
+    function* whatItSaw(a, d) {
+      call('What It Saw', a);
+      const n = direction(a.pos, d.pos),
+        s = vec3(-n.z, 0, n.x),
+        gap = a.pos.distanceTo(d.pos),
+        c = d.pos.clone().setY(0),
+        eye = () => a.at(a.b.hd).add(vec3(n.x * 0.35, 0.3, n.z * 0.35)),
+        p = vec3(),
+        // where he looks: across the floor from one side, and then back again
+        look = (x, k) =>
+          p
+            .copy(c)
+            .addScaledVector(s, x * 4.6)
+            .addScaledVector(n, k - 0.25 * abs(x) * gap * 0.4)
+            .setY(0.04);
+      shots.border(a, d, 7);
+      a.pose('parryR', 260);
+      yield* tween(0.4, (t) => {
+        glow(eye(), 0.4 + t * 2, 'sun', 1);
+        uniforms.uDark.value = t * 0.55;
       });
-      blast(at, 'sun', 1.3);
-      impact(0.06, a.K.color);
-      hit(a, d, { dmg: 74, pow: 3, fin: 1, vel: [9, 10] });
+      sfx.beam(1.4);
+      a.pose('open', 500);
+      let burnt = 0,
+        dodged = 0,
+        hits = 0;
+      const sweep = function* (from, to, time, miss) {
+        yield* tween(time, (t) => {
+          const x = from + (to - from) * t;
+          look(x, 0);
+          a.face(p);
+          beam(beams[0], eye(), p, 0.07, 'sun');
+          glow(p, 1.8, 'sun', 0.8);
+          burst(p, 3, PARTICLE.fire, 4, { size: 0.12, life: 0.6 });
+          shake(0.03);
+          // the floor remembers it
+          if (abs(x - burnt) > 0.16) {
+            burnt = x;
+            crater(p.x, p.z, 0.75, 0.07, 1.6, SCORCH.sun);
+            if (random() < 0.5) rubble(p, 2, 3, 5);
+          }
+          if (abs(x) > 0.2) return;
+          if (miss && !dodged) {
+            dodged = 1;
+            slip(d, a, 1);
+          } else if (!miss && hits < 3) {
+            hits++;
+            hit(a, d, { dmg: 13, pow: 0, react: ['gut', 'hit2', 'open'], stop: 0.03 });
+          }
+        });
+      };
+      yield* sweep(-1, 1, 0.55, 1);
+      d.pos.copy(c);
+      // once is luck
+      yield* sweep(1, -0.05, 0.5, 0);
+      const at = d.chest();
+      sfx.charge(0.3);
+      yield* tween(0.34, (t) => {
+        beam(beams[0], eye(), at, 0.07 + t * 0.14, 'sun');
+        glow(at, 1.4 + t * 2, 'sun', 0.8);
+        d.shakeT = 0.05;
+        d.pose('block', 600);
+      });
+      beams.forEach((b) => (b.visible = false));
+      uniforms.uDark.value = 0;
+      a.pose('parryR', 500);
+      blast(at, 'sun', 0.9);
+      impact(0.05, a.K.color);
+      hit(a, d, { dmg: 72, pow: 3, fin: 1, vel: [8, 9] });
       yield* wait(0.45);
     },
     function* dontLook(a, d) {

@@ -9,6 +9,8 @@ import {
   easeOut,
   floor,
   hash,
+  hypot,
+  max,
   pick,
   rand,
   random,
@@ -17,7 +19,7 @@ import {
   vec3,
 } from '../../core/math.js';
 import { sim, tween, wait } from '../../core/sim.js';
-import { clampToArena, dash, direction, hit, strike, strikeSpot } from '../../fight/combat.js';
+import { direction, hit } from '../../fight/combat.js';
 import { thing } from '../../fight/projectiles.js';
 import { afterimage } from '../../fx/afterimage.js';
 import { blast } from '../../fx/blast.js';
@@ -26,7 +28,7 @@ import { arc, ring } from '../../fx/decals.js';
 import { SCORCH } from '../../fx/elements.js';
 import { glow } from '../../fx/halos.js';
 import { PARTICLE, burst, puff } from '../../fx/particles.js';
-import { impact, shake } from '../../render/screen.js';
+import { impact } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
 import { Vox, voxMat } from '../../render/voxels.js';
 import { call } from '../../ui/hud.js';
@@ -34,28 +36,33 @@ import { crater } from '../../world/floor.js';
 import { build } from './body.js';
 import { bothBlades, candle, lifeline, roomOfCandles, shears } from './shears.js';
 
-const frame = voxMat(0.08, { rough: 0.8, bev: 0.4 });
-/** A sliding door with no house. Lit from the other side. */
-const doorGeo = (() => {
+/** Wax as high as a chest, with everything that ever ran down it. */
+const waxGeo = (() => {
   const v = new Vox();
   for (let x = -11; x < 11; x++)
-    for (let y = 0; y < 32; y++) {
-      const X = x < 0 ? -1 - x : x,
-        edge = X > 9 || y > 29 || y < 1,
-        bar = X % 5 == 0 || y % 6 == 0;
-      if (edge) v.box(x, y, -1, x, y, 1, '#2a1c1a');
-      else v.set(x, y, 0, ...(bar ? ['#3a2620', 0] : [hash(x, y) > 0.9 ? '#ffb070' : '#ff7a3c', 0.9]));
+    for (let z = -11; z < 11; z++) {
+      const q = hypot(x + 0.5, z + 0.5),
+        g = floor((atan2(z + 0.5, x + 0.5) + PI) * 3.2),
+        run = hash(g, 5);
+      if (q > 10.6) continue;
+      // wide at the foot, and lower where it has run
+      const top = q < 8 ? 22 : floor(3 + run * 15 * (1 - (q - 8) / 4));
+      if (q > 6 || top < 4)
+        v.box(
+          x,
+          0,
+          z,
+          x,
+          top,
+          z,
+          (X, y) => (hash(X, y, z) > 0.8 ? '#8f7f6a' : y > 19 ? '#c9b69a' : '#ab9a80'),
+          0,
+        );
+      else v.box(x, 20, z, x, 21, z, '#c9b69a');
     }
-  v.box(-14, 32, -1, 13, 33, 1, '#1c1214').box(-15, 34, -2, 14, 35, 2, '#120c0e');
-  return v.geo(0.08);
+  return v.geo(0.085);
 })();
-const door = (p, yaw) => {
-  const o = thing(doorGeo, frame);
-  o.position.copy(p);
-  o.rotation.y = yaw;
-  o.scale.set(0.02, 1, 1);
-  return o;
-};
+const waxMat = voxMat(0.085, { rough: 0.35, rim: '#ff5a34' });
 
 const soot = (p, n = 10) => {
   for (let i = 0; i < n; i++)
@@ -274,61 +281,95 @@ export const kit = {
       hit(a, d, { dmg: 76, pow: 3, fin: 1, vel: [6, 13] });
       yield* wait(0.5);
     },
-    function* afterYou(a, d) {
-      call('After You', a);
-      yield* dash(a, strikeSpot(a, d), { look: d.pos });
-      const n = direction(a.pos, d.pos),
-        yaw = atan2(n.x, n.z),
-        A = d.pos.clone().addScaledVector(n, 1.7),
-        one = door(A, yaw);
+    function* lastOfTheWax(a, d) {
+      call('Last of the Wax', a);
+      const c = d.pos.clone().setY(0),
+        o = thing(waxGeo, waxMat);
+      o.position.copy(c);
+      o.scale.set(1.5, 0.01, 1.5);
+      shots.figure(a, d);
       a.pose('cast', 700);
-      sfx.rustle(1);
-      shots.lock(a, d);
-      yield* tween(0.2, (t) => (one.scale.x = 0.02 + 0.98 * t), easeOut);
-      yield* strike(a, d, 'kick', { dmg: 26, pow: 2, stay: 1, rest: 0 });
-      const p = d.pos.clone();
-      d.air = true;
-      yield* tween(0.12, (t) => (d.pos.lerpVectors(p, A, t).y = 0.3));
-      d.vis(false);
-      burst(A.clone().setY(1.2), 40, PARTICLE.death, 6, { size: 0.12, life: 0.7 });
-      yield* tween(0.14, (t) => (one.scale.x = 1 - 0.98 * t));
-      one.removeFromParent();
-      sfx.thud(1);
-      // a moment of quiet. Then the other side of it
-      a.face(a.pos.clone().sub(n));
-      a.pose('slW', 260);
-      yield* wait(0.35);
-      const Q = clampToArena(a.pos.clone().addScaledVector(n, -1.4)).setY(4.6),
-        two = door(Q, yaw);
-      two.rotation.x = PI / 2;
-      sfx.rustle(1);
-      shots.wide(a, d);
-      yield* tween(0.18, (t) => (two.scale.x = 0.02 + 0.98 * t), easeOut);
-      d.pos.copy(Q);
-      d.pose('fly').snap();
-      d.vis(true);
-      const o = shears(0.5);
-      o.position.copy(a.chest()).addScaledVector(n, -0.2);
-      o.rotation.set(0, yaw + PI, 0);
+      sfx.sink();
+      d.pose('guard', 400);
+      // it rises round their feet, and it is already setting
       yield* tween(
-        0.3,
+        0.7,
         (t) => {
-          d.pos.y = Q.y - (Q.y - 1) * t;
-          o.open(0.2 + 0.5 * t);
-          two.scale.x = 1 - 0.98 * smooth(t);
+          o.scale.set(1.5 - 0.5 * t, max(0.01, t), 1.5 - 0.5 * t);
+          d.pos.copy(c);
+          d.shakeT = 0.05;
+          if (random() < 0.7)
+            puff(c.x + rand(-1.4, 1.4), 0.1, c.z + rand(-1.4, 1.4), 0, 0.6, 0, 0.6, 0.14, PARTICLE.dust, 0);
+          if (t > 0.5) d.pose('bear', 300);
         },
-        easeIn,
+        smooth,
       );
-      two.removeFromParent();
+      hit(a, d, { dmg: 10, pow: 0, react: ['bear'], quiet: 1 });
+      d.pos.copy(c);
+      // a wick, and somebody to light it
+      const wick = () => d.at(d.b.hd).add(vec3(0, 0.65, 0));
+      a.pose('castW', 600);
+      sfx.tick(1);
+      yield* tween(0.28, (t) => glow(wick(), 0.4 + t * 1.6, 'death', 1));
+      uniforms.uDark.value = 0.35;
+      let k = 0;
+      // it is not a long one
+      yield* tween(1.15, (t) => {
+        const f = wick();
+        o.scale.y = 1 - 0.72 * t;
+        glow(f, 1.8 + 0.4 * sin(t * 60), 'death', 1);
+        for (let i = 0; i < 3; i++)
+          puff(
+            f.x + rand(-0.12, 0.12),
+            f.y,
+            f.z + rand(-0.12, 0.12),
+            0,
+            2.4,
+            0,
+            0.4,
+            0.13,
+            PARTICLE.death,
+            0,
+          );
+        if (random() < 0.5)
+          puff(
+            c.x + rand(-0.8, 0.8),
+            o.scale.y * 2,
+            c.z + rand(-0.8, 0.8),
+            0,
+            -1,
+            0,
+            0.5,
+            0.1,
+            PARTICLE.bone,
+            -6,
+          );
+        if (t * 5 > k + 0.5 && k < 4) {
+          k++;
+          hit(a, d, { dmg: 9, pow: 0, react: ['gut', 'bear', 'crouch'], quiet: k % 2, stop: 0.03 });
+          d.pos.copy(c);
+          sfx.heart(1);
+        }
+      });
+      // he does not blow it out. He trims it
+      const n = direction(a.pos, c),
+        s = shears(0.42),
+        q = wick();
+      s.position.copy(q).addScaledVector(n, -1.5);
+      s.rotation.set(0, atan2(n.x, n.z), 0);
+      a.pose('slW', 700);
+      yield* tween(0.2, (t) => s.open(0.15 + 0.55 * t));
       a.pose('sl', 3400);
-      yield* tween(0.05, (t) => o.open(0.7 * (1 - t)));
-      o.removeFromParent();
-      impact(0.08, a.K.color);
+      yield* tween(0.05, (t) => s.open(0.7 * (1 - t)));
       sfx.slice();
-      sfx.parry(1);
-      shake(0.4);
-      rubble(a.pos, 12, 5, 6);
-      hit(a, d, { dmg: 82, pow: 3, fin: 1, vel: [13, 7] });
+      s.removeFromParent();
+      o.removeFromParent();
+      uniforms.uDark.value = 0;
+      impact(0.05, a.K.color);
+      rubble(c, 30, 7, 8);
+      burst(c.clone().setY(0.8), 60, PARTICLE.dust, 5, { size: 0.2, life: 1.1 });
+      blast(c.clone().setY(1), 'death', 1);
+      hit(a, d, { dmg: 72, pow: 3, fin: 1, vel: [7, 9] });
       yield* wait(0.45);
     },
   ],

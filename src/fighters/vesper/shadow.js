@@ -1,16 +1,16 @@
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
-import { PI, cos, easeIn, easeOut, min, rand, random, sin, vec3 } from '../../core/math.js';
-import { run, sim, tween, wait } from '../../core/sim.js';
+import { PI, cos, easeIn, easeOut, sin, vec3 } from '../../core/math.js';
+import { sim, tween, wait } from '../../core/sim.js';
 import { Fighter } from '../../fight/Fighter.js';
 import { ghosts } from '../../fight/bout.js';
-import { clampToArena, conduct, direction, hit, parried, strike } from '../../fight/combat.js';
+import { clampToArena, direction, hit, parried, slash, strike } from '../../fight/combat.js';
 import { descend, launch, ruin, summon } from '../../fight/finale.js';
 import { eyes } from './hands.js';
 import { afterimage } from '../../fx/afterimage.js';
 import { blast } from '../../fx/blast.js';
 import { well } from '../../fx/decals.js';
-import { PARTICLE, burst, puff } from '../../fx/particles.js';
+import { PARTICLE, burst } from '../../fx/particles.js';
 import { setMood } from '../../render/mood.js';
 import { impact, screen } from '../../render/screen.js';
 import { uniforms } from '../../render/uniforms.js';
@@ -118,81 +118,56 @@ export function* ownShadow(a, d) {
   yield* wait(0.3);
 }
 
-/** Crows pour out of the cloak and all want the same thing. */
-export function* crows(a, d) {
-  call('Murder of Crows', a);
-  a.pose('up', 400);
-  sfx.rustle(1);
-  yield* wait(0.3);
-  shots.wide(a, d);
-  const C = [...Array(16)].map((_, i) => ({
-    o: rand(-3.4, 3.4),
-    h: rand(0.4, 4),
-    w: i * 0.075,
-    p: null,
-    done: 0,
-  }));
-  const from = a.chest();
-  let n = 0;
-  // every flight is thrown
-  run(conduct(a, 1.9, ['cast2', 'castW', 'cast', 'up'], 0.42, 0.25));
-  yield* tween(1.95, (_, e) => {
-    const to = d.chest(),
-      m = direction(a.pos, d.pos);
-    for (const c of C) {
-      const t = (e - c.w) / 0.72;
-      if (t < 0 || t > 1.1 || c.done) continue;
-      const q = sin(min(1, t) * PI),
-        p = from
-          .clone()
-          .lerp(to, min(1, t))
-          .add(vec3(-m.z * c.o * q, c.h * q, m.x * c.o * q));
-      if (c.p) {
-        const f = 0.4 * sin(e * 34 + c.o * 9),
-          v = p.clone().sub(c.p).normalize();
-        // body, then two beating wings
-        for (let k = 0; k < 3; k++)
-          puff(
-            p.x - v.x * k * 0.12,
-            p.y - v.y * k * 0.12,
-            p.z - v.z * k * 0.12,
-            0,
-            0,
-            0,
-            0.13,
-            0.16,
-            PARTICLE.void,
-            0,
-            0,
-          );
-        for (const s of [-1, 1])
-          for (let k = 1; k < 4; k++)
-            puff(
-              p.x - v.z * s * k * 0.13,
-              p.y + f * k * 0.36,
-              p.z + v.x * s * k * 0.13,
-              0,
-              0,
-              0,
-              0.09,
-              0.13,
-              PARTICLE.void,
-              0,
-              0,
-            );
-        puff(p.x, p.y + 0.05, p.z, 0, 0, 0, 0.06, 0.07, PARTICLE.shade, 0, 0);
-        if (random() < 0.4) puff(p.x, p.y, p.z, 0, 0.3, 0, 0.6, 0.07, PARTICLE.shade, 0);
-      }
-      c.p = p;
-      if (t >= 1) {
-        c.done = 1;
-        burst(p, 14, PARTICLE.void, 5, { size: 0.15 });
-        if (n++ % 3 == 0) hit(a, d, { dmg: 11, pow: 0 });
-      }
-    }
-  });
+/** A row of their shadows stands like corn between them. She has done this every night, and knows where it ends. */
+export function* gleaning(a, d) {
+  call('Gleaning', a);
+  const n = direction(d.pos, a.pos),
+    N = 5,
+    end = d.pos.clone().setY(0),
+    // The first one is close to her, the last one is them
+    at = (i) => clampToArena(end.clone().addScaledVector(n, (N - i) * 1.35));
+  shots.border(a, d, 7);
+  a.pose('slW', 300);
+  d.pose('guard', 300);
+  sfx.sink();
+  for (let i = 0; i < N; i++) {
+    const q = d.root.position.clone();
+    d.root.position.copy(at(i));
+    afterimage(d, 1.4 + i * 0.35, 'shade');
+    d.root.position.copy(q);
+    well(at(i), 1.1, 1.6);
+    burst(at(i).setY(0.1), 14, PARTICLE.void, 2.2, { size: 0.2, grav: 3, life: 0.8 });
+    yield* wait(0.07);
+  }
+  yield* wait(0.18);
+  // one step, one cut. What is done to the shadow is felt
+  for (let i = 0; i < N; i++) {
+    const from = a.pos.clone(),
+      to = at(i).addScaledVector(n, 0.4);
+    a.face(d.pos);
+    a.pose(i % 2 ? 'sl2' : 'sl', 3000);
+    sfx.whoosh(0.7);
+    yield* tween(0.1, (t) => a.pos.lerpVectors(from, to, t), easeOut);
+    slash(a, [i % 2 ? PI - 0.2 : 0.2, 0], 2.5, at(i).setY(1.2));
+    sfx.slice();
+    burst(at(i).setY(1.1), 34, PARTICLE.void, 6, { size: 0.2, life: 0.7 });
+    burst(at(i).setY(1.1), 12, PARTICLE.shade, 5, { size: 0.12, life: 0.6 });
+    hit(a, d, { dmg: 9 + i, pow: 0, react: ['hit', 'gut', 'hit2', 'crouch', 'open'], stop: 0.04 });
+    d.pos.copy(end);
+    yield* wait(0.09);
+  }
+  // and the last ear of it
+  a.pose('slW', 700);
+  d.pose('winded', 400);
+  sfx.charge(0.2);
+  yield* wait(0.24);
+  const from = a.pos.clone(),
+    past = clampToArena(end.clone().addScaledVector(n, -2.2));
+  a.pose('sl', 3400);
+  yield* tween(0.08, (t) => a.pos.lerpVectors(from, past, t));
+  slash(a, [0.15, 0], 3.4, d.chest());
   impact(0.05, a.K.color);
-  blast(d.chest(), 'shade', 1.1);
-  hit(a, d, { dmg: 56, pow: 3, fin: 1, vel: [10, 8] });
+  blast(d.chest(), 'shade', 1);
+  hit(a, d, { dmg: 66, pow: 3, fin: 1, vel: [7, 9] });
   yield* wait(0.45);
 }
