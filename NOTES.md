@@ -17,6 +17,7 @@ Decisions and preferences worth remembering between sessions. How the code works
 ## Tried and removed. Do not bring back
 
 - The flower fighter and the sound fighter: the powers did not fit the rest.
+- The gambler with a die for a head: the owner did not like the concept.
 - The replay after a knockout.
 - The relic chest.
 - Trophies: small lights on the winner's belt that could be used up for a beaten rival's move.

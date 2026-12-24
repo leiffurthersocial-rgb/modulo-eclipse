@@ -19,7 +19,6 @@ const IDS = [
   'death',
   'beast',
   'glass',
-  'luck',
   'chain',
   'silk',
 ];

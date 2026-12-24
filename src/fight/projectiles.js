@@ -209,19 +209,6 @@ const hand = (() => {
   return v.geo(0.05);
 })();
 
-// A playing card, flying flat, with one large pip
-export const cardGeo = (() => {
-  const v = new Vox();
-  for (let x = -5; x < 5; x++)
-    for (let z = -7; z < 7; z++) {
-      const rim = x == -5 || x == 4 || z == -7 || z == 6;
-      if (abs(x + 0.5) > 4 && abs(z + 0.5) > 6) continue;
-      const pip = abs(x + 0.5) + abs(z + 0.5) < 3.6;
-      v.set(x, 0, z, rim || pip ? '#fff' : '#223', rim ? 0.5 : pip ? 0.9 : 0.03);
-    }
-  return v.geo(0.055);
-})();
-
 // A sewing needle as long as an arm, thread still in it
 const needle = (() => {
   const v = new Vox();
@@ -253,6 +240,5 @@ export const PROJECTILE_SHAPE = {
   crescent,
   blade: bladeGeo,
   hand,
-  card: cardGeo,
   needle,
 };

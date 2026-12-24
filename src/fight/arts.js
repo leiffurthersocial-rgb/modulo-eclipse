@@ -1,6 +1,4 @@
 import { chain } from '../fx/chain.js';
-import { die, rollDie } from '../fx/dice.js';
-import { tag } from '../ui/hud.js';
 import { sfx } from '../audio/sfx.js';
 import { PI, cos, floor, hypot, max, min, pick, rand, random, sin, smooth, vec3 } from '../core/math.js';
 import { sim, tween, wait } from '../core/sim.js';
@@ -401,56 +399,6 @@ export const SHAPES = {
           erupt(vec3(to.x + cos(k * 0.9) * 1.4, 0, to.z + sin(k * 0.9) * 1.4), c, 0.8, o.material, k * 0.9);
       q.hit(to, 1.9, blow(o, 38, 2, 0.7, 30), { react: ['hit2'], vel: o.lift ? [4, 8] : undefined });
       yield* wait(0.34);
-    },
-  },
-
-  /** One die, really thrown. Everybody finds out together. */
-  gamble: {
-    as: 'shoot',
-    wind: 0.5,
-    min: 2.2,
-    max: 8.5,
-    flight: 11,
-    *go(q, o) {
-      const { a, d, c } = q;
-      a.pose('castW', 520);
-      yield* tween(0.22, (t) => {
-        a.face(d.pos);
-        glow(a.at(a.handR), 0.5 + t * 1.6, c, 0.7);
-      });
-      a.pose('cast', 2600);
-      sfx.whoosh(0.4);
-      q.throw(
-        (function* () {
-          const z = die(1.15),
-            from = a.at(a.handR),
-            to = clampToArena(d.pos.clone(), 9.5).setY(0),
-            n = yield* rollDie(z, from, to, { time: 0.55 });
-          if (!q.live()) return z.removeFromParent();
-          // it says what it is worth, and then it is
-          tag(a, `${n}`);
-          ring(to, 0.6 + n * 0.3, c, 0.3);
-          sfx.chime(420 + n * 90);
-          yield* tween(0.24, (t) => {
-            z.position.y = z.high + t * 0.4;
-            glow(z.position, 0.8 + n * 0.35 * t, c, 0.8);
-          });
-          z.removeFromParent();
-          if (n == 1) {
-            burst(z.position, 16, PARTICLE.dust, 2, { size: 0.2, life: 0.8 });
-            return;
-          }
-          blast(z.position, c, 0.3 + n * 0.12);
-          crater(to.x, to.z, 0.6 + n * 0.2, 0.05 * n, 1, SCORCH[c]);
-          burst(z.position, n * 14, PARTICLE[c], 4 + n, { size: 0.13, life: 0.6 });
-          sfx.boom(0.15 * n);
-          q.hit(to, 0.9 + n * 0.22, blow(o, 9 + n * 6, n > 4 ? 2 : 1, 0.25 + n * 0.1), {
-            react: ['hitUp', 'gut'],
-            vel: n == 6 ? [4, 9] : undefined,
-          });
-        })(),
-      );
-      yield* wait(0.24);
     },
   },
 

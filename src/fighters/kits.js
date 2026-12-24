@@ -18,7 +18,6 @@ import { kit as kanna } from './kanna/kit.js';
 import { kit as mujo } from './mujo/kit.js';
 import { kit as ulva } from './ulva/kit.js';
 import { kit as iris } from './iris/kit.js';
-import { kit as faro } from './faro/kit.js';
 import { kit as gorran } from './gorran/kit.js';
 import { kit as ito } from './ito/kit.js';
 
@@ -41,7 +40,6 @@ export const KITS = {
   death: mujo,
   beast: ulva,
   glass: iris,
-  luck: faro,
   chain: gorran,
   silk: ito,
 };
