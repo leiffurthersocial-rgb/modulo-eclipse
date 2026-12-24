@@ -107,6 +107,8 @@ When both have an ultimate ready at the same moment, neither waits: either two b
 | ![Totality: only the fighters still give light](docs/media/totality.jpg) | ![Naja's Spitting Cobra](docs/media/cobra.jpg) |
 | ------------------------------------------------------------------------ | ---------------------------------------------- |
 
+Who meets whom matters in small ways too. Crake keeps away from fire, Kiri sends shots back through a door behind whoever fired them, and how a beaten fighter disappears depends on both: ice cracks over them, crows fly off, or a last door opens under them. Coming unbound changes every fighter differently for the rest of the bout.
+
 When both fighters have come unbound, the eclipse closes once: **Totality**. For a few seconds there is no light in the arena but their own, and then the sun comes back.
 
 Things that only happen between certain fighters:

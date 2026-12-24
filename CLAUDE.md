@@ -55,6 +55,12 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 - **The picture itself.** `screen.shatter` cracks it (0 to about 1.5), `screen.mirror` turns it round. Set both back to 0.
 - **Borrowed moves.** Iris runs other kits' moves with a ghost as the attacker, so a move must work for any `a`: no `left`/`right`, and what it keeps on `a` must be set by the move itself.
 - **Scenes for two powers.** `fight/meetings.js` lists which pairs of elements share one, `fight/encounters.js` holds them. `f` and `o` are the two powers, `a` whoever wins, so each scene needs both endings. They come once in a bout (`ready.encounter` in `duel.js`).
+- **What starts a scene.** `cue` in `duel.js`: a heavy hit or a shot between two fighters who share one. A timer only helps out late in a bout.
+- **Endings.** `fight/endings.js` picks how a beaten fighter goes, from what they were made of and what beat them. Never let one raise the body, and end within two seconds.
+- **Shots that go wrong.** `fight/crossfire.js` holds what certain elements do to a shot that arrives.
+- **Instincts.** `fight/instincts.js` is plain data: which plan somebody leans towards against whom, and what is shown for it.
+- **Unbound.** `loose` in `data.js` is what a fighter keeps for the rest of the bout: `pace`, `arts`, `breath`, `steal`, `thorns`, `plates`, `ungrabbed`.
+- **Pale fighters.** `pale: true` in `data.js` tones down their flashes, which would otherwise turn the picture white.
 - **Small ones.** `fight/mix.js` says what a power's trace does to a certain other power (`mixed` in `duel.js`), at most every six seconds for each fighter.
 - **Crowds of things.** `many(geo, mat, n)` in `fx/many.js` is one instanced mesh with `put`, `aim` and `hide`; anything a kit shows with it must be hidden in its `reset`. `gate()` in `fx/gate.js` opens a door in the air.
 - **Rivals.** `rivals.js` keeps who beat whom in the browser's storage and hands each new `Brain` half of its old habits.

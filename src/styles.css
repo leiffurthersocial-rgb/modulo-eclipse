@@ -296,12 +296,13 @@ i.pop {
   opacity: 0.85;
   min-height: 1.2em;
   width: fit-content;
-  white-space: nowrap;
+  max-width: 100%;
   padding: 0 5px;
   background: #0b07108c;
 }
 .side.r .mind {
   margin-left: auto;
+  text-align: right;
 }
 .side .mind:empty {
   background: none;

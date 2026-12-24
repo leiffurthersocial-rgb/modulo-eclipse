@@ -43,7 +43,7 @@ export default {
   speed: 1.1,
   // How much a full bar is worth: 1 is average. Classes are a way to fight, not an amount of health
   health: 0.95,
-  power: 1.03,
+  power: 1.13,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.6, patience: 0.52, cunning: 0.95, nerve: 0.66, reflex: 0.18, range: 0.58 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match

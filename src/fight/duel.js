@@ -1100,9 +1100,8 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
             !D.down &&
             !D.dazed &&
             !(D.stunned > 0) &&
-            !D.block &&
             (d.ready.cross ?? 0) <= clockOf(d) &&
-            random() < 0.55
+            random() < 0.85
           ) {
             d.ready.cross = clockOf(d) + 10;
             won(D, 14);
