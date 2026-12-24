@@ -42,7 +42,7 @@ Combos, specials and ultimates start only from an opening somebody earned, and a
 | --------- | ------------------- | ------ | ------ | ------------------------------------------------ |
 | Titan     | Ovo, Hagane, Dolmen | most   | low    | Light blows bounce off while they swing          |
 | Berserker | Raika, Kiln, Ulva   | high   | grows  | The less health they have, the harder they hit   |
-| Assassin  | Vesper, Suzu, Naja  | least  | most   | A well-timed dodge ends behind you               |
+| Assassin  | Vesper, Suzu, Naja  | least  | most   | A well-timed dodge often ends behind you         |
 | Duelist   | Sival, Nerin, Orrin | normal | normal | A parry is answered at once, and hard            |
 | Sorcerer  | Aurel, Sumi, Iris   | low    | normal | A barrier swallows a blow now and then           |
 | Reaper    | Morrow, Kanna, Mujo | normal | normal | The fourth blow tears out some life and keeps it |

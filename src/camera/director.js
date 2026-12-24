@@ -23,6 +23,7 @@ import { left, other, right } from '../fight/bout.js';
 import { screen } from '../render/screen.js';
 import { shots } from './shots.js';
 import { sim } from '../core/sim.js';
+import { swell } from '../world/floor.js';
 
 export const cam = {
   p: vec3(0, 3, 11),
@@ -148,9 +149,11 @@ export function chooseShot(C, G, k = 5, cut = true) {
       near = min(near, q);
       far = max(far, q / portrait());
     }
+    // Shots that move have to be good a moment later, too
+    fn(tp, tl, 0.8);
     let s =
       random() * 1.5 -
-      blocked(p, G) * 3.6 -
+      max(blocked(p, G), blocked(tp, G)) * 3.6 -
       max(0, w - 60) * 0.09 -
       max(0, w - 78) * 0.2 -
       max(0, 2 - near) * 3 -
@@ -247,7 +250,11 @@ export function stepCam(dt, sdt) {
   camera.lookAt(c.l);
   const n = (i) => noise(t, i * 17.3) * 2 - 1;
   camera.position.x += n(1) * s * 0.3;
-  camera.position.y = max(0.18, camera.position.y + n(2) * s * 0.3);
+  // Above the floor, also where a wave is lifting it
+  const { x, y, z } = c.p,
+    lift = max(swell(x, z), swell(lerp(x, c.l.x, 0.35), lerp(z, c.l.z, 0.35)));
+  c.lift = lerp(c.lift || 0, lift, 1 - exp(-(lift > (c.lift || 0) ? 26 : 5) * dt));
+  camera.position.y = max(0.18 + c.lift * 1.25, y + n(2) * s * 0.3);
   camera.rotation.x += n(3) * s * 0.03;
   camera.rotation.y += n(4) * s * 0.03;
   camera.rotation.z += n(5) * s * 0.05;

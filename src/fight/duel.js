@@ -27,7 +27,7 @@ import { ring } from '../fx/decals.js';
 import { glow } from '../fx/halos.js';
 import { thread } from '../fx/lightning.js';
 import { dropWard, plate, raiseWard, strikeWard } from '../fx/ward.js';
-import { PARTICLE, burst } from '../fx/particles.js';
+import { PARTICLE, burst, puff } from '../fx/particles.js';
 import { tag } from '../ui/hud.js';
 import { wave } from '../world/floor.js';
 // The fight itself. Two minds (brain.js) act at the same time, on their own clocks, and nothing here knows who will
@@ -282,6 +282,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       won(D, 12);
       if (D.cls.ambush && !D.dashing) {
         D.earned = 'ambush';
+        D.next = null;
         D.think = 0.02;
       }
     }
@@ -522,7 +523,12 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       return true;
     }
     // Something only their kind can do
-    if ((a.ready.style ?? 0) <= clockOf(a) && !recent.includes(A.cls.play) && random() < 0.55) {
+    if (
+      (a.ready.style ?? 0) <= clockOf(a) &&
+      !recent.includes(A.cls.play) &&
+      random() < (a.styled ? 0.55 : 0.9)
+    ) {
+      a.styled = true;
       a.ready.style = clockOf(a) + 14;
       a.breath -= SCENE;
       end(A, D, A.cls.play);
@@ -863,7 +869,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       if (cash(A, 'parried')) return;
       return start(A, near ? pick(['heavy', 'launch', 'light']) : 'lunge');
     }
-    if (A.earned == 'ambush' && g < 6 && !D.down) {
+    if (A.earned == 'ambush' && g < 8 && !D.down) {
       A.earned = null;
       tag(a, 'Ambush');
       A.boost = A.cls.ambush;
@@ -902,7 +908,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
       // No use hitting someone who is not there yet
       lean.light = lean.heavy = lean.launch = lean.grab = lean.lunge = lean.special = lean.art = -3;
       lean.circle = 0.3;
-      lean.close = 0.2;
+      lean.close = g > 5 ? 0.9 : 0.2;
     }
     if (edge(a) > 0.75) {
       lean.back = -1;
@@ -979,7 +985,7 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
             : a.K.reach + plan.gap * 0.9,
       r = clamp((g - want) * 1.5, -0.8, 1),
       far = g > want + 2.4 && r > 0,
-      s = (far ? 6.4 : 2.7) * a.K.speed,
+      s = (far ? (g > 6 ? 8.6 : 6.4) : 2.7) * a.K.speed,
       v = n.clone().multiplyScalar(r);
     v.x += -n.z * A.side * (far ? 0.12 : 0.55);
     v.z += n.x * A.side * (far ? 0.12 : 0.55);
@@ -1017,7 +1023,19 @@ export function* duel(left, right, { recent = [], place = false } = {}) {
     // Steam, more of it the angrier they are
     if (A.cls.rage && f.hp < 650 && random() < (1 - f.hp / 650) * 0.7)
       f.shed(1, PARTICLE[f.c], 0.4, 1.9, 0.8);
-    if (f.charged) glow(f.at(f.handR), 1, f.c, 0.8);
+    // Loaded: the weapon burns until the last of it is spent
+    if (f.charged) {
+      const h = f.at(f.handR),
+        n = f.fwd();
+      glow(h, 1.3, f.c, 0.8);
+      for (let i = 0; i < 2; i++) {
+        const k = random() * 1.5;
+        puff(h.x + n.x * k, h.y + k * 0.3, h.z + n.z * k, 0, 1.3, 0, 0.4, 0.12, PARTICLE[f.c], 1);
+      }
+    }
+    // Every plate put on by a stance, until it breaks off
+    if (f.plates > (A.cls.plates || 0))
+      for (let i = 0; i < f.plates; i++) mote(i, f.plates, f.wide + 0.6, f.tall * 0.4, -1.3, f.c);
   };
 
   // ---- frame by frame

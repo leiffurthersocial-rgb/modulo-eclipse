@@ -13,7 +13,7 @@ export default {
   // Stats
   reach: 2.1,
   speed: 1.08,
-  power: 0.94,
+  power: 0.9,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.65, patience: 0.4, cunning: 0.7, nerve: 0.6, reflex: 0.21, range: 0.4 },
   // Body: voxel size, leg length in voxels, rim light, what glows inside when chipped, tint in a mirror match

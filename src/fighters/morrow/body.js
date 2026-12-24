@@ -1,8 +1,8 @@
 import { abs, floor, hash, hypot, sin } from '../../core/math.js';
 
 export function build(g, B) {
-  const r = '#7a1024',
-    r2 = '#4c0a18',
+  const r = '#4a0c1a',
+    r2 = '#30070f',
     k = '#17090f',
     go = '#c9a25a',
     sk = '#ecdcd6',
@@ -91,6 +91,14 @@ export function build(g, B) {
           '#c80e2c',
           1,
         );
+  }
+  // it hooks over at the end, like something that takes in a harvest
+  for (let i = 0; i < 13; i++) {
+    const z = 35 - Math.round(i * i * 0.05);
+    for (let k = 0; k < (i < 4 ? 3 : i < 9 ? 2 : 1); k++)
+      s.box(-1, 3 - i, z - k, i < 10 ? 0 : -1, 3 - i, z - k, k ? '#a00820' : '#ff2040', k ? 0.5 : 1.6);
+    // one step back is never a gap
+    if (i > 8) s.set(-1, 3 - i, z + 1, '#ff2040', 1.6);
   }
   g('wpn', s);
 }

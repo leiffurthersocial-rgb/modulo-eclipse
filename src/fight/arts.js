@@ -412,9 +412,16 @@ export const SHAPES = {
       a.pose(o.wind || 'crouch', 700);
       sfx.sink?.();
       yield* tween(0.16, () => a.shed(4, PARTICLE[c], 0.8, 1.5, 0.5));
-      burst(a.chest(), 34, PARTICLE[c], 4, { size: 0.15, life: 0.6 });
-      afterimage(a, 0.5, c);
+      const from = a.chest();
       q.pass(true);
+      if (o.sinks) {
+        // slowly, with the light still standing where they were
+        yield* tween(0.2, (t) => (a.pos.y = -t * 1.9));
+        q.throw(tween(0.7, (t) => glow(from.setY(1.3 + t * 0.9), 1.5 * (1 - t), c, 1)));
+      } else {
+        burst(from, 34, PARTICLE[c], 4, { size: 0.15, life: 0.6 });
+        afterimage(a, 0.5, c);
+      }
       a.vis(false);
       yield* wait(0.15);
       const n = direction(a.pos, d.pos),
@@ -422,13 +429,17 @@ export const SHAPES = {
       a.pos.copy(p);
       a.face(d.pos);
       a.yaw = a.yawTo;
-      a.vis(true).pose('slW', 900).snap();
+      a.vis(true)
+        .pose(o.sinks ? 'castW' : 'slW', 900)
+        .snap();
+      if (o.sinks) yield* tween(0.16, (t) => (a.pos.y = -1.9 * (1 - t)));
       burst(a.chest(), 26, PARTICLE[c], 3, { size: 0.14, life: 0.5 });
       ring(p, 1.4, c, 0.35);
       q.pass(false);
       yield* wait(0.1);
       a.pose(o.swing || 'sl', 3400);
-      slash(a, [0.25, 0], 2);
+      if (o.sinks) blast(a.at(a.handR), c, 0.35);
+      else slash(a, [0.25, 0], 2);
       sfx.swing(c);
       yield* wait(0.04);
       const r = q.hit(a.pos, a.K.reach + 0.6, blow(o, 28, 1, 0.55), { react: ['open', 'hit'] });
@@ -541,6 +552,7 @@ export const SHAPES = {
               // It turns well at first, and worse the longer it flies
               v.lerp(want, 1 - Math.exp(-(6 - t * 2.6) * dt));
               p.addScaledVector(v, dt);
+              glow(p, 0.75, c, 0.5);
               m.rotation.x += dt * 9;
               m.rotation.y += dt * 7;
               for (let j = 0; j < 2; j++)

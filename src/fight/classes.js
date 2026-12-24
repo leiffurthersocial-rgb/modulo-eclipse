@@ -26,7 +26,7 @@ export const CLASSES = {
   },
   assassin: {
     name: 'Assassin',
-    what: 'Every dodge ends behind you',
+    what: 'A dodge often ends behind you',
     tough: 0.86,
     deal: 1.32,
     ambush: 1.8,

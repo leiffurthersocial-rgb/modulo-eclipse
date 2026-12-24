@@ -2,7 +2,7 @@ import { PI, abs, atan2, hash, hypot, sin } from '../../core/math.js';
 
 const COAL = '#1b1722';
 const COAL2 = '#262030';
-const WHITE = '#8f8678';
+const WHITE = '#2c2430';
 const HOT = '#ffe2a0';
 const HAIR = '#2a2028';
 const SKIN = '#b98468';
@@ -15,7 +15,7 @@ const flame = (x, y, low) => {
     : y < low + tongue
       ? ['#e8883c', 0.7]
       : hash(x, y) > 0.9
-        ? '#7d7468'
+        ? '#3a3040'
         : WHITE;
 };
 
@@ -124,7 +124,7 @@ export function build(g, B) {
   );
   g(
     'cl',
-    B().box(-4, -5, 0, 3, 0, 0, (x, y) => (hash(x, y) > 0.9 ? '#7d7468' : WHITE)),
+    B().box(-4, -5, 0, 3, 0, 0, (x, y) => (hash(x, y) > 0.9 ? '#3a3040' : WHITE)),
   );
   g(
     'hem',
@@ -133,9 +133,11 @@ export function build(g, B) {
 
   // a black blade that burns along one side
   const w = B()
-    .box(-1, -1, -9, 0, 0, 4, (x, y, z) => ((z + 20) % 3 ? '#2a2230' : WHITE))
+    .box(-1, -1, -9, 0, 0, 4, (x, y, z) => ((z + 20) % 3 ? '#2a2230' : '#8f8678'))
     .box(-3, -2, 5, 2, 1, 5, '#d8a85a');
   for (let z = 6; z < 44; z++) {
+    // broken twice, and the pieces never fell
+    if ((z > 22 && z < 26) || (z > 32 && z < 35)) continue;
     const y = -((z - 6) ** 2) / 520;
     for (let x = -1; x < 1; x++)
       for (let k = -1; k < (z > 40 ? 0 : 2); k++)

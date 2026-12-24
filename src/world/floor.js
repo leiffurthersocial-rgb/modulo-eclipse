@@ -164,6 +164,16 @@ export const wave = (p, amp = 0.4, sp = 11, far = 13) => {
   waves.push({ x: p.x, z: p.z, r: 0.2, amp, sp, far });
 };
 
+/** How far waves are lifting the floor here, as the vertex shader has it. */
+export function swell(x, z) {
+  let y = 0;
+  for (const w of waves) {
+    const d = hypot(x - w.x, z - w.z) - w.r;
+    y += w.amp * (1 - w.r / w.far) ** 1.3 * exp(-d * d * 2.4);
+  }
+  return y;
+}
+
 const plate = { amp: 0, to: 0, hold: 0 };
 
 /** Iron filings on a humming plate: ridges and light gather in a pattern across the arena. */

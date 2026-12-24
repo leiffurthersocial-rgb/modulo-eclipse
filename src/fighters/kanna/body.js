@@ -1,8 +1,8 @@
 import { abs, hash, hypot } from '../../core/math.js';
 
-const CLOTH = '#a9b8b4';
-const CLOTH2 = '#8b9d9a';
-const DEEP = '#3d5452';
+const CLOTH = '#5c6e6b';
+const CLOTH2 = '#475856';
+const DEEP = '#223331';
 const HAIR = '#0a0e10';
 const HAIR2 = '#161d20';
 const SOUL = '#38ffd8';
@@ -11,6 +11,8 @@ const SOUL = '#38ffd8';
 const shroud = (bottom) => (x, y, z) => {
   const h = hash(x, y, z);
   if (y < bottom + 3 && hash(x, 5, z) > (y - bottom + 1.6) / 4) return undefined;
+  // what is left of the hem is only light
+  if (y < bottom + 3) return [SOUL, 0.8];
   return h > 0.8 ? CLOTH2 : h < 0.07 ? DEEP : CLOTH;
 };
 const rag = (w, len, dark) => (x, y) => {
@@ -64,7 +66,12 @@ export function build(g, B) {
   // the paper triangle
   for (let y = 0; y < 5; y++) h.box(-2 + (y >> 1), 7 + y, 5, 1 - (y >> 1), 7 + y, 5, '#e8f4ee', 0.35);
   g('hd', h);
-  g('hair', B().box(-4, -5, 0, 3, 0, 1, rag(9, 5, 1)));
+  g(
+    'hair',
+    B()
+      .box(-4, -5, 0, 3, 0, 1, rag(9, 5, 1))
+      .box(-1, -5, -1, 0, -5, -1, SOUL, 2.2),
+  );
 
   g('ua', B().cb(4, -8, 1, 4, CLOTH2).cb(6, -8, 2, 6, CLOTH).round(6, -8, 2, 6));
   g(

@@ -1,12 +1,14 @@
+import { scene } from '../render/renderer.js';
+import { Vox } from '../render/voxels.js';
 import { sfx } from '../audio/sfx.js';
 import { sound } from '../audio/synth.js';
 import { shots } from '../camera/shots.js';
-import { PI, cos, easeOut, max, min, pick, rand, random, sin, smooth, vec3 } from '../core/math.js';
+import { PI, cos, easeOut, floor, max, min, pick, rand, random, sin, smooth, vec3 } from '../core/math.js';
 import { settings } from '../core/settings.js';
 import { run, sim, tween, wait } from '../core/sim.js';
 import { clampToArena, dash, direction, heal, hit, parried, strike, strikeSpot } from './combat.js';
 import { STRIKES } from './poses.js';
-import { shot } from './projectiles.js';
+import { projectileMaterial, shot, thing } from './projectiles.js';
 import { afterimage } from '../fx/afterimage.js';
 import { blast } from '../fx/blast.js';
 import { rubble } from '../fx/debris.js';
@@ -35,12 +37,25 @@ function* square(a, d, gap) {
   d.face(a.pos);
 }
 
+// A square in a square, open at the corners, and a cross in the middle of it
+const signVox = new Vox();
+for (let x = -9; x < 9; x++)
+  for (let y = -9; y < 9; y++) {
+    const X = Math.abs(x + 0.5),
+      Y = Math.abs(y + 0.5),
+      q = max(X, Y),
+      o = min(X, Y);
+    if ((q > 8 && o < 6) || (q > 6 && q < 8 && o > 5) || (X + Y > 5 && X + Y < 6.5) || (q < 3 && o < 1))
+      signVox.set(x, y, 0, '#fff', 0.5);
+  }
+const signGeo = signVox.geo(0.1);
+
 export const SIGNATURES = {
   /** Titan: walks into it, and through it. */
   *bulwark(a, d) {
     yield* square(a, d, 4.4);
     call('Through All of It', a);
-    shots.duel(a, d);
+    shots.lock(a, d);
     a.pose('brace', 260);
     sfx.gong();
     yield* wait(0.35);
@@ -109,7 +124,7 @@ export const SIGNATURES = {
     d.air = true;
     const p = d.pos.clone(),
       top = a.pos.clone().setY(a.tall * 0.95);
-    shots.giant(a.pos, 2.4, 0.3);
+    shots.under(a, a.tall * 0.8, 5.4);
     yield* tween(0.34, (t) => d.pos.lerpVectors(p, top, t), easeOut);
     a.shed(30, PARTICLE[a.c], 0.8, 2, 0.8);
     yield* wait(0.18);
@@ -120,7 +135,7 @@ export const SIGNATURES = {
     d.pos.y = 0;
     crater(down.x, down.z, 2.6, 0.4, 1.3, SCORCH[a.c]);
     rubble(down, 50, 8, 9);
-    blast(down.clone().setY(0.4), a.c, 1.3);
+    blast(down.clone().setY(0.4), a.c, 0.75);
     wave(down, 0.8);
     shake(0.7);
     hit(a, d, { dmg: 74, pow: 3, fin: 1, vel: [3, 7] });
@@ -189,9 +204,9 @@ export const SIGNATURES = {
     }
     a.pose('win', 1200);
     a.shed(60, PARTICLE[a.c], 1.2, 5, 0.9);
-    blast(a.chest(), a.c, 0.7);
+    blast(a.chest(), a.c, 0.35);
     yield* wait(0.2);
-    shots.bullet(a, d);
+    shots.bullet(a, d, 0.6);
     for (let i = 0; i < 7; i++) {
       const s = a.K.combo[i % 4];
       a.pose(STRIKES[s][1] == a.poseName ? 'jab' : STRIKES[s][1], 4200);
@@ -279,7 +294,7 @@ export const SIGNATURES = {
     }
     yield* wait(0.32);
     // four comes from above
-    shots.above(a, d);
+    shots.under(d, 2.6);
     appear(start + 1, 0.35, 'slamW');
     a.air = true;
     a.pos.y = 6.4;
@@ -298,7 +313,7 @@ export const SIGNATURES = {
     impact(0.07, a.K.color);
     a.pos.copy(strikeSpot(a, d, 1.3)).setY(0);
     crater(d.pos.x, d.pos.z, 2.2, 0.3, 1.2, SCORCH[a.c]);
-    blast(d.chest(), a.c, 1.1);
+    blast(d.chest(), a.c, 0.7);
     hit(a, d, { dmg: 74, pow: 3, fin: 1, vel: [8, 7] });
     yield* wait(0.45);
   },
@@ -360,7 +375,7 @@ export const SIGNATURES = {
         w = beside(n, 1).multiplyScalar(1.5);
       // nobody moves
       a.face(a.pos.clone().add(n));
-      shots.shoulder(d, a);
+      shots.beyond(d, a);
       a.pose('taunt', 160);
       yield* wait(0.42);
       sfx.tick(0.5);
@@ -377,8 +392,14 @@ export const SIGNATURES = {
         life: 0.4,
       });
       sfx.slice();
-      impact(0.09, a.K.color);
-      burst(cut, 90, PARTICLE[a.c], 10, { dir: n, size: 0.14, life: 0.8 });
+      yield* wait(0.12);
+      impact(0.05, a.K.color);
+      for (const k of [-1, 1])
+        burst(cut, 18, PARTICLE[a.c], 8, {
+          dir: w.clone().setY(0.6).multiplyScalar(k),
+          size: 0.09,
+          life: 0.7,
+        });
       hit(a, d, { dmg: 128, pow: 3, fin: 1, vel: [7, 6], at: cut });
     }
     sim.world = 1;
@@ -400,37 +421,31 @@ export const SIGNATURES = {
       N = 6,
       P = [...Array(N)].map((_, i) => {
         const w = at + PI + (i / (N - 1) - 0.5) * 3.6;
-        return d.pos.clone().add(vec3(sin(w) * 4.3, 2 + (i % 2) * 1.1, cos(w) * 4.3));
+        return d.pos.clone().add(vec3(sin(w) * 4.3, 1.6 + (i % 2) * 0.9, cos(w) * 4.3));
       });
     let open = N;
+    const S = P.map((p) => {
+      const m = thing(signGeo, projectileMaterial[a.c]);
+      m.position.copy(p);
+      m.scale.setScalar(0.001);
+      return m;
+    });
     // they turn until they are used up
     run(
       (function* () {
         let t = 0;
         while (open > 0 && t < 6) {
           t += yield;
-          for (let i = N - open; i < N; i++) {
-            const k = min(1, max(0, t * 3 - i * 0.35));
-            if (!k) continue;
-            const p = P[i],
-              m = direction(p, d.pos),
-              s = beside(m, 1);
-            for (let j = 0; j < 8; j++) {
-              const u = (j / 8) * PI * 2 + t * (i % 2 ? 3 : -3),
-                r = 0.72 * k;
-              glow(
-                p
-                  .clone()
-                  .addScaledVector(s, cos(u) * r)
-                  .setY(p.y + sin(u) * r),
-                0.55,
-                a.c,
-                1.6,
-              );
-            }
-            glow(p, 0.9 * k, a.c, 0.7);
-          }
+          S.forEach((m, i) => {
+            const k = min(1, max(0, t * 5 - i * 0.55));
+            m.visible = i >= N - open;
+            m.lookAt(d.pos.x, m.position.y * 0.6 + 0.5, d.pos.z);
+            // in steps, like the hand of a clock
+            m.rotateZ((floor(t * 9) / 9) * (i % 2 ? 1.6 : -1.6));
+            m.scale.setScalar(max(0.001, k));
+          });
         }
+        for (const m of S) scene.remove(m);
       })(),
     );
     for (let i = 0; i < N; i++) {

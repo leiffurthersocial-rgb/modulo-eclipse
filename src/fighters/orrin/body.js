@@ -4,8 +4,7 @@ const NIGHT = '#222c66';
 const NIGHT2 = '#303c86';
 const GOLD = '#b8893c';
 const GOLD2 = '#6e4e26';
-const IVORY = '#d8cfbe';
-const MOON = '#c6d2ff';
+const MOON = '#8f9dff';
 const SAND = MOON;
 
 // Midnight cloth with a few stars sewn in
@@ -45,7 +44,7 @@ export function build(g, B) {
   // glass: wide, a neck no thicker than a finger, wide again
   const t = B(),
     R = [5.2, 4.4, 3, 1.5, 1.5, 3, 4.6];
-  for (let y = 0; y < 7; y++) disc(t, y, y, R[y], SAND, y == 3 || y == 4 ? 3 : 0.55);
+  for (let y = 0; y < 7; y++) disc(t, y, y, R[y], SAND, y == 3 || y == 4 ? 3 : 0.2);
   for (const x of [-7, 6]) t.box(x, 0, -1, x, 7, 0, GOLD);
   disc(t, 7, 7, 6.2, GOLD);
   // the chest, square shoulders tapering to the glass
@@ -70,7 +69,7 @@ export function build(g, B) {
           Z = (z + 0.5) / 4.2;
         if (X * X + Y * Y + Z * Z > 1.12) continue;
         const night = x >= 0;
-        h.set(x, y, z, z < -1 ? GOLD2 : night ? NIGHT : IVORY);
+        h.set(x, y, z, z < -1 ? GOLD2 : night ? NIGHT : '#5a5148');
       }
   const front = (x, y, c, e = 0) => {
     for (let z = 4; z > -4; z--)
@@ -108,15 +107,15 @@ export function build(g, B) {
   g(
     'fa',
     disc(disc(B(), -2, 0, 2.7, cloth), -3, -3, 3.1, GOLD)
-      .cb(4, -7, -4, 4, IVORY)
-      .cb(4, -10, -8, 4, IVORY)
+      .cb(4, -7, -4, 4, NIGHT2)
+      .cb(4, -10, -8, 4, '#5a5148')
       .box(-2, -8, -2, 1, -8, 1, GOLD2),
   );
   g('th', B().cb(4, -11, 1, 5, NIGHT).cb(4, -5, 1, 6, cloth));
   g(
     'sh',
     disc(B(), -1, 0, 3.1, GOLD)
-      .cb(4, -8, -2, 4, IVORY)
+      .cb(4, -8, -2, 4, NIGHT2)
       .cb(4, -5, -5, 4, GOLD2)
       .box(-2, -11, -2, 1, -9, 4, NIGHT)
       .box(-1, -11, 5, 0, -10, 6, GOLD),

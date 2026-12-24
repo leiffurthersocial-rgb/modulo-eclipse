@@ -18,14 +18,12 @@ export function build(g, B) {
   g(
     'pel',
     B()
-      .cb(9 + 1, -5, 3, 7, (x, y) => (y > 1 ? SEAL : hash(x, y) > 0.7 ? WASH : INK))
+      .cb(9 + 1, -5, 3, 7, (x, y) => (y > 1 ? GREY : hash(x, y) > 0.7 ? WASH : INK))
       .round(10, -5, 3, 7),
   );
   const t = B()
     .cb(8, 0, 4, 6, WASH)
-    .cb(12, 4, 11, 7, (x, y, z) =>
-      abs(x + 0.5) < 6 - (y - 4) * 0.55 && z > 2 ? PAPER : hash(x, y, z) > 0.75 ? WASH : INK,
-    )
+    .cb(12, 4, 11, 7, (x, y, z) => (hash(x, y, z) > 0.75 ? WASH : INK))
     .round(12, 4, 11, 7);
   // one breath, one circle, and it does not close
   for (let x = -5; x < 5; x++)
@@ -33,16 +31,14 @@ export function build(g, B) {
       const q = hypot(x + 0.5, y - 5.5),
         w = atan2(y - 5.5, x + 0.5),
         thick = 1.6 - abs(sin(w * 0.5 + 0.7)) * 0.7;
-      if (q < 5) t.set(x, y, 4, PAPER, 0.35);
-      if (abs(q - 3.3) < thick * 0.6 && !(w > 0.5 && w < 1.15)) t.set(x, y, 4, INK);
+      if (abs(q - 3.3) < thick * 0.6 && !(w > 0.5 && w < 1.15)) t.set(x, y, 4, '#fff2dc', 3);
     }
-  t.box(3, 0, 4, 4, 1, 4, SEAL, 0.8);
   // the roll of paper on the back
   for (let x = -11; x < 11; x++)
     for (let y = -3; y < 3; y++)
       for (let z = -3; z < 3; z++)
         if (hypot(y + 0.5, z + 0.5) < (abs(x + 0.5) > 9 ? 1.6 : 3))
-          t.set(x, y + 9, z - 7, abs(x + 0.5) > 9 ? SEAL : x == -5 || x == 4 ? INK : PAPER);
+          t.set(x, y + 9, z - 7, abs(x + 0.5) > 9 ? GREY : x == -5 || x == 4 ? INK : PAPER);
   g('tor', t);
 
   const h = B().cb(6, 0, 7, 6, SKIN).round(6, 0, 7, 6);
@@ -88,7 +84,7 @@ export function build(g, B) {
 
   // a brush as tall as its owner
   const w = B().box(-1, -1, -22, 0, 0, 16, (x, y, z) => ((z + 60) % 9 == 0 ? '#8a6a3c' : '#4a2f22'));
-  w.box(-2, -2, 17, 1, 1, 20, '#b08a4c').box(-1, -1, -25, 0, 0, -23, SEAL);
+  w.box(-2, -2, 17, 1, 1, 20, '#b08a4c').box(-1, -1, -25, 0, 0, -23, GREY);
   for (let z = 21; z < 38; z++) {
     const u = (z - 21) / 17,
       r = 3.6 * Math.sqrt(sin((0.25 + u * 0.75) * Math.PI) + 0.02);

@@ -11,8 +11,13 @@ const shag = (v, w, y0, y1, d, zo = 0, keep = 0.5) => {
   for (let x = -w / 2 - 1; x <= w / 2; x++)
     for (let z = -(d >> 1) - 1 + zo; z <= (d >> 1) + zo; z++)
       for (let y = y0 - 1; y <= y1; y++)
-        if (!v.has(x, y, z) && hash(x * 3, y, z * 5) > keep && (y + x * 2 + z) % 3 == 0)
-          v.set(x, y, z, hash(x, y, z, 2) > 0.7 ? '#3a3a36' : fur(x, y, z));
+        // in clumps of a few hairs, each hanging a little lower than the last
+        if (
+          !v.has(x, y, z) &&
+          hash(x >> 1, (y + ((x >> 1) & 1) * 2) >> 2, z >> 1) > keep &&
+          (y & 3) < 1 + hash(x >> 1, z >> 1) * 3
+        )
+          v.set(x, y, z, fur(x >> 1, y, z >> 1));
   return v;
 };
 
@@ -28,6 +33,19 @@ export function build(g, B) {
   );
   const t = B().cb(8, 0, 4, 6, SKIN).cb(10, 4, 10, 6, SKIN).round(10, 4, 10, 6);
   shag(t, 14, 9, 12, 8, -1, 0.35);
+  // a ridge from the neck down, the way it stands up when something is near
+  for (let i = 0; i < 5; i++)
+    for (let k = 0; k < 3 + (i > 1 && i < 4); k++)
+      t.box(
+        -1,
+        3 + i * 2 + (k >> 1),
+        -5 - k,
+        0,
+        3 + i * 2 + (k >> 1),
+        -5 - k,
+        k > 1 ? EYE : '#121214',
+        k > 1 ? 2.5 : 0,
+      );
   // bandages, and three lines that never healed and never went dark
   t.box(-4, 0, 3, 3, 2, 3, (x, y) => ((x + y) % 4 ? '#4c3c34' : '#2c221e'));
   for (let i = 0; i < 3; i++)

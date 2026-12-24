@@ -42,10 +42,10 @@ export default {
   combo: ['cross', 'sl2', 'sl', 'upper', 'sl'],
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
-    { shape: 'seekers', name: 'Night Lights', n: 5, size: 0.36 },
-    { shape: 'through', name: 'Cold Passing' },
+    { shape: 'seekers', name: 'Night Lights', n: 4, size: 0.36 },
+    { shape: 'behind', name: 'Cold Passing', sinks: true, swing: 'cast2' },
   ],
-  touch: { say: 'Haunted', time: 2.4, tire: 12, slow: 0.88 },
+  touch: { say: 'Haunted', time: 2.4, slow: 0.86 },
   projectile: { shape: 'orb', size: 0.8, speed: 19, glow: 2.2, volley: 7 },
   // Colour over life, bright to spent, in HDR
   particle: {

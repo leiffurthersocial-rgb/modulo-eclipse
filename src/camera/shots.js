@@ -101,7 +101,10 @@ export const shots = {
         f(p, l, 0);
         const n = direction(a.pos, d.pos),
           q = smooth(clamp((t - 0.7) * 0.9));
-        p.lerp(vec3(a.pos.x - n.x * 3.6 + n.z * -1.7, 2.2, a.pos.z - n.z * 3.6 + n.x * 1.7), (1 - q) * 0.9);
+        p.lerp(
+          vec3(a.pos.x - n.x * 3.6 + n.z * -(a.wide + 1.4), 2.2, a.pos.z - n.z * 3.6 + n.x * (a.wide + 1.4)),
+          (1 - q) * 0.9,
+        );
         l.lerp(vec3(d.pos.x, 1.4, d.pos.z), (1 - q) * 0.6);
         return 42 + q * 4;
       },
@@ -272,6 +275,19 @@ export const shots = {
       9,
     );
   },
+  /** From the floor beside them, up at whatever is about to come down. */
+  under(d, y = 2.4, r = 3.6) {
+    const q = d.pos.clone();
+    chooseShot(
+      [0.4, -0.4, 1.1, -1.1, 2, -2].map((g) => (p, l, t) => {
+        l.set(q.x, y - min(t, 1) * 0.5, q.z);
+        p.set(q.x + sin(g) * r * portrait(), 0.5, q.z + cos(g) * r * portrait());
+        return 50;
+      }),
+      [d],
+      9,
+    );
+  },
   above(a, d) {
     setShot(
       (p, l, t) => {
@@ -374,11 +390,11 @@ export const shots = {
     );
   },
   // A fast swing round a moment that hangs in the air
-  bullet(a, d) {
+  bullet(a, d, spin = 1.5) {
     chooseShot(
       [-0.9, -0.5, 0.1, 0.6, 2.4, -2.4].map((g0) => (p, l, t) => {
         const m = midpoint(a, d),
-          g = g0 + t * 1.5,
+          g = g0 + t * spin,
           r = (4.3 + a.pos.distanceTo(d.pos) * 0.35) * portrait();
         l.copy(m).y += 1.2;
         p.set(m.x + sin(g) * r, m.y + 0.9, m.z + cos(g) * r);
