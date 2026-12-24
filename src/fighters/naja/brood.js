@@ -1,3 +1,4 @@
+import { thing } from '../../fight/projectiles.js';
 import { lamp } from '../../render/lights.js';
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfx.js';
@@ -178,8 +179,42 @@ export const spit = (p, n = 20, s = 1) => {
   glow(p, 2.2 * s, 'venom', 0.7, 0.25);
 };
 
+// What it is called after: ribs of thick glass, a lip, and somebody else's hand on the lid
+const jarGeo = (() => {
+  const v = new Vox(),
+    R = 44;
+  for (let k = 0; k < 280; k++) {
+    const g = (k / 280) * PI * 2,
+      x = floor(cos(g) * R),
+      z = floor(sin(g) * R),
+      rib = k % 28 < 3;
+    if (rib)
+      for (let y = 0; y < 38; y++) {
+        const n = y > 27 ? 1 - (y - 27) * 0.022 : 1;
+        v.box(
+          floor(x * n),
+          y,
+          floor(z * n),
+          floor(x * n) + 1,
+          y,
+          floor(z * n) + 1,
+          y % 9 ? '#3c1636' : '#ff8ae8',
+          y % 9 ? 0.25 : 1,
+        );
+      }
+    for (const [y, n, e] of [
+      [27, 1, 0.8],
+      [38, 0.77, 1.2],
+      [40, 0.79, 0.5],
+    ])
+      v.box(floor(x * n), y, floor(z * n), floor(x * n) + 1, y + 1, floor(z * n) + 1, '#d85ac4', e);
+  }
+  return v.geo(0.32);
+})();
+
 export function* theJar(a, d) {
   yield* domain(a, 'Domain: The Jar');
+  const jar = thing(jarGeo, mat);
   const p0 = clampToArena(d.pos.clone(), 4);
   d.pos.copy(p0);
   a.pos.copy(clampToArena(p0.clone().addScaledVector(direction(p0, a.pos), 5), 9));
@@ -284,6 +319,7 @@ export function* theJar(a, d) {
   sfx.hum(1.4, 500, 60);
   attractor.on = 0;
   yield* tween(1.4, (t, s) => {
+    jar.scale.set(1 - t * 0.3, 1 - t * 0.35, 1 - t * 0.3);
     const f = a.at(a.handR).add(vec3(0, 0.25, 0));
     fill(deep * (1 - t), e + s, 13 * (1 - t * 0.6));
     for (let i = 0; i < 12; i++) {
@@ -331,6 +367,7 @@ export function* theJar(a, d) {
   }
   sound.music = 1;
   uniforms.uDark.value = 0;
+  jar.removeFromParent();
   run(undomain(a));
   const q = d.pos.clone();
   for (let i = 0; i < 12; i++)

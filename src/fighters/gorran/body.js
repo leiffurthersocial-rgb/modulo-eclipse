@@ -1,7 +1,7 @@
 import { abs, hash } from '../../core/math.js';
 
-const SKIN = '#77727e';
-const SKIN2 = '#66616e';
+const SKIN = '#524e5a';
+const SKIN2 = '#45414d';
 const RAG = '#1c1a22';
 const RAG2 = '#29252f';
 const IRON = '#70748a';
@@ -70,10 +70,21 @@ export function build(g, B) {
     'lock',
     B()
       .box(-3, -3, 0, 2, 1, 2, (x, y) => (abs(x + 0.5) > 2 || y == -3 || y == 1 ? IRON : IRON2))
-      .box(-1, -2, 3, 0, 0, 3, GLOW, 7)
+      .box(-1, -2, 3, 0, 0, 3, GLOW, 2.5)
       .box(-2, 2, 1, -2, 4, 1, IRON)
       .box(1, 2, 1, 1, 4, 1, IRON)
       .box(-2, 5, 1, 1, 5, 1, IRON),
+  );
+  // the one over the heart was made by somebody who was afraid
+  g(
+    'lock2',
+    B()
+      .box(-4, -5, 0, 3, 2, 2, (x, y) => (abs(x + 0.5) > 3 || y == -5 || y == 2 ? SHINE : IRON2))
+      .box(-1, -3, 3, 0, 0, 3, GLOW, 8)
+      .box(-2, -1, 3, 1, 0, 3, GLOW, 8)
+      .box(-3, 3, 1, -3, 6, 1, IRON)
+      .box(2, 3, 1, 2, 6, 1, IRON)
+      .box(-3, 7, 1, 2, 7, 1, IRON),
   );
   g('ua', B().cb(10, -9, 2, 10, skin).round(10, -9, 2, 10).cb(12, -4, 0, 11, wound).round(12, -4, 0, 11));
   g(
@@ -84,8 +95,8 @@ export function build(g, B) {
       .cb(12, -8, -6, 12, IRON2)
       .round(12, -8, -6, 12)
       .cb(8, -13, -9, 8, skin)
-      .box(-6, -7, 5, -4, -7, 6, GLOW, 3)
-      .box(3, -7, 5, 5, -7, 6, GLOW, 3),
+      .box(-6, -7, 5, -4, -7, 6, SHINE)
+      .box(3, -7, 5, 5, -7, 6, SHINE),
   );
   g('th', B().cb(10, -9, 1, 10, rag).round(10, -9, 1, 10));
   g(

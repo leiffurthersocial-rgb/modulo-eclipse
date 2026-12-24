@@ -228,7 +228,7 @@ const weight = (() => {
         const m = [x, y, z].filter((q) => q == -5 || q == 4).length;
         if (!m || m == 3) continue;
         const mark = m == 1 && [x, y, z].filter((q) => abs(q + 0.5) < 1).length;
-        v.set(x, y, z, m == 2 ? '#99a' : mark ? '#fff' : '#334', mark ? 0.8 : 0.05);
+        v.set(x, y, z, m == 2 ? '#aab' : mark ? '#fff' : '#223', mark ? 1.1 : 0);
       }
   return v.geo(0.06);
 })();

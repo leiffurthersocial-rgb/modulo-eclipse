@@ -42,14 +42,14 @@ const line = (a, b, life = 0.05, w = 0.03) => thread(a, b, life, w, 'silk');
 
 const needleGeo = (() => {
   const v = new Vox(),
-    steel = (x, y, z) => (hash(x, y, z) > 0.7 ? '#fff4f6' : '#ffc4d4');
+    steel = (x, y, z) => (hash(x, y, z) > 0.93 ? '#fff4f6' : '#e8b4c4');
   for (let z = -40; z < 40; z++) {
-    const w = z > 20 ? (40 - z) / 7 : z < -26 ? 2.8 : 2.6;
-    for (let x = -3; x < 3; x++)
+    const w = z > 20 ? (40 - z) / 7 : z < -26 ? 4 : 2.6;
+    for (let x = -4; x < 4; x++)
       for (let y = -3; y < 3; y++) {
         if (hypot(x + 0.5, y + 0.5) > w) continue;
-        if (z < -28 && z > -38 && abs(x + 0.5) < 1) continue;
-        v.set(x, y, z, z > 32 ? ROSE : steel(x, y, z), z > 32 ? 2.4 : 0.45);
+        if (z < -28 && z > -38 && abs(x + 0.5) < 2) continue;
+        v.set(x, y, z, z > 26 ? ROSE : steel(x, y, z), z > 26 ? 2.4 : 0.3);
       }
   }
   return v.geo(0.1);
@@ -81,10 +81,19 @@ export function* longSeam(a, d) {
   d.face(a.pos);
   shots.border(a, d, 11);
   a.pose('cast', 600);
-  const strand = (w = 0.05) => {
+  const strand = (w = 0.1) => {
     for (let i = 1; i < tail.length; i++)
       if (tail[i].y > -0.4 || tail[i - 1].y > -0.4) line(tail[i - 1], tail[i], 0.05, w);
     if (tail.length) line(a.at(a.handR), tail[0], 0.05, w * 0.6);
+    // short ones on the floor between the holes. That is what makes it sewing
+    for (let i = 1; i < dive.length; i++)
+      for (let k = 0; k < 5; k++) {
+        const p = dive[i - 1]
+          .clone()
+          .lerp(dive[i], (k + 0.2) / 5)
+          .setY(0.08);
+        line(p, p.clone().lerp(dive[i].clone().setY(0.08), 0.1 + k * 0.05), 0.05, w * 0.8);
+      }
   };
   let was = 1,
     every = 0;
@@ -143,9 +152,9 @@ export function* longSeam(a, d) {
   a.pose('castW', 400);
   uniforms.uDark.value = 0.45;
   sound.music = 0;
-  yield* tween(0.65, () => {
-    strand(0.03);
-    line(at, o.position, 0.05, 0.03);
+  yield* tween(0.4, () => {
+    strand(0.06);
+    line(at, o.position, 0.05, 0.06);
     d.pose('kneel', 200);
   });
   uniforms.uDark.value = 0;
@@ -308,7 +317,7 @@ export function* chrysalis(a, d) {
   o.removeFromParent();
   sfx.glass(1.2);
   sfx.rustle(1.5);
-  run(undomain(a));
+  shots.giant(vec3(0.6, 2, 0), 3.2, -0.3);
   a.pose('win', 1400);
   moths.visible = true;
   const M = [...Array(90)].map(() => ({
@@ -322,7 +331,7 @@ export function* chrysalis(a, d) {
     (function* () {
       yield* tween(1.9, (t, s) => {
         M.forEach((m, i) => {
-          const r = m.r * easeOut(min(1, t * 1.6)) + 0.3,
+          const r = m.r * easeOut(min(1, t * 1.6)) + 0.9,
             g = m.g + m.w * s * 0.4;
           o3.position.set(
             e.x + cos(g) * r,
@@ -330,7 +339,7 @@ export function* chrysalis(a, d) {
             e.z + sin(g) * r,
           );
           o3.rotation.set(0.4, -g + (m.w > 0 ? 0 : PI), sin(s * 34 + m.f) * 0.8);
-          o3.scale.setScalar(1.6 * (1 - t ** 4));
+          o3.scale.setScalar(0.95 * (1 - t ** 4));
           o3.updateMatrix();
           moths.setMatrixAt(i, o3.matrix);
         });
@@ -342,6 +351,8 @@ export function* chrysalis(a, d) {
   d.vis(true);
   d.pos.copy(e).y -= 1.2;
   d.pose('hang', 900);
+  yield* wait(0.5);
+  run(undomain(a));
   const y = d.pos.y;
   yield* tween(0.26, (t) => (d.pos.y = y * (1 - t * t)));
   d.air = false;
@@ -351,7 +362,7 @@ export function* chrysalis(a, d) {
   yield* wait(1);
 }
 
-const legGeo = legVox(new Vox(), 1.25).geo(0.17);
+const legGeo = legVox(new Vox(), 1.25, 5).geo(0.17);
 const shell = voxMat(0.17, { rough: 0.35, bev: 0.7, rim: '#8a2c4c' });
 const faceGeo = (() => {
   const v = new Vox();
@@ -442,7 +453,7 @@ export function* therest(a, d) {
   sfx.drone();
   uniforms.uDark.value = 0.2;
   yield* tween(0.8, (t) => {
-    face.position.set(0, 16 - 10.6 * easeOut(t), 0.9);
+    face.position.set(0, 16 - 9.4 * easeOut(t), 0.9);
     face.rotation.x = 0.45 * t;
     d.pose('open', 200);
     d.face(face.position);
@@ -451,29 +462,30 @@ export function* therest(a, d) {
   sound.music = 1;
   uniforms.uDark.value = 0;
   // it walks on them
-  for (let k = 0; k < 6; k++) {
-    const q = legs[(k * 3 + 1) % 8],
+  for (let k = 0; k < 4; k++) {
+    // the ones at the back, so that nothing comes between her face and the light
+    const q = legs[[3, 5, 2, 4][k]],
       r0 = q.r;
-    if (k == 3) shots.giant(vec3(0, 1, 0), 2.8, -0.12);
+    if (k == 2) shots.giant(vec3(0, 1, 0), 3, -0.12);
     yield* tween(0.13, (t) => {
       q.lift = 3 * t;
-      q.r = lerp(r0, 1.2, t);
+      q.r = lerp(r0, 1.7, t);
       all();
       face.rotation.z = sin(k + t) * 0.12;
     });
     yield* tween(0.07, (t) => {
       q.lift = 3 * (1 - t * t);
-      q.r = lerp(1.2, 0.35, t);
+      q.r = lerp(1.7, 1, t);
       all();
     });
     rubble(c, 12, 6, 7);
     crater(rand(-0.6, 0.6), rand(-0.6, 0.6), 1.2, 0.2, 1, SCORCH.silk);
     sfx.thud(1);
-    hit(a, d, { dmg: 13 + k, pow: 1, react: ['hit', 'hit2', 'gut', 'kneel'] });
+    hit(a, d, { dmg: 18 + k, pow: 1, react: ['hit', 'hit2', 'gut', 'kneel'] });
     d.pos.copy(c);
     run(
       tween(0.25, (t) => {
-        q.r = lerp(0.35, 4.4, t);
+        q.r = lerp(1, 4.4, t);
         q.lift = sin(t * PI) * 1.4;
       }),
     );
@@ -488,7 +500,7 @@ export function* therest(a, d) {
       q.lift = 3.4 * smooth(t);
       q.r = lerp(R[i], 5.6, t);
     });
-    face.position.y = 5.4 + t * 1.4;
+    face.position.y = 6.6 + t;
     all();
     d.pose('brace', 200);
   });
@@ -497,7 +509,7 @@ export function* therest(a, d) {
       q.lift = 3.4 * (1 - t * t);
       q.r = lerp(5.6, 0.5, t);
     });
-    face.position.y = 6.8 - 3.2 * t;
+    face.position.y = 7.6 - 3.2 * t;
     all();
   });
   ruin(a, d, c, 172, { frame: '#ffe0ea', r: 4.8, deep: 0.9 });

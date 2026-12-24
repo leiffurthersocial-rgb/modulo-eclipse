@@ -246,9 +246,12 @@ export const shots = {
   },
   // From the side at arm's length, turning slowly
   /** Before an execution. Three ways to look at it, in turn. */
-  grim(a, d) {
+  grim(a, d, lift = 0) {
     grim = (grim + 1) % 3;
-    const way = grim;
+    const way = grim,
+      // everybody's head, however large they are and however high they are held
+      big = max(1, max(a.tall, d.tall) / 2.3),
+      up = max(1, 0.45 * max(a.tall, d.tall)) + lift * 0.35;
     chooseShot(
       (way == 1 ? [0.5, -0.5, 0.75, -0.75] : [0, 0.45, -0.45]).flatMap((z) =>
         [0, 1].map((k) => (p, l, t) => {
@@ -256,17 +259,17 @@ export const shots = {
             n = direction(a.pos, d.pos),
             s = k ? -1 : 1,
             gap = a.pos.distanceTo(d.pos);
-          l.copy(m).y += 1;
+          l.copy(m).y = m.y * 0.6 + up;
           if (way == 1) {
             // from behind the one on one knee, up at the other
             const g = atan2(n.x, n.z) + z,
-              r = (gap * 0.5 + 2.9 - min(t, 2) * 0.2) * portrait();
+              r = ((gap * 0.5 + 2.9 - min(t, 2) * 0.2) * big + lift * 0.8) * portrait();
             l.y += 0.35;
             p.set(m.x + sin(g) * r, m.y + 0.4, m.z + cos(g) * r);
             return 46;
           }
           const g = atan2(-n.z * s, n.x * s) + z + (way ? 0 : t * 0.16),
-            r = (3.5 + gap * 0.3 + (way ? 1.4 - min(t, 1.6) * 1.25 : 0)) * portrait();
+            r = ((3.5 + gap * 0.3 + (way ? 1.4 - min(t, 1.6) * 1.25 : 0)) * big + lift * 0.8) * portrait();
           p.set(m.x + sin(g) * r, m.y + (way ? 1.3 : 0.75), m.z + cos(g) * r);
           return 40;
         }),
@@ -276,16 +279,53 @@ export const shots = {
     );
   },
   /** From the floor beside them, up at whatever is about to come down. */
-  under(d, y = 2.4, r = 3.6) {
-    const q = d.pos.clone();
+  /** Low, looking up at d. With `a` it stays beside the line between the two, so that both can be seen. */
+  under(d, y = 2.4, r = 3.6, a = null) {
+    const q = d.pos.clone(),
+      line = a && atan2(a.pos.x - q.x, a.pos.z - q.z);
+    if (a) q.lerp(a.pos, 0.35);
     chooseShot(
-      [0.4, -0.4, 1.1, -1.1, 2, -2].map((g) => (p, l, t) => {
-        l.set(q.x, y - min(t, 1) * 0.5, q.z);
-        p.set(q.x + sin(g) * r * portrait(), 0.5, q.z + cos(g) * r * portrait());
-        return 50;
+      (a ? [1.2, -1.2, 1.5, -1.5, 1.8, -1.8].map((g) => line + g) : [0.4, -0.4, 1.1, -1.1, 2, -2]).map(
+        (g) => (p, l, t) => {
+          l.set(q.x, y - min(t, 1) * 0.5, q.z);
+          p.set(q.x + sin(g) * r * portrait(), 0.5, q.z + cos(g) * r * portrait());
+          return 50;
+        },
+      ),
+      a ? [a, d] : [d],
+      9,
+    );
+  },
+  /** For what is drawn in the air round somebody and flat across the line: nearly from the front, past a. */
+  figure(a, d) {
+    chooseShot(
+      [0.62, -0.62, 0.8, -0.8].map((k) => (p, l, t) => {
+        const g = atan2(a.pos.x - d.pos.x, a.pos.z - d.pos.z) + k,
+          r = (6 - min(t, 2) * 0.25) * portrait();
+        l.copy(d.pos).y += 1.4;
+        p.set(d.pos.x + sin(g) * r, 1.6, d.pos.z + cos(g) * r);
+        return 48;
       }),
       [d],
-      9,
+      7,
+    );
+  },
+  /** Behind the shoulder of somebody who is turning, looking at what they swing round. */
+  swung(a, d) {
+    let g = null;
+    setShot(
+      (p, l) => {
+        const to = atan2(d.pos.x - a.pos.x, d.pos.z - a.pos.z);
+        if (g === null) g = to;
+        g += atan2(sin(to - g), cos(to - g)) * 0.15;
+        const s = g + 0.5;
+        l.copy(a.pos).lerp(d.pos, 0.55).y = 0.9;
+        p.set(a.pos.x - sin(s) * 5.4 * portrait(), 2.7, a.pos.z - cos(s) * 5.4 * portrait());
+        return 62;
+      },
+      true,
+      5,
+      [a, d],
     );
   },
   above(a, d) {
@@ -318,7 +358,7 @@ export const shots = {
         l.copy(a.pos).lerp(d.pos, 0.45).y += 0.9;
         const m = d.pos;
         p.set(m.x + s, 0.5 + max(0, t - 0.9) * 1.2, m.z + 7.5 * portrait());
-        return 54;
+        return 62;
       }),
       [a, d],
       8,

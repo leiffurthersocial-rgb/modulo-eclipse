@@ -30,7 +30,7 @@ import { rubble } from '../../fx/debris.js';
 import { arc } from '../../fx/decals.js';
 import { glow } from '../../fx/halos.js';
 import { bolt } from '../../fx/lightning.js';
-import { PARTICLE, burst } from '../../fx/particles.js';
+import { PARTICLE, burst, puff } from '../../fx/particles.js';
 import { scene } from '../../render/renderer.js';
 import { impact, screen, warp } from '../../render/screen.js';
 import { Vox, mesh, voxMat } from '../../render/voxels.js';
@@ -216,6 +216,54 @@ export function* twelfthHour(a, d) {
   yield* wait(0.3);
 }
 
+// An hourglass as tall as a house. It is turned over whenever he does not like how it went
+const glassGeo = (() => {
+  const v = new Vox(),
+    brass = (x, y, z) => (hash(x, y, z) > 0.75 ? '#8a6a38' : '#c8a05a');
+  for (let x = -17; x < 17; x++)
+    for (let z = -17; z < 17; z++) {
+      const q = hypot(x + 0.5, z + 0.5);
+      for (const s of [-1, 1]) {
+        const y = s > 0 ? 25 : -28;
+        if (q < 16.5) v.box(x, y, z, x, y + 2, z, q > 14.5 ? '#e8ecff' : brass, q > 14.5 ? 1 : 0.15);
+      }
+    }
+  for (const [x, z] of [
+    [-14, -4],
+    [13, -4],
+    [-9, 11],
+    [8, 11],
+    [-9, -12],
+    [8, -12],
+  ])
+    v.box(x, -25, z, x + 1, 24, z + 1, brass, 0.15);
+  // only the edges of the glass can be seen
+  for (let y = -25; y < 25; y++) {
+    const r = 1.6 + 10.6 * Math.sin(min(1, abs(y + 0.5) / 24) * PI * 0.5) ** 1.3;
+    for (let k = 0; k < 8; k++) {
+      const g = (k / 8) * PI * 2 + 0.2;
+      v.set(Math.round(cos(g) * r), y, Math.round(sin(g) * r), '#aab4ff', 0.9);
+    }
+    if (y % 8 == 0)
+      for (let k = 0; k < 90; k++)
+        v.set(Math.round(cos(k * 0.07) * r), y, Math.round(sin(k * 0.07) * r), '#5a64c0', 0.5);
+  }
+  return v.geo(V * 0.82);
+})();
+// a cone of sand, its point at the neck
+const sandGeo = (() => {
+  const v = new Vox();
+  for (let y = 0; y < 21; y++)
+    for (let x = -11; x < 11; x++)
+      for (let z = -11; z < 11; z++) {
+        const q = hypot(x + 0.5, z + 0.5),
+          r = 0.8 + 10 * Math.sin(min(1, y / 24) * PI * 0.5) ** 1.3;
+        if (q < r && (q > r - 1.6 || y == 20))
+          v.set(x, y, z, hash(x, y, z) > 0.6 ? '#fff2c8' : '#e0b860', 0.9);
+      }
+  return v.geo(V * 0.82);
+})();
+
 export function* onceMore(a, d) {
   yield* summon(a, 'Once More, From the Start', {
     pose: 'win',
@@ -229,25 +277,37 @@ export function* onceMore(a, d) {
     now = 0;
   a.pos.copy(clampToArena(d.pos.clone().addScaledVector(direction(d.pos, a.pos), 5), 9.5));
   a.face(d.pos);
-  // A clock over all of it, whose hands go wherever time goes
   const C = new THREE.Group(),
-    H = mesh(shortGeo, clockMat),
-    M = mesh(longGeo, clockMat);
-  C.add(mesh(rimGeo, clockMat), H, M);
-  H.position.z = 0.25;
-  M.position.z = 0.5;
-  C.position.set(0, 6, -8.5);
+    H = mesh(sandGeo, clockMat),
+    M = mesh(sandGeo, clockMat);
+  C.add(mesh(glassGeo, clockMat), H, M);
+  M.rotation.x = PI;
+  C.position.set(0, 5.4, -7.5);
   scene.add(C);
   props.push(C);
   clockMat.u.uDis.value = 0;
-  let seen = 0;
+  let seen = 0,
+    turn = 0,
+    turns = 0,
+    was = false;
   run(
     (function* () {
       while (C.parent) {
         // forwards while they fight, the other way when he takes it back
-        seen += ((a.rp ? now : T) * 1.6 - seen) * min(1, 12 * sim.dt);
-        M.rotation.z = -seen * PI * 2;
-        H.rotation.z = (-seen * PI * 2) / 12;
+        const back = sim.world < 1;
+        seen += ((a.rp ? now : T) - seen) * min(1, 12 * sim.dt);
+        turn += (PI * turns - turn) * min(1, 9 * sim.dt);
+        if (back != was) turns += back ? 1 : 0;
+        was = back;
+        C.rotation.z = turn;
+        // what has run through already. Which end that is depends on how often it was turned
+        const u = min(0.92, seen / 2.6),
+          up = turns % 2 ? M : H,
+          low = turns % 2 ? H : M;
+        up.scale.setScalar(max(0.1, 1 - u));
+        low.scale.setScalar(max(0.1, 0.25 + u * 0.75));
+        if (random() < 0.7)
+          puff(C.position.x, C.position.y, C.position.z + 0.2, 0, -5, 0, 0.7, 0.16, PARTICLE.time, -3, 0);
         yield;
       }
     })(),

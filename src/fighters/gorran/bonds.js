@@ -121,15 +121,31 @@ export function* solitary(a, d) {
   yield* tween(0.18, (t) => chain(a.at(a.handR), a.at(a.handR).lerp(ring3(), t), { size: 0.42 }));
   sfx.parry(false);
   shots.giant(vec3(0, 0, 0), 2.6, 0.2);
-  a.pos.set(0, 0, 0);
   const g0 = atan2(-n.x, -n.z);
   d.air = true;
+  // he walks to the middle and drags it out behind him
+  const p1 = a.pos.clone(),
+    o1 = o.position.clone();
+  a.pose('castW', 900);
+  yield* tween(
+    0.3,
+    (t) => {
+      a.pos.lerpVectors(p1, vec3(0, 0, 0), min(1, t * 1.3));
+      o.position.lerpVectors(o1, vec3(sin(g0) * 4.2, 0, cos(g0) * 4.2), t);
+      a.face(o.position);
+      d.pos.copy(o.position);
+      chain(a.at(a.handR), ring3(), { size: 0.42 });
+      rubble(o.position, 1, 3, 5);
+    },
+    smooth,
+  );
+  a.pos.set(0, 0, 0);
   let k = 0;
   yield* tween(
     2,
     (t, e) => {
       const g = g0 + t * PI * 5,
-        r = 3 + 3.6 * clamp(t * 2.4),
+        r = 4.2 + 2.4 * clamp(t * 2.4),
         y = 2.2 * smooth(clamp(t * 2));
       a.pose('spin', 600);
       a.yawTo = a.yaw = g;
@@ -264,7 +280,7 @@ export function* broken(a, d) {
   // the last piece is the one across his shoulders
   a.pose('slamW', 700);
   a.face(d.pos);
-  shots.under(d, 2.6, 4.4);
+  shots.under(d, 1.9, 6, a);
   const beam3 = thing(beamGeo, mat);
   const over = (x) => {
     const m = a.at(a.handR).lerp(a.at(a.handL), 0.5);
@@ -404,11 +420,11 @@ export function* whatHeldHim(a, d) {
     0.95,
     (t) => {
       const g = g0 + t * PI * 2 + t * 0.4,
-        r = 3.8 + sin(t * PI) * 2.4;
+        r = 5 + sin(t * PI) * 1.6;
       a.yawTo = a.yaw = g;
       a.pose('spin', 500);
       o.position.set(a.pos.x + sin(g) * r, lerp(6.6, 2.6, sin(t * PI)), a.pos.z + cos(g) * r);
-      o.rotation.set(0, g + PI / 2, 1.1 * sin(t * PI));
+      o.rotation.set(0, g + (PI / 2) * (1 - 0.6 * sin(t * PI)), 1.1 * sin(t * PI));
       chain(a.at(a.handR), o.position.clone().add(vec3(0, 2.6, 0)), { size: 0.42 });
       const near = atan2(d.pos.x - a.pos.x, d.pos.z - a.pos.z),
         off = atan2(sin(g - near), cos(g - near));

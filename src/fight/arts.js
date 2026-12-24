@@ -278,13 +278,18 @@ export const SHAPES = {
       sfx.whoosh(0.7);
       const n = direction(a.pos, d.pos),
         tip = a.at(a.handR),
-        look = { c, w: o.w ?? 0.06, j: o.jag ?? 0.02, fork: 0, hdr: 7 };
+        look = { c, w: o.w ?? 0.06, j: o.jag ?? 0.02, fork: 0, hdr: 7 },
+        // some throw light, some throw iron
+        line = (p, life) =>
+          o.line == 'chain'
+            ? chain(a.at(a.handR), p, { size: 0.3 })
+            : bolt(a.at(a.handR), p, { ...look, life });
       let l = 0;
       while (l < 9) {
         const s = 26 * (yield);
         l += s;
         tip.addScaledVector(n, s);
-        bolt(a.at(a.handR), tip.clone(), { ...look, life: 0.07 });
+        line(tip.clone(), 0.07);
         glow(tip, 1.1, c, 0.9);
         burst(tip, 2, PARTICLE[c], 1.5, { size: 0.1, life: 0.35 });
         if (hypot(tip.x - d.pos.x, tip.z - d.pos.z) > 0.8) continue;
@@ -300,7 +305,7 @@ export const SHAPES = {
           (t) => {
             if (!q.live()) return;
             d.pos.lerpVectors(p, to, t);
-            bolt(a.at(a.handR), d.chest(), { ...look, life: 0.05 });
+            line(d.chest(), 0.05);
             puff(d.pos.x, 0.1, d.pos.z, 0, 1, 0, 0.6, 0.2, PARTICLE.dust, -2);
           },
           smooth,

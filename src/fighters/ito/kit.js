@@ -250,13 +250,13 @@ export const kit = {
           line(a.at(a.handL), P(2.1 * k, 1.7 * k), 0.05, 0.014);
         };
       a.pose('seal', 500);
-      shots.shoulder(a, d);
+      shots.figure(a, d);
       for (let i = 0; i < 3; i++) {
         const F = figures[i];
         a.pose(['grab', 'seal', 'cast2'][i], 700);
         sfx.chime(380 + i * 130);
         yield* tween(0.26, (t) => draw(F, 1.9 - 0.9 * easeOut(t)));
-        yield* tween(0.12, () => draw(F));
+        yield* tween(0.2, () => draw(F));
         // pulled, and it is a different figure, and they were in the way
         sfx.slice();
         yield* tween(0.08, (t) => draw(F, 1 - 0.55 * t, 0.05));
@@ -342,7 +342,7 @@ export const kit = {
 
   *execution(a, d, last) {
     // she takes up the hem
-    shots.grim(a, d);
+    shots.grim(a, d, 0.8);
     const c = d.pos.clone(),
       high = [
         [-1.6, 4.6],

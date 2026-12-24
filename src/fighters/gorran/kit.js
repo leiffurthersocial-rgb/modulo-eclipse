@@ -193,11 +193,11 @@ export const kit = {
         }
       }
       // up, and over, and straight down
-      shots.under(d, 3, 5);
+      shots.under(d, 2.6, 6.4, a);
       a.pose('slamW', 900);
       a.face(d.pos);
       yield* tween(0.3, (t) => {
-        o.position.lerp(vec3(a.pos.x * 0.6 + d.pos.x * 0.4, 6.2, a.pos.z * 0.6 + d.pos.z * 0.4), t);
+        o.position.lerp(vec3(a.pos.x * 0.6 + d.pos.x * 0.4, 4.8, a.pos.z * 0.6 + d.pos.z * 0.4), t);
         chain(fist(a), o.position, { size: 0.34 });
       });
       a.pose('slam', 2600);
@@ -273,7 +273,7 @@ export const kit = {
       d.air = false;
       impact(0.07, a.K.color, 0);
       sfx.parry(true);
-      hit(a, d, { dmg: 78, pow: 3, fin: 1, vel: [12, 7] });
+      hit(a, d, { dmg: 98, pow: 3, fin: 1, vel: [12, 7] });
       yield* wait(0.55);
     },
 
@@ -295,7 +295,7 @@ export const kit = {
         m = vec3(p.x * 0.3, 0, p.z * 0.3);
       d.pose('down', 500);
       d.air = true;
-      shots.giant(vec3(0, 0, 0), 1.2, 0.3);
+      shots.swung(a, d);
       const g0 = atan2(q.x - m.x, q.z - m.z);
       let last = 0;
       yield* tween(
@@ -325,6 +325,7 @@ export const kit = {
       );
       // and against whatever is there
       a.pose('slamW', 1200);
+      shots.under(d, 1.8, 7, a);
       const e = d.pos.clone();
       yield* tween(0.24, (t) => {
         d.pos.lerpVectors(e, m.clone().addScaledVector(direction(m, e), -2.6), t).y = sin(t * PI * 0.62) * 4;
@@ -342,14 +343,14 @@ export const kit = {
       rubble(d.pos, 36, 8, 9);
       sfx.thud(1.3);
       impact(0.06, a.K.color, 3);
-      hit(a, d, { dmg: 48, pow: 3, fin: 1, vel: [3, 9] });
+      hit(a, d, { dmg: 60, pow: 3, fin: 1, vel: [3, 9] });
       yield* wait(0.5);
     },
   ],
 
   *execution(a, d, last) {
     // one chain, over something that is not there
-    shots.grim(a, d);
+    shots.grim(a, d, 1.65);
     const n = direction(a.pos, d.pos),
       c = d.pos.clone(),
       top = vec3(c.x, 5.2, c.z),
@@ -365,11 +366,11 @@ export const kit = {
       if (t > 0.5) chain(top, top.clone().lerp(neck(), t * 2 - 1), { size: 0.3 });
     });
     sfx.parry(false);
-    a.pose('bear', 300);
+    a.pose('castW', 500);
     // hand over hand
     d.air = true;
     for (let i = 0; i < 3; i++) {
-      a.pose(i % 2 ? 'grab' : 'up1', 900);
+      a.pose(i % 2 ? 'castW' : 'grab', 900);
       sfx.crumble();
       yield* tween(0.24, (t) => {
         d.pos.copy(c).y = 0.55 * (i + easeOut(t));

@@ -49,16 +49,16 @@ export function* everyDrop(a, d) {
       dir.y = dir.y * turn + (1 - turn);
       dir.normalize();
       const tip = q.p.clone().addScaledVector(dir, len);
-      thread(q.p, tip, 0.04, 0.045, 'white');
+      thread(q.p, tip, 0.04, 0.08, 'white');
       // what is pointed at somebody is red
-      if (turn > 0.5) thread(tip, tip.clone().addScaledVector(dir, 0.22), 0.04, 0.07, 'blood');
+      if (turn > 0.5) thread(tip, tip.clone().addScaledVector(dir, 0.22), 0.04, 0.13, 'blood');
     });
   shots.under(d, 2, 3.4);
   yield* tween(0.7, () => hang(0.18, 0));
   screen.sat = 1;
   // every drop turns its point inwards
   sfx.charge(0.6);
-  shots.giant(c, 3.4, 0.6);
+  shots.under(d, 2.6, 7);
   yield* tween(0.75, (t) => {
     hang(0.18 + t * 0.45, smooth(t));
     d.pose('open', 120);
@@ -74,8 +74,8 @@ export function* everyDrop(a, d) {
       dir.copy(d.pos).setY(1.2).sub(q.p);
       if (u > 0) {
         end.copy(q.p).addScaledVector(dir, min(1, u));
-        thread(end, end.clone().addScaledVector(dir.normalize(), -0.9), 0.05, 0.06, 'blood');
-      } else thread(q.p, q.p.clone().addScaledVector(dir.normalize(), 0.6), 0.04, 0.05, 'blood');
+        thread(end, end.clone().addScaledVector(dir.normalize(), -0.9), 0.05, 0.13, 'blood');
+      } else thread(q.p, q.p.clone().addScaledVector(dir.normalize(), 0.6), 0.04, 0.1, 'blood');
       if (u < 1) return;
       q.gone = 1;
       if (n++ % 15 == 4) {

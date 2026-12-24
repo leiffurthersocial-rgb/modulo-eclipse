@@ -22,6 +22,7 @@ const plateGeo = (() => {
       const z = 2 - floor((x + 0.5) ** 2 / 22);
       v.box(x, y, z, x, y, z + 1, lacquer);
       if (y == 6 || y == -7) v.set(x, y, z + 2, '#ff5a30', 1.2);
+      if (x == -8 || x == 7 || y == 0) v.set(x, y, z + 2, '#8a8e9e');
     }
   return v.geo(0.07);
 })();
@@ -53,11 +54,11 @@ export function* yourSize(a, d) {
     step: () => filings(a.pos, 3, 5, 1, 'metal', 0.3),
   });
   const c = clampToArena(d.pos.clone().setY(0), 4),
-    row = (i, t) => vec3(c.x - 6 + i * 1.1, 0.7 + max(0, sin(t * 3 - i * 0.5)) * 0.6, c.z - 2.6),
+    row = (i, t) => vec3(c.x - 7.7 + i * 1.4, 0.9 + max(0, sin(t * 3 - i * 0.5)) * 0.6, c.z - 2.6),
     N = 12,
     P = [...Array(N)].map((_, i) => {
       const o = thing(i == 11 ? helmGeo : plateGeo, plateMat);
-      o.s = i == 11 ? 1.25 : 0.9 + hash(i) * 0.3;
+      o.s = i == 11 ? 1.6 : 1.12 + hash(i) * 0.12;
       return o;
     }),
     part = ['rk', 'lk', 'ra', 'la', 're', 'le', 'rl', 'll', 'tor', 'tor', 'tor', 'hd'],
@@ -81,7 +82,7 @@ export function* yourSize(a, d) {
       if (helm) at.y += 0.24;
       o.position.set(at.x + sin(g) * r, at.y, at.z + cos(g) * r);
       o.rotation.set(0, g, 0);
-      o.scale.setScalar(o.s * (helm ? 0.75 : chest ? 0.62 : 0.4) * (0.7 + 0.3 * tight));
+      o.scale.setScalar(o.s * (helm ? 0.56 : chest ? 0.55 : 0.35) * (0.7 + 0.3 * tight));
     });
   sfx.hum(1, 70, 380);
   yield* tween(0.8, (t) => {
@@ -96,6 +97,7 @@ export function* yourSize(a, d) {
   });
   // they get the first few off again. Not the rest
   const lost = d.pos.clone();
+  shots.flurry(d);
   for (let i = 0; i < N; i++) {
     const o = P[i];
     from.copy(o.position);

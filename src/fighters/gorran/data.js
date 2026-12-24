@@ -38,7 +38,7 @@ export default {
       { on: 'pel', x: 0, y: 1, z: 4, links: 3, length: 4.6 },
     ],
     turning: [
-      { on: 'tor', at: [0, 5, 7], part: 'lock', rate: 0 },
+      { on: 'tor', at: [0, 5, 7], part: 'lock2', rate: 0 },
       { on: 'tor', at: [-6, 13, 7], part: 'lock', rate: 0 },
       { on: 'tor', at: [6, 13, 7], part: 'lock', rate: 0 },
     ],
@@ -51,7 +51,7 @@ export default {
   // Quick moves, see fight/arts.js, and what their element leaves on whoever it touches
   arts: [
     { shape: 'swing', name: 'Dead Weight' },
-    { shape: 'hook', name: 'Get Back Here', w: 0.1 },
+    { shape: 'hook', name: 'Get Back Here', line: 'chain' },
   ],
   touch: { say: 'Shackled', pay: 'Sentence served', time: 2.6, slow: 0.82 },
   projectile: { shape: 'weight', size: 1, speed: 20, glow: 1.2 },

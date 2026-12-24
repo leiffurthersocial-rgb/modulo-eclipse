@@ -1,3 +1,4 @@
+import { uniforms } from '../../render/uniforms.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
 import { PI, clamp, cos, easeOut, hypot, max, rand, random, sin, vec3 } from '../../core/math.js';
@@ -23,7 +24,7 @@ const discGeo = (() => {
       const r = hypot(x + 0.5, y + 0.5);
       if (r > 11.8) continue;
       v.set(x, y, 0, ...(r > 9.6 ? ['#c89a4a', 0.5] : r > 8.6 ? ['#fff0c0', 2.2] : ['#f0dca8', 0.9]));
-      v.set(x, y, -1, r > 5 && r < 7 ? '#d8a860' : '#8a6a38');
+      v.set(x, y, -1, r > 9.6 ? '#d8a040' : r > 5 && r < 6 ? '#8a6428' : '#15110f');
     }
   return v.geo(0.09);
 })();
@@ -62,6 +63,7 @@ export function* longWayRound(a, d) {
     d.pose('guard', 200);
   });
   // low and from the side, so that it is a road and not a star
+  uniforms.uDark.value = 0.45;
   shots.giant(c, 3.6, 0.75);
   // from the sword to the first, to the third, to the fifth...
   a.pose('cast', 700);
@@ -102,6 +104,7 @@ export function* longWayRound(a, d) {
   a.pose('slW', 900);
   yield* wait(0.1);
   sim.slowTo = 1;
+  uniforms.uDark.value = 0;
   // one cut along the light
   const p = a.pos.clone();
   yield* tween(0.07, (t) => a.pos.lerpVectors(p, c.clone().addScaledVector(direction(p, c), 2), t));

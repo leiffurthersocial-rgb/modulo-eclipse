@@ -38,6 +38,8 @@ Without a GPU, drawing is slow and frame rate means nothing. Use `?manual`, step
 - **Quick moves.** `arts` in `data.js` picks a shape from `fight/arts.js`, which runs inside the live fight and may only touch the opponent through `q.hit`. `touch` is what they leave behind.
 - **Totality.** `fight/totality.js`: `night` is the state, `stepNight` runs on every live frame and `dawn` ends it. It owns `uDark` and `uMoon` while it lasts, so call `dawn` before anything else sets them.
 - **Payouts.** `touch.pay` names what a heavy blow does to somebody who carries that status (`owed` and `payOut` in `duel.js`).
+- **Letting go of a move.** `drop(A)` in `duel.js` ends an actor's generator with `return()`, so a quick move that shows a prop or lifts the body cleans up in `finally`.
+- **Chains.** `chain(a, b, { size, sag, life })` in `fx/chain.js` draws links for one frame, or for `life` seconds. Cloth on `re` or `le` hangs straight down from that wrist.
 - **Class movement.** `gait`, `heavy`, `up`, `frame` and `poses` in `classes.js`. `look(name)` in `Fighter.js` finds a pose: the fighter's own, then the class's, then the shared one.
 - **Balance.** Change `deal` in `classes.js` for a whole class, `power` in `data.js` for one fighter, and measure a few hundred bouts first.
 - **Time.** `sim.slowTo` is slow motion, `sim.stop` is hit-stop in real seconds. Set `slowTo` back to 1 at the end of a move.

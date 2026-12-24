@@ -11,7 +11,7 @@ const silk = (x, y, z) => (hash(x, y, z) > 0.76 ? SILK2 : SILK);
 const shell = (x, y, z) => (hash(x, y, z) > 0.8 ? '#24141f' : SHELL);
 
 /** One spider's leg, going out along x: up, over, and down to a point. */
-export function legVox(v, k = 1) {
+export function legVox(v, k = 1, dull = 0) {
   const go = (x0, y0, x1, y1, w0, w1) => {
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
     for (let i = 0; i <= n; i++) {
@@ -25,7 +25,7 @@ export function legVox(v, k = 1) {
             Math.round(cx),
             Math.round(cy + a),
             z,
-            ...(u > 0.94 ? [ROSE, 3] : i % 7 == 3 ? [ROSE, 0.9] : [shell(i, a, z), 0]),
+            ...(u > 0.94 ? [ROSE, 3] : i % 11 == 6 && i > dull + 2 ? [ROSE, 0.9] : [shell(i, a, z), 0]),
           );
     }
   };
@@ -62,6 +62,9 @@ export function build(g, B) {
     const x = Math.round((y - 4) * 0.5);
     t.box(x, y, 4, x, y, 4, BONE).box(-1 - x, y, 4, -1 - x, y, 4, BONE);
   }
+  // on the chest, where others would wear a family crest
+  for (const [y, m] of ['#....#', '.#..#.', '..##..', '#.##.#', '.####.', '#.##.#', '..##..'].entries())
+    [...m].forEach((q, x) => q == '#' && t.set(x - 3, 11 - y, 5, ROSE, 2.6));
   t.cb(10, 0, 1, 7, '#7a2444').box(-1, 0, 4, 0, 1, 4, ROSE, 2);
   g('tor', t);
 

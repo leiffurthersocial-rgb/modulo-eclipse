@@ -216,7 +216,7 @@ const NAMES = {
     chain: 'Gallows',
     silk: 'Cut the Thread',
   },
-  beast: { glass: 'Its Own Reflection', luck: 'Wild Card', chain: 'Broken Leash', silk: 'Caught in the Fur' },
+  beast: { glass: 'Its Own Reflection', chain: 'Broken Leash', silk: 'Caught in the Fur' },
   glass: {
     chain: 'Hall of Bars',
     silk: 'Glass Slipper',

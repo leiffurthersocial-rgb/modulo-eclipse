@@ -1,6 +1,6 @@
 # Modulo Eclipse
 
-A voxel fighting spectacle that runs itself in the browser. Pick two of eighteen elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
+A voxel fighting spectacle that runs itself in the browser. Pick two of twenty elemental fighters, or let challengers rotate, and watch. Every bout plays out differently.
 
 ![Two skies in one arena: Vesper's night against Aurel's noon](docs/media/two-skies.jpg)
 
@@ -38,14 +38,14 @@ Combos, specials and ultimates start only from an opening somebody earned, and a
 
 ## Six classes
 
-| Class     | Fighters             | Health | Damage | What they can do                                 |
-| --------- | -------------------- | ------ | ------ | ------------------------------------------------ |
-| Titan     | Ovo, Hagane, Dolmen  | most   | low    | Light blows bounce off while they swing          |
-| Berserker | Raika, Kiln, Ulva    | high   | grows  | The less health they have, the harder they hit   |
-| Assassin  | Suzu, Naja, Kanna    | least  | most   | A well-timed dodge often ends behind you         |
-| Duelist   | Sival, Orrin, Aurel  | normal | normal | A parry is answered at once, and hard            |
-| Sorcerer  | Sumi, Iris, Nerin    | low    | normal | A barrier swallows a blow now and then           |
-| Reaper    | Vesper, Morrow, Mujo | normal | normal | The fourth blow tears out some life and keeps it |
+| Class     | Fighters                  | Health | Damage | What they can do                                 |
+| --------- | ------------------------- | ------ | ------ | ------------------------------------------------ |
+| Titan     | Ovo, Hagane, Dolmen       | most   | low    | Light blows bounce off while they swing          |
+| Berserker | Raika, Kiln, Ulva, Gorran | high   | grows  | The less health they have, the harder they hit   |
+| Assassin  | Suzu, Naja, Kanna, Ito    | least  | most   | A well-timed dodge often ends behind you         |
+| Duelist   | Sival, Orrin, Aurel       | normal | normal | A parry is answered at once, and hard            |
+| Sorcerer  | Sumi, Iris, Nerin         | low    | normal | A barrier swallows a blow now and then           |
+| Reaper    | Vesper, Morrow, Mujo      | normal | normal | The fourth blow tears out some life and keeps it |
 
 | ![Two duelists hold their breath before Only One Cut](docs/media/only-one-cut.jpg) | ![Vesper winds in what Kiln owes](docs/media/what-you-owe.jpg) |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -58,26 +58,28 @@ Between the big moves everyone uses **quick moves**: two of their own, small eno
 
 ## The fighters
 
-| Fighter | Element   | Style                                                                                   | Ultimates                                                                    |
-| ------- | --------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Raika   | Lightning | Turns into a bolt to move, thunder drums on the back                                    | Eight Drums Break Heaven, The Sky Lets Go of Its Dog, Everywhere I Have Been |
-| Vesper  | Shadow    | Sinks through the floor, throws a scythe that returns                                   | The Long Night, Your Own Shadow, The Moon Is Only a Blade                    |
-| Kiln    | Fire      | A magma brute who moves like a rocket                                                   | First Kiln Dragon, Caldera, Hit It Until It Listens                          |
-| Sival   | Ice       | Skates in on frost with a glacier greatsword                                            | Absolute Winter, The Glacier Draws Its Sword, Nine Cold Mirrors              |
-| Suzu    | Wind      | Straw hat, twin fans, curving flights                                                   | Eye of the Storm, A Thousand Paper Sparrows, Open the Whole Fan              |
-| Morrow  | Blood     | Travels as red threads, heals by landing hits                                           | Harvest of the Red Moon, The Second Heart, Give It Back                      |
-| Ovo     | Gravity   | A floating stone golem                                                                  | Collapse, Moonfall, Down Is Where I Say                                      |
-| Nerin   | Water     | A breaking wave worn as armour, calls the tide from afar                                | "High Tide, No Shore", Something Older Than the Sea, Everything Runs Down    |
-| Orrin   | Time      | A walking astronomical clock with sand in the waist                                     | The Twelfth Hour, "Once More, From the Start", As Long as It Takes           |
-| Aurel   | Sun       | Blindfolded swordsman with an eclipse behind the head                                   | Domain: Endless Noon, The Sun Comes Down, The Long Way Round                 |
-| Hagane  | Metal     | Empty armour that commands swords and iron sand                                         | Domain: Ten Thousand Swords, The Iron Remembers, A Suit in Your Size         |
-| Naja    | Poison    | An assassin under a cobra's hood, fights from the fog                                   | Domain: The Jar, "Eight Heads, One Hunger", What Lives Under the Floor       |
-| Dolmen  | Earth     | A walking grave with eyes in the doorway, raises walls                                  | Old Stones, The Floor Is Mine, The Hill Has Hands                            |
-| Sumi    | Ink       | Paints strokes that cut and tigers that bite                                            | Domain: The Blank Page, "One Breath, One Circle", Read It to the End         |
-| Kanna   | Ghost     | A burial robe with a lantern, walks through people                                      | The Ones Before You, Domain: Night Procession, The Hungry One                |
-| Ulva    | Beast     | A huntress in a wolf's skin, who hunts with a real one                                  | The Long Hunt, Even the Sun, What Was Under the Skin                         |
-| Iris    | Glass     | A mirror for a face. Steps through panes and uses your own moves against you            | Domain: Everyone Here Is You, "You, But Better", The Last Picture            |
-| Mujo    | Death     | A shinigami whose shoulders are an altar of candles, with shears for the thread of life | Domain: The Room of Candles, Everything Has an End, "Weighed, and Wanting"   |
+| Fighter | Element   | Style                                                                                                                 | Ultimates                                                                    |
+| ------- | --------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Raika   | Lightning | Turns into a bolt to move, thunder drums on the back                                                                  | Eight Drums Break Heaven, The Sky Lets Go of Its Dog, Everywhere I Have Been |
+| Vesper  | Shadow    | Sinks through the floor, throws a scythe that returns                                                                 | The Long Night, Your Own Shadow, The Moon Is Only a Blade                    |
+| Kiln    | Fire      | A magma brute who moves like a rocket                                                                                 | First Kiln Dragon, Caldera, Hit It Until It Listens                          |
+| Sival   | Ice       | Skates in on frost with a glacier greatsword                                                                          | Absolute Winter, The Glacier Draws Its Sword, Nine Cold Mirrors              |
+| Suzu    | Wind      | Straw hat, twin fans, curving flights                                                                                 | Eye of the Storm, A Thousand Paper Sparrows, Open the Whole Fan              |
+| Morrow  | Blood     | Travels as red threads, heals by landing hits                                                                         | Harvest of the Red Moon, The Second Heart, Give It Back                      |
+| Ovo     | Gravity   | A floating stone golem                                                                                                | Collapse, Moonfall, Down Is Where I Say                                      |
+| Nerin   | Water     | A breaking wave worn as armour, calls the tide from afar                                                              | "High Tide, No Shore", Something Older Than the Sea, Everything Runs Down    |
+| Orrin   | Time      | A walking astronomical clock with sand in the waist                                                                   | The Twelfth Hour, "Once More, From the Start", As Long as It Takes           |
+| Aurel   | Sun       | Blindfolded swordsman with an eclipse behind the head                                                                 | Domain: Endless Noon, The Sun Comes Down, The Long Way Round                 |
+| Hagane  | Metal     | Empty armour that commands swords and iron sand                                                                       | Domain: Ten Thousand Swords, The Iron Remembers, A Suit in Your Size         |
+| Naja    | Poison    | An assassin under a cobra's hood, fights from the fog                                                                 | Domain: The Jar, "Eight Heads, One Hunger", What Lives Under the Floor       |
+| Dolmen  | Earth     | A walking grave with eyes in the doorway, raises walls                                                                | Old Stones, The Floor Is Mine, The Hill Has Hands                            |
+| Sumi    | Ink       | Paints strokes that cut and tigers that bite                                                                          | Domain: The Blank Page, "One Breath, One Circle", Read It to the End         |
+| Kanna   | Ghost     | A burial robe with a lantern, walks through people                                                                    | The Ones Before You, Domain: Night Procession, The Hungry One                |
+| Ulva    | Beast     | A huntress in a wolf's skin, who hunts with a real one                                                                | The Long Hunt, Even the Sun, What Was Under the Skin                         |
+| Iris    | Glass     | A mirror for a face. Steps through panes and uses your own moves against you                                          | Domain: Everyone Here Is You, "You, But Better", The Last Picture            |
+| Mujo    | Death     | A shinigami whose shoulders are an altar of candles, with shears for the thread of life                               | Domain: The Room of Candles, Everything Has an End, "Weighed, and Wanting"   |
+| Gorran  | Chains    | A prisoner who fights with the beam, the locks and the weight that held him. The locks break one by one as he is hurt | Domain: Solitary, Nothing Left to Break, What Held Him Here                  |
+| Ito     | Silk      | A seamstress with four more arms than she shows at first, who comes down from above on a thread                       | The Long Seam, Domain: The Sewing Room, The Rest of Her                      |
 
 The bar at the bottom picks fighters and the arena. **Hide menu** or M leaves only the fight; the small **Menu** button or M brings the bar back. **Pause**, the space bar or P stops the fight; with **Free camera** on you can still look around. The **Settings** button in the bar at the bottom opens text size, camera shake, quality and a set of debug tools: pause and single frames, playing any move on demand, fighters who cannot lose, and live numbers.
 
