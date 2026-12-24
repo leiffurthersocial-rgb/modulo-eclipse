@@ -206,6 +206,51 @@ test('every shared exchange runs to its end', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('every quick move comes out in the live fight', async ({ page }) => {
+  const errors = await open(page);
+  const missing = await page.evaluate((ids) => {
+    const e = window.eclipse,
+      missing = [];
+    e.settings.endless = e.settings.repeat = true;
+    for (const [n, id] of ids.entries())
+      for (const i of [0, 1]) {
+        e.sim.force = null;
+        e.sel.splice(0, 2, id, ids[(n + 5 + i * 6) % ids.length]);
+        e.start();
+        for (let t = 0; t < 8; t += 0.02) e.tick(0.02);
+        const o = e.left.K.arts[i];
+        e.sim.force = { side: 0, list: 'arts', i };
+        e.left.lastArt = null;
+        let t = 0;
+        for (; t < 60 && e.left.lastArt != o; t += 0.02) e.tick(0.02);
+        if (t >= 60) missing.push(o.name);
+        for (let t = 0; t < 1.5; t += 0.02) e.tick(0.02);
+      }
+    e.settings.endless = e.settings.repeat = false;
+    e.sim.force = null;
+    return missing;
+  }, IDS);
+  expect(missing).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('every class set piece knows who it is up against', async ({ page }) => {
+  const errors = await open(page);
+  for (const [name, a, d] of [
+    ['bulwark', 'earth', 'shade'],
+    ['frenzy', 'fire', 'metal'],
+    ['ambush', 'venom', 'ice'],
+    ['iaido', 'ice', 'time'],
+    ['sigils', 'sun', 'wind'],
+    ['harvest', 'ghost', 'volt'],
+  ]) {
+    await face(page, a, d);
+    await perform(page, 'exchange', name);
+    await settled(page, name);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('the page runs on its own and every control works', async ({ page }) => {
   const errors = await open(page, '?debug');
   await expect(page.locator('#load')).toHaveClass(/off/);

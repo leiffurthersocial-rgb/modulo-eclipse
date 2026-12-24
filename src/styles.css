@@ -569,6 +569,13 @@ body.idle #menu:not(:focus-visible) {
   .mid {
     order: 1;
     flex: 1 0 100%;
+    gap: 5px;
+  }
+  .mid button {
+    padding-inline: 9px;
+  }
+  #place {
+    max-width: 122px;
   }
 }
 @media (max-width: 760px) {

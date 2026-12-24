@@ -3,6 +3,7 @@ import { ROSTER } from '../fighters/roster.js';
 import { atan2, clamp, exp, hypot } from '../core/math.js';
 import { cam } from '../camera/director.js';
 import { camera, canvas } from '../render/renderer.js';
+import { classOf } from '../fight/classes.js';
 import { score, sel, start } from '../fight/match.js';
 import { setSound } from '../audio/synth.js';
 import { settings } from '../core/settings.js';
@@ -10,12 +11,14 @@ import { choosePlace, setPaused, setSpeed } from './panel.js';
 import { tally } from './hud.js';
 import { glyph } from './glyph.js';
 
+const who = (k) => `${ROSTER[k].name}, ${ROSTER[k].element}, ${classOf(ROSTER[k]).name}`;
+
 [0, 1].forEach((i) => {
   const p = $('#p' + i);
   p.innerHTML = Object.keys(ROSTER)
     .map(
       (k) =>
-        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${ROSTER[k].name}, ${ROSTER[k].element}" title="${ROSTER[k].name}, ${ROSTER[k].element}">${glyph(k)}</button>`,
+        `<button id="p${i}${k}" style="--c:${ROSTER[k].color}" data-k="${k}" aria-label="${who(k)}" title="${who(k)}">${glyph(k)}</button>`,
     )
     .join('');
   p.onclick = (e) => {
