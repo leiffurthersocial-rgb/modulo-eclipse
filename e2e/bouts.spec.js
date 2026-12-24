@@ -21,6 +21,10 @@ const IDS = [
   'glass',
   'chain',
   'silk',
+  'bone',
+  'star',
+  'crow',
+  'rift',
 ];
 
 async function open(page, query = '?manual') {
@@ -308,25 +312,30 @@ test('the page runs on its own and every control works', async ({ page }) => {
 test('the overview shows everybody in 3D and starts their moves', async ({ page }) => {
   const errors = await open(page, '?debug');
   await brisk(page);
-  const up = () => page.evaluate(() => window.eclipse.scene.children.filter((o) => o.position.y > 60).length);
+  // How many fighters stand on the stone. The slow machines draw their first frame late, so ask until it is right
+  const up = () =>
+    page.evaluate(
+      () => window.eclipse.scene.children.filter((o) => o.type == 'Group' && o.position.y > 60).length,
+    );
+  const standing = (n) => expect.poll(up, { timeout: 30_000 }).toBe(n);
   await page.locator('#set').click({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Characters' }).click({ timeout: 30_000 });
   const book = page.locator('#book');
   await expect(book).toBeVisible();
-  const before = await up();
+  await standing(1);
   const k = await page.evaluate(() => Object.keys(window.eclipse.ROSTER ?? {}).length);
-  await expect(book.locator('[data-k]')).toHaveCount(k || 20);
-  for (const id of ['chain', 'grav', 'silk']) {
+  await expect(book.locator('[data-k]')).toHaveCount(k || IDS.length);
+  for (const id of ['chain', 'grav', 'rift']) {
     await book.locator(`[data-k=${id}]`).click({ timeout: 30_000 });
     await expect(book.locator('article h2')).toBeVisible();
     await page.waitForTimeout(700);
     // One at a time, and nobody is left behind
-    expect(await up()).toBe(before);
+    await standing(1);
   }
   await page.keyboard.press('Escape');
   await expect(book).toBeHidden();
   expect(await page.evaluate(() => window.eclipse.settings.paused)).toBe(false);
-  expect(await up()).toBe(0);
+  await standing(0);
   await page.locator('#set').click({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Characters' }).click({ timeout: 30_000 });
   await book.locator('[data-k=chain]').click({ timeout: 30_000 });

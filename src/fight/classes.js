@@ -1,7 +1,7 @@
 import { pose } from './poseFormat.js';
 // The six ways to fight. Plain numbers and leanings; what they do is in combat.js, duel.js and signatures.js.
 //
-// tough: how much health a full bar is worth. deal: how hard they hit. lean: what they like to do, added to
+// How much health somebody has is their own affair (`health` in data.js). deal: how hard they hit. lean: what they like to do, added to
 // what the brain thinks of an option. play: the set piece only they can start.
 // Traits: plates (light blows bounce off while they swing), rage (stronger the worse it gets), ambush (a dodge
 // puts them behind the other one), riposte (after a parry), barrier (swallows a blow, seconds until the next),
@@ -19,7 +19,6 @@ export const CLASSES = {
     name: 'Titan',
     answer: 'wade',
     what: 'Light blows do not stop their own',
-    tough: 1.3,
     deal: 0.91,
     plates: 3,
     play: 'bulwark',
@@ -58,7 +57,6 @@ export const CLASSES = {
     name: 'Berserker',
     answer: 'trade',
     what: 'The less health, the harder the blows',
-    tough: 1.08,
     deal: 0.96,
     rage: 0.4,
     play: 'frenzy',
@@ -108,7 +106,6 @@ export const CLASSES = {
     name: 'Assassin',
     answer: 'gone',
     what: 'A dodge often ends behind you',
-    tough: 0.86,
     deal: 1.31,
     ambush: 1.8,
     play: 'ambush',
@@ -159,7 +156,6 @@ export const CLASSES = {
     name: 'Duelist',
     answer: 'riposte',
     what: 'A parry is answered at once, and hard',
-    tough: 1,
     deal: 1.04,
     riposte: 1.55,
     play: 'iaido',
@@ -198,7 +194,6 @@ export const CLASSES = {
     name: 'Sorcerer',
     answer: 'mirror',
     what: 'A barrier swallows a blow now and then',
-    tough: 0.9,
     deal: 0.99,
     barrier: 12,
     play: 'sigils',
@@ -226,7 +221,6 @@ export const CLASSES = {
     name: 'Reaper',
     answer: 'sever',
     what: 'The fourth blow takes some life with it',
-    tough: 0.95,
     deal: 0.98,
     marks: 4,
     play: 'harvest',

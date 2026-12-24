@@ -1,4 +1,4 @@
-import { pendulum } from './pendulum.js';
+import { betweenSeconds } from './stroll.js';
 import { hourOfSand } from './glass.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
@@ -223,7 +223,7 @@ export const kit = {
       hit(a, d, { dmg: 74, pow: 3, fin: 1, vel: [12, 7] });
       yield* wait(0.45);
     },
-    pendulum,
+    betweenSeconds,
   ],
 
   // Six blows in no time at all. Then the time for them

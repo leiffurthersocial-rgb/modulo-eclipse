@@ -30,7 +30,7 @@ import { impact, shake } from '../../render/screen.js';
 import { call } from '../../ui/hud.js';
 import { crater, wave } from '../../world/floor.js';
 import { build } from './body.js';
-import { boulderGeo, circle, floorIsMine, menhirGeo, slabGeo, stoneMat } from './stones.js';
+import { boulderGeo, floorIsMine, menhirGeo, slabGeo, shrug, stoneMat, wholeHill } from './stones.js';
 
 const dust = (p, r = 0.6, n = 3, up = 3) => {
   for (let i = 0; i < n; i++)
@@ -63,6 +63,7 @@ const walls = (c, n, r, s) =>
 
 export const kit = {
   build,
+  reset: shrug,
   aura(f, e) {
     // gravel that has not heard about gravity
     if (random() < 0.25 * e)
@@ -348,7 +349,7 @@ export const kit = {
     },
   ],
 
-  ultimates: [circle, floorIsMine, hillHasHands],
+  ultimates: [wholeHill, floorIsMine, hillHasHands],
 
   // Both palms, one of them on either side
   *execution(a, d, last) {

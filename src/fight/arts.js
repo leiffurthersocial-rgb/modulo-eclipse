@@ -7,6 +7,7 @@ import { blast } from '../fx/blast.js';
 import { rubble } from '../fx/debris.js';
 import { beam, beams, ring } from '../fx/decals.js';
 import { SCORCH } from '../fx/elements.js';
+import { gate } from '../fx/gate.js';
 import { glow } from '../fx/halos.js';
 import { bolt, thread } from '../fx/lightning.js';
 import { PARTICLE, burst, puff } from '../fx/particles.js';
@@ -636,7 +637,7 @@ export const SHAPES = {
       for (let i = 0; i < n; i++)
         q.throw(
           (function* () {
-            const m = thing(orbGeo, projectileMaterial[c]),
+            const m = thing(o.look ? PROJECTILE_SHAPE[o.look] : orbGeo, projectileMaterial[c]),
               start = (i / n) * PI * 2,
               p = m.position,
               v = vec3();
@@ -649,6 +650,7 @@ export const SHAPES = {
               t += yield;
               const w = start + t * 5;
               p.copy(a.pos).add(vec3(cos(w) * 1.2, a.tall * 0.75 + sin(t * 6 + i) * 0.2, sin(w) * 1.2));
+              if (o.look) m.lookAt(p.x - sin(w), p.y, p.z + cos(w));
               puff(p.x, p.y, p.z, 0, 0, 0, 0.3, 0.09, PARTICLE[c], 0);
               glow(p, 0.8, c, 0.6);
             }
@@ -667,8 +669,13 @@ export const SHAPES = {
               v.lerp(want, 1 - Math.exp(-(6 - t * 2.6) * dt));
               p.addScaledVector(v, dt);
               glow(p, 0.75, c, 0.5);
-              m.rotation.x += dt * 9;
-              m.rotation.y += dt * 7;
+              if (o.look) {
+                m.lookAt(p.x + v.x, p.y + v.y, p.z + v.z);
+                m.rotateZ(sin(t * 22) * 0.5);
+              } else {
+                m.rotation.x += dt * 9;
+                m.rotation.y += dt * 7;
+              }
               for (let j = 0; j < 2; j++)
                 puff(
                   p.x,
@@ -790,6 +797,208 @@ export const SHAPES = {
       a.pose('cast', 1300);
       yield* wait(0.2);
       a.pose('idle', 300);
+    },
+  },
+
+  /** Out, round behind them, and back to the hand. Whoever steps aside has only dodged half of it. */
+  boomerang: {
+    as: 'shoot',
+    wind: 0.36,
+    min: 2.2,
+    max: 8,
+    flight: 17,
+    *go(q, o) {
+      const { a, d, c } = q;
+      a.pose('slW', 460);
+      yield* tween(0.32, (t) => {
+        a.face(d.pos);
+        glow(a.at(a.handR), 0.5 + t * 1.4, c, 0.7);
+      });
+      a.pose('sl', 3000);
+      sfx.whoosh(0.9);
+      const n = direction(a.pos, d.pos),
+        s = vec3(-n.z, 0, n.x).multiplyScalar(random() < 0.5 ? 1 : -1),
+        from = a.at(a.handR),
+        L = min(9, q.gap() + 2.2),
+        arm = o.arm ? a.b.re : null;
+      q.throw(
+        (function* () {
+          const m = thing(PROJECTILE_SHAPE[ROSTER[c].projectile.shape], projectileMaterial[c]),
+            p = m.position,
+            T = (L * 2) / 15;
+          let t = 0,
+            hits = 0,
+            next = 0;
+          m.scale.setScalar(o.size ?? 1.3);
+          // it was his a moment ago
+          if (arm) arm.visible = false;
+          while (t < T && q.live()) {
+            t += yield;
+            const u = min(1, t / T),
+              home = a.chest();
+            p.copy(from)
+              .lerp(home, smooth(u))
+              .addScaledVector(n, sin(u * PI) * L)
+              .addScaledVector(s, sin(u * PI * 2) * 1.5);
+            p.y += (1.15 - p.y) * 0.6 * sin(u * PI);
+            m.rotation.set(0.3, t * 24, 0);
+            if (floor(t * 40) % 2) puff(p.x, p.y, p.z, 0, 0.3, 0, 0.45, 0.13, PARTICLE[c], 0);
+            glow(p, 0.9, c, 0.45);
+            if (t > next && hits < 2 && hypot(p.x - d.pos.x, p.z - d.pos.z) < 1) {
+              hits++;
+              next = t + T * 0.32;
+              q.hit(p, 1.2, blow(o, 17, 1, 0.42, 12), { react: [u < 0.5 ? 'hit2' : 'open'] });
+            }
+          }
+          if (arm) arm.visible = true;
+          burst(p, 12, PARTICLE[c], 3, { size: 0.1, life: 0.4 });
+          scene.remove(m);
+          if (q.live() && a.poseName == 'idle') a.pose('taunt', 900);
+        })(),
+      );
+      yield* wait(0.26);
+      a.pose('idle', 260);
+    },
+  },
+
+  /** A few of them stay. Coming close is no longer free. */
+  orbit: {
+    as: 'move',
+    wind: 0.34,
+    min: 0,
+    max: 9,
+    *go(q, o) {
+      const { a, d, c } = q,
+        n = o.n || 4;
+      a.pose('seal', 420);
+      sfx.charge(0.3);
+      yield* tween(0.3, (t) => glow(a.chest(), 0.6 + t * 2, c, 0.7));
+      a.pose('open', 1500);
+      sfx.chime(520);
+      q.throw(
+        (function* () {
+          const S = [...Array(n)].map(() => {
+            const m = thing(PROJECTILE_SHAPE[ROSTER[c].projectile.shape], projectileMaterial[c]);
+            m.castShadow = false;
+            return m;
+          });
+          let t = 0;
+          while (t < 5 && q.live() && S.some((m) => m.visible)) {
+            t += yield;
+            const r = 1.75 * min(1, t * 4) + max(0, t - 4.5) * 5,
+              was = vec3();
+            S.forEach((m, i) => {
+              if (!m.visible) return;
+              const w = t * 3.6 + (i / n) * PI * 2;
+              was.copy(m.position);
+              m.position.set(a.pos.x + cos(w) * r, a.pos.y + 1.15 + sin(w * 2) * 0.25, a.pos.z + sin(w) * r);
+              m.scale.setScalar((o.size ?? 0.8) * min(1, t * 5));
+              m.rotation.y = -w;
+              m.rotation.z += 0.05;
+              glow(m.position, 0.8, c, 0.5);
+              // a line from each to the next, so that everybody can see where it is not safe
+              if (o.lines && floor(t * 30) % 2) {
+                const k = S[(i + 1) % n];
+                if (k.visible && t > 0.1) thread(m.position.clone(), k.position.clone(), 0.05, 0.012, c);
+              }
+              if (t < 0.3 || m.position.distanceTo(d.chest()) > 1) return;
+              m.visible = false;
+              burst(m.position, 18, PARTICLE[c], 5, { size: 0.11, life: 0.5 });
+              ring(m.position, 1.2, c, 0.25, false);
+              q.hit(m.position, 1.1, blow(o, 12, 0, 0.36, 8), { react: ['hit', 'open'] });
+            });
+          }
+          S.forEach((m) => {
+            if (m.visible) burst(m.position, 6, PARTICLE[c], 2, { size: 0.09, life: 0.4 });
+            scene.remove(m);
+          });
+        })(),
+      );
+      yield* wait(0.16);
+      a.pose('idle', 300);
+    },
+  },
+
+  /** In at a door here, out of a door over there. */
+  gate: {
+    as: 'shoot',
+    wind: 0.56,
+    min: 2.2,
+    max: 10,
+    *go(q, o) {
+      const { a, d, c } = q,
+        n = direction(a.pos, d.pos);
+      a.pose('castW', 520);
+      sfx.whoosh(0.4);
+      gate(a.chest().addScaledVector(n, 1.15), n, { s: 0.5, life: 0.85 });
+      yield* tween(0.26, () => a.face(d.pos));
+      // It opens at their side a moment before anything comes out of it
+      const w = Math.atan2(n.x, n.z) + (random() < 0.5 ? 1 : -1) * rand(1.1, 2.6),
+        out = vec3(sin(w), 0, cos(w)),
+        at = d.chest().addScaledVector(out, 1.7);
+      gate(at, out, { s: 0.62, life: 0.6 });
+      glow(at, 2, c, 0.8, 0.3);
+      sfx.slice();
+      yield* wait(0.24);
+      a.pose('cast', 3400);
+      sfx.swing(c);
+      q.throw(
+        (function* () {
+          const m = thing(PROJECTILE_SHAPE.blade, projectileMaterial[c]),
+            to = at.clone().addScaledVector(out, -9);
+          m.scale.setScalar(1.5);
+          m.lookAt(to);
+          yield* tween(0.24, (t) => {
+            m.position.copy(at).addScaledVector(out, 0.9 - 2.5 * sin(t * PI));
+            glow(m.position, 1, c, 0.4);
+          });
+          scene.remove(m);
+        })(),
+      );
+      yield* wait(0.05);
+      q.hit(at.clone().addScaledVector(out, -1.7), 0.95, blow(o, 30, 1, 0.55, 18), {
+        react: ['gut', 'hit2'],
+      });
+      yield* wait(0.24);
+    },
+  },
+
+  /** You were standing better than I was. */
+  swap: {
+    as: 'light',
+    wind: 0.36,
+    min: 1.4,
+    max: 7,
+    *go(q, o) {
+      const { a, d, c } = q;
+      a.pose('seal', 700);
+      sfx.whoosh(0.5);
+      yield* tween(0.3, (t) => {
+        a.face(d.pos);
+        glow(a.pos.clone().setY(0.1), 0.6 + t * 2, c, 0.8);
+        glow(d.pos.clone().setY(0.1), 0.6 + t * 2, c, 0.8);
+      });
+      const r = q.hit(d.pos, 1, blow(o, 9, 0, 0.95, 5), { react: ['crouch'] });
+      if (r != 'hit' && r != 'counter') return void (yield* wait(0.2));
+      const p = a.pos.clone().setY(0),
+        to = d.pos.clone().setY(0);
+      for (const at of [p, to]) gate(at.clone().setY(0.06), at, { s: 0.85, life: 0.4, flat: true });
+      sfx.sink();
+      q.pass(true);
+      yield* tween(0.12, (t) => (a.pos.y = d.pos.y = -2.4 * t));
+      if (d.hp > 0) d.pos.copy(p);
+      a.pos.copy(to);
+      // and facing the wrong way
+      a.face(d.pos);
+      a.yaw = a.yawTo;
+      d.yaw = d.yawTo = a.yaw;
+      a.pose('sl2W', 900);
+      yield* tween(0.12, (t) => (a.pos.y = d.pos.y = -2.4 * (1 - t)));
+      a.pos.y = d.pos.y = 0;
+      q.pass(false);
+      ring(to, 1.6, c, 0.3);
+      ring(p, 1.6, c, 0.3);
+      q.next();
     },
   },
 

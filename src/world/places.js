@@ -326,3 +326,382 @@ export function moon(g) {
   const isles = drifting(g, '#a8a6b2', '#5c5a68', (f, k) => k % 2 && f.cb(4, 1, 5 + k, 2, '#15161e'));
   return { pillars, braziers, isles, gate: arch(g, t) };
 }
+
+// They came to see a fight, and nobody ever told them it was over
+export function stands(g) {
+  const sand = ['#b0885e', '#9c7650'],
+    rock = ['#5c4a42', '#4c3c38', '#6a564a', '#40322f'],
+    iron = ['#2a262c', '#38323a'];
+  island(g, sand, ['#4a3630', '#5a443a', '#382824']);
+  /** One who won. `up` is how much of them is left. */
+  const statue = (h, up, lit) => {
+    const p = new Vox().cb(12, 0, 2, 12, '#40322f').cb(10, 3, 3, 10, '#8a6a3a', 0.1),
+      c = (x, y, z) => some(rock, x, y, z),
+      cut = (y) => y < 4 + (h - 4) * up;
+    const put = (x0, y0, z0, x1, y1, z1, k = c) => {
+      for (let y = y0; y <= y1; y++) if (cut(y)) p.box(x0, y, z0, x1, y, z1, k);
+    };
+    put(-4, 4, -1, -2, 11, 1);
+    put(1, 4, 0, 3, 11, 2);
+    put(-5, 11, -2, 4, 14, 2, (x, y, z) => ((x + 9) % 2 ? '#7a5a34' : c(x, y, z)));
+    put(-4, 15, -2, 3, 22, 1);
+    put(-4, 20, 2, 3, 22, 2);
+    // the shield in front, the sword held high
+    put(3, 9, 2, 9, 20, 3, (x, y) => {
+      const q = hypot(x - 6, (y - 14.5) * 0.7);
+      return q > 4.2 ? undefined : q > 3.2 ? '#8a6a3a' : q < 1 ? [lit, 2.4] : c(x, y, 1);
+    });
+    put(-7, 19, -1, -5, 27, 1);
+    put(-7, 28, 0, -5, 28, 0, '#8a6a3a');
+    put(-6, 29, 0, -6, h + 6, 0, '#b8a898');
+    // a helmet with a comb on top and only a slit to look through
+    put(-3, 23, -2, 2, 28, 3, (x, y, z) =>
+      z == 3 && y == 26 ? [lit, 4] : z == 3 && x == 0 && y < 26 ? '#1a1216' : '#7a5a34',
+    );
+    put(-1, 29, -4, 0, 32, 3, '#8a2028');
+    return model(p, 4 + (h - 4) * up);
+  };
+  /** What the others left behind. */
+  const trophies = (h) => {
+    const p = new Vox().cb(8, 0, 1, 8, '#40322f').cb(2, 2, h, 2, '#4a3428');
+    for (const [y, w] of [
+      [h - 3, 7],
+      [h - 10, 5],
+    ]) {
+      p.box(-w, y, 0, w - 1, y, 0, '#4a3428');
+      for (const s of [-w, w - 4])
+        p.box(s, y - 4, -1, s + 3, y - 1, 2, some(['#7a5a34', '#6a6068', '#5a5058'], s, y, 0))
+          .box(s, y - 3, 2, s + 3, y - 3, 2, '#120c10')
+          .box(s + 1, y, -1, s + 2, y + 1, 1, '#8a2028');
+    }
+    for (let i = 0; i < 5; i++)
+      p.box(i * 2 - 5, 2, 3, i * 2 - 5, 8 + floor(hash(i, h) * 6), 3, '#a89a94').box(
+        i * 2 - 6,
+        2,
+        3,
+        i * 2 - 4,
+        2,
+        3,
+        '#7a5a34',
+      );
+    return model(p, h);
+  };
+  const pillars = circle(g, [
+    statue(31, 1, '#ff5a3c'),
+    trophies(22),
+    statue(31, 0.52, '#ff5a3c'),
+    statue(28, 1, '#ffb04a'),
+  ]);
+  const braziers = fires(
+    g,
+    new Vox()
+      .cb(8, 0, 0, 8, '#40322f')
+      .cb(4, 1, 5, 4, iron[0])
+      .cb(8, 6, 6, 8, iron[1])
+      .cb(6, 7, 8, 6, ['#ff7a30', 1.6])
+      .box(-4, 7, -4, -4, 10, -4, iron[0])
+      .box(3, 7, -4, 3, 10, -4, iron[0])
+      .box(-4, 7, 3, -4, 10, 3, iron[0])
+      .box(3, 7, 3, 3, 10, 3, iron[0]),
+  );
+  // the gate they came through. It opens from the other side
+  const t = new Vox();
+  for (const s of [-1, 1]) {
+    t.box(s * 16 - 4, 0, -3, s * 16 + 3, 30, 2, (x, y, z) => some(rock, x >> 1, y >> 1, z));
+    t.box(s * 16 - 5, 0, -4, s * 16 + 4, 2, 3, '#40322f').box(
+      s * 16 - 5,
+      30,
+      -4,
+      s * 16 + 4,
+      32,
+      3,
+      '#7a5a34',
+    );
+    // a bull on either side
+    t.box(s * 16 - 3, 20, 3, s * 16 + 2, 25, 6, '#4c3c38').box(
+      s * 16 - 2,
+      18,
+      5,
+      s * 16 + 1,
+      21,
+      8,
+      '#5c4a42',
+    );
+    for (const e of [-1, 1]) {
+      const x = s * 16 + (e < 0 ? -3 : 2);
+      t.set(x - (e > 0 ? 1 : -1), 23, 7, '#ff5a3c', 4);
+      t.box(min(x, x + e * 3), 25, 4, max(x, x + e * 3), 26, 5, '#d8c8b0').box(
+        x + e * 4,
+        26,
+        4,
+        x + e * 4,
+        30,
+        5,
+        '#d8c8b0',
+      );
+    }
+    t.box(s * 16 - 2, 5, 3, s * 16 + 1, 16, 3, (x, y) =>
+      y < 7 && hash(x, y) > 0.5 ? undefined : y == 13 ? '#c8983e' : '#8a2028',
+    );
+  }
+  t.box(-20, 33, -3, 19, 36, 2, (x, y, z) =>
+    y == 34 && z == 2 && x % 3 ? '#c8983e' : some(rock, x >> 1, y >> 1, z),
+  );
+  for (let i = 0; i < 60; i++) {
+    const w = (i / 59) * PI;
+    t.box(
+      floor(Math.cos(w) * 12) - 1,
+      20 + floor(sin(w) * 12),
+      -2,
+      floor(Math.cos(w) * 12),
+      32,
+      1,
+      (x, y, z) => some(rock, x >> 1, y >> 1, z),
+    );
+  }
+  // the grating hangs half way
+  for (let x = -11; x < 12; x += 3) {
+    const y0 = 17 + (x % 2 ? 1 : 0);
+    t.box(x, y0, 0, x, 20 + floor(sqrt(max(0, 144 - x * x))), 0, iron[1]).set(x, y0 - 1, 0, '#8a8088');
+  }
+  for (const y of [21, 26]) t.box(-11, y, 0, 11, y, 0, iron[0]);
+  // the sun they fought under
+  for (let x = -7; x < 7; x++)
+    for (let y = -7; y < 7; y++) {
+      const q = hypot(x + 0.5, y + 0.5),
+        ray = Math.cos(Math.atan2(y + 0.5, x + 0.5) * 8) > 0.2;
+      if (q < 6.8 && q > 2.9 && (q < 4.6 || ray))
+        t.box(x, y + 40, -1, x, y + 40, 0, q < 4 ? '#ffb04a' : '#c8983e', q < 4 ? 2.4 : 0.15);
+    }
+  // and all around, row above row, everybody who ever bought a seat. It stands open towards the eclipse
+  const w = new Vox(),
+    s = 0.9;
+  for (let i = 0; i < 540; i++) {
+    const a = (i / 540) * PI * 2,
+      open = abs(Math.atan2(Math.sin(a + PI / 2), Math.cos(a + PI / 2))),
+      ruin = noise(a * 3.1, 2) * 16 + noise(a * 11, 7) * 6,
+      top = floor(min(46, (open - 0.42) * 46) - ruin * 0.55) + 8;
+    if (top < 3) continue;
+    const bay = i % 9;
+    for (let r = 0; r < 7; r++) {
+      const y = 4 + r * 5;
+      if (y > top) break;
+      // a step to sit on
+      for (let k = 0; k < 3; k++) {
+        const R = 52 + r * 3 + k,
+          x = floor(Math.cos(a) * R),
+          z = floor(sin(a) * R);
+        w.set(x, y, z, some(rock, x >> 1, y, z >> 1));
+        if (!k) w.box(x, y - 5, z, x, y - 1, z, bay == 0 ? '#6a564a' : some(rock, x >> 1, r, z >> 1));
+      }
+      if (hash(i >> 1, r, 5) > 0.42 && i % 2) {
+        const R = 53.4 + r * 3,
+          x = floor(Math.cos(a) * R),
+          z = floor(sin(a) * R),
+          e = hash(i, r) > 0.35;
+        w.box(x, y + 1, z, x, y + 2 + (hash(i, r, 2) > 0.7 ? 1 : 0), z, '#1a1218');
+        w.set(x, y + 3, z, e ? '#ff8a4a' : '#1a1218', e ? 2.6 : 0);
+        // some of them have brought something to wave
+        if (hash(i, r, 9) > 0.93)
+          w.box(x, y + 4, z, x, y + 8, z, '#4a3428').box(x, y + 7, z, x + 1, y + 8, z + 1, '#a02830');
+      }
+    }
+    // arches in the outer wall, and cloth hanging from it
+    if (top > 36)
+      for (let y = 37; y < top + 6; y++) {
+        const R = 74,
+          x = floor(Math.cos(a) * R),
+          z = floor(sin(a) * R);
+        if (bay > 2 && bay < 7 && y > 39 && y < 46) continue;
+        w.set(x, y, z, some(rock, x >> 1, y >> 1, z >> 1));
+      }
+    if (i % 27 > 21 && top > 9)
+      for (let y = -6; y < 3; y++)
+        if (y > -5 + floor(hash(i, 3) * 3))
+          w.set(floor(Math.cos(a) * 51), y, floor(sin(a) * 51), y == 0 ? '#c8983e' : '#8a2028');
+  }
+  backdrop(g, w, s, 0, -9, 0);
+  const isles = drifting(g, sand[1], '#4a3630', (f, k, R) => {
+    if (k % 2) f.cb(4, 1, 7, 4, (x, y, z) => some(rock, x, y, z)).cb(6, 8, 8, 6, '#7a5a34');
+    else f.box(0, 1, 0, 0, 10, 0, '#4a3428').box(1, 5, 0, R - 2, 10, 0, '#8a2028');
+  });
+  return { pillars, braziers, isles, gate: arch(g, t) };
+}
+
+// The tide went out one evening and did not come back. Everything it had taken is still lying here
+export function drySea(g) {
+  island(g, ['#b09a78', '#9a8464'], ['#7a6850', '#8c7a5c', '#5c4e40', '#8a6a5a']);
+  const wood = ['#5a4a3c', '#4c3e34', '#665444'],
+    weed = '#4a5a3c';
+  const mast = (h) => {
+    const p = new Vox().cb(10, 0, 1, 10, '#9a8464').round(10, 0, 1, 10);
+    p.box(-1, 0, -1, 0, h, 0, (x, y, z) => some(wood, x, y >> 2, z));
+    p.box(-8, h - 7, -1, 7, h - 6, 0, wood[1]).box(-5, h - 15, -1, 4, h - 14, 0, wood[1]);
+    for (let x = -7; x < 7; x++)
+      for (let y = h - 14 + floor(hash(x >> 1, h) * 5); y < h - 7; y++)
+        if (hash(x >> 1, y >> 1, h) > 0.2) p.set(x, y, 0, hash(x, y) > 0.7 ? '#8a8070' : '#a49a86');
+    return model(p, h);
+  };
+  // the front of a ship, as if it were just coming up for air
+  const bow = (h) => {
+    const p = new Vox();
+    for (let y = 0; y < h; y++) {
+      const w = 2 + (y / h) * 5;
+      for (let z = -7; z < 8; z++) {
+        const r = floor(w * (1 - max(0, (z + 7) / 15) ** 1.6));
+        if (hash(z >> 1, y >> 1, h) > 0.92) continue;
+        for (const s of [-1 - r, r])
+          p.set(s, y, z - floor((h - y) * 0.15), y % 5 == 0 ? '#3a3028' : some(wood, y >> 1, z >> 2, s));
+      }
+    }
+    p.box(-1, 0, 5, 0, h + 3, 7, '#3a3028').box(-1, h + 2, 8, 0, h + 5, 13, '#b89a50', 0.15);
+    for (let i = 0; i < 14; i++)
+      p.set(floor(hash(i, h) * 8) - 4, floor(hash(i, h, 2) * h), 3 - floor(hash(i, 1) * 8), weed);
+    return model(p, h + 3);
+  };
+  const ribsOf = (h) => {
+    // a whale. She waited as long as she could
+    const p = new Vox();
+    for (const z of [-6, -2, 2, 6])
+      for (let i = 0; i < 34; i++) {
+        const w = (i / 33) * PI,
+          x = Math.cos(w) * 7.4,
+          y = sin(w) * h * (1 - abs(z) * 0.03);
+        if (z == 2 && i > 20) continue;
+        p.box(
+          floor(x),
+          floor(y),
+          z,
+          floor(x),
+          floor(y) + 1,
+          z + 1,
+          some(['#e0d8c4', '#cfc4aa', '#b8ab90'], x | 0, y | 0, z),
+        );
+      }
+    return model(p.box(-1, h - 1, -8, 0, h, 8, '#cfc4aa'), h);
+  };
+  const buoy = (h) => {
+    const p = new Vox();
+    for (let y = 0; y < h; y++) {
+      const w = y < 6 ? 10 : max(2, 9 - floor((y - 6) * 0.7));
+      p.cb(w, y, y, w, y > 5 && y < h - 4 ? ((y >> 2) % 2 ? '#b0483a' : '#c8b8a0') : '#4a4038').round(
+        w,
+        y,
+        y,
+        w,
+      );
+    }
+    return model(p.cb(4, h, h + 1, 4, '#4a4038').cb(2, h + 2, h + 3, 2, '#8affd8', 3), h + 3);
+  };
+  const pillars = circle(g, [mast(30), bow(16), ribsOf(16), buoy(17)]);
+  // lamps from the wrecks
+  const braziers = fires(
+    g,
+    new Vox()
+      .cb(6, 0, 0, 6, '#5c4e40')
+      .cb(2, 1, 5, 2, '#4c3e34')
+      .cb(6, 6, 6, 6, '#8a6a3a')
+      .cb(4, 7, 10, 4, (x, y) => (y % 2 ? ['#a0ffe0', 1.9] : ['#d8fff0', 1.3]))
+      .cb(6, 11, 11, 6, '#8a6a3a')
+      .cb(2, 12, 13, 2, '#8a6a3a'),
+  );
+  // the jaws of something that used to be the reason nobody came here
+  const t = new Vox();
+  for (const s of [-1, 1])
+    for (let i = 0; i < 60; i++) {
+      const k = i / 59,
+        x = s * (17 - k ** 2.2 * 15),
+        y = floor(k * 42 - k * k * 6),
+        r = 2 - floor(k * 1.2);
+      t.box(floor(x) - r, y, -r, floor(x) + r - 1, y + 1, r - 1, (a, b, c) =>
+        some(['#e0d8c4', '#cfc4aa', '#b8ab90'], a, b, c),
+      );
+      if (i % 6 == 3 && i > 14)
+        t.box(floor(x - s * 4), y, -1, floor(x - s * 2), y + 1, 0, '#efe8d8').box(
+          floor(x - s * 6),
+          y,
+          0,
+          floor(x - s * 4),
+          y,
+          0,
+          '#efe8d8',
+        );
+    }
+  t.box(-1, 34, -1, 0, 36, 0, '#4a4038').box(-3, 26, -3, 2, 33, 2, (x, y, z) =>
+    max(abs(x + 0.5), abs(z + 0.5)) > 2 && (y == 26 || y == 33)
+      ? '#8a6a3a'
+      : max(abs(x + 0.5), abs(z + 0.5)) > 2
+        ? undefined
+        : ['#8affd8', 2],
+  );
+  // one that was too large to sink, standing on its stern
+  const v = new Vox();
+  for (let z = -60; z < 60; z++) {
+    const k = (z + 60) / 120,
+      w = 13 * sin(min(1, k * 1.5 + 0.15) * PI * 0.5) * (k > 0.72 ? 1 - ((k - 0.72) / 0.28) ** 1.7 : 1);
+    for (let y = 0; y < 24; y++) {
+      const r = floor(w * (0.35 + 0.65 * min(1, y / 13)));
+      if (hash(z >> 2, y >> 2, 3) > 0.93) continue;
+      for (const s of [-1 - r, r])
+        v.set(
+          s,
+          y,
+          z,
+          y == 17
+            ? '#8a6a3a'
+            : y > 13 && z % 9 == 0 && y < 16
+              ? hash(z, 4) > 0.5
+                ? ['#8affd8', 1.8]
+                : '#120e0c'
+              : y < 8
+                ? hash(z, y) > 0.6
+                  ? weed
+                  : '#3a3028'
+                : some(wood, z >> 3, y >> 1, 1),
+        );
+    }
+    if (w > 2) v.box(-floor(w), 20, z, floor(w) - 1, 20, z, wood[z & 1]);
+  }
+  for (const [z, h] of [
+    [-32, 58],
+    [2, 74],
+    [34, 52],
+  ]) {
+    v.box(-1, 20, z, 0, 20 + h, z + 1, '#3a3028');
+    for (const [y, w] of [
+      [h * 0.45, 19],
+      [h * 0.78, 13],
+    ]) {
+      const Y = floor(20 + y);
+      v.box(-w, Y, z, w - 1, Y, z, '#3a3028');
+      for (let x = -w + 1; x < w - 1; x++)
+        for (let q = 1; q < 15; q++)
+          if (q < 13 - hash(x >> 1, z) * 11) v.set(x, Y - q, z, hash(x, q) > 0.7 ? '#6a6254' : '#7c7464');
+    }
+  }
+  const hull = backdrop(g, v, 0.72, -34, -18, -62, 0.9);
+  hull.rotation.z = 0.32;
+  hull.rotation.x = -0.12;
+  // and far off, a lighthouse with nothing left to warn
+  const L = new Vox();
+  for (let y = 0; y < 86; y++)
+    L.cb(floor(14 - y * 0.07), y, y, floor(14 - y * 0.07), (y / 12) % 2 < 1 ? '#8a7f70' : '#7a3a30').round(
+      floor(14 - y * 0.07),
+      y,
+      y,
+      floor(14 - y * 0.07),
+    );
+  L.cb(14, 86, 87, 14, '#3a3028')
+    .cb(8, 88, 94, 8, ['#c8fff0', 3])
+    .cb(12, 95, 96, 12, '#3a3028')
+    .cb(6, 97, 100, 6, '#7a3a30');
+  backdrop(g, L, 0.6, 46, -32, -56, 0.2);
+  const isles = drifting(g, '#b09a78', '#6a5a48', (f, k, R) => {
+    if (k % 3 == 0) f.box(0, 1, 0, 0, 11, 0, wood[0]).box(-3, 8, 0, 3, 8, 0, wood[1]);
+    else if (k % 3 == 1)
+      for (let i = 0; i < 12; i++)
+        f.set(floor(Math.cos((i / 11) * PI) * (R - 1)), 1 + floor(sin((i / 11) * PI) * 6), 0, '#cfc4aa');
+    else f.box(-2, 1, -R + 1, 1, 3, R - 2, wood[1]);
+  });
+  return { pillars, braziers, isles, gate: arch(g, t) };
+}

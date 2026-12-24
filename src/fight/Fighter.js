@@ -242,7 +242,7 @@ export class Fighter {
     this.wide = max(0.5, rig.shoulder * s + 0.2);
     this.tall = max(2, (this.K.leg + 24) * s);
     // Health always runs from 1000 to 0. Someone tough loses less of it to the same blow
-    this.tough = CLASSES[this.K.role].tough;
+    this.tough = this.K.health;
     this.plates = CLASSES[this.K.role].plates || 0;
     this.marks = 0;
     /** How often each quick move was used, and whether they have seen through one of the other's. */

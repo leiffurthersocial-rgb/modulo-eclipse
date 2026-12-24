@@ -15,7 +15,7 @@ import {
   sqrt,
   vec3,
 } from '../core/math.js';
-import { library, moon, roofs } from './places.js';
+import { drySea, library, moon, roofs, stands } from './places.js';
 import { scene } from '../render/renderer.js';
 import { SUN } from '../render/uniforms.js';
 import { Vox, mesh, voxMat } from '../render/voxels.js';
@@ -741,6 +741,82 @@ export const ARENAS = {
     ],
     flame: 'time',
     floor: { pave: '#8e8c98', joint: '#4a4856', band: '#1b1c26', bed: '#5c5a68', wet: -0.1 },
+  },
+  stands: {
+    name: 'The Seats Are Taken',
+    build: stands,
+    skies: [
+      {
+        mood: [
+          '#2a1a2c',
+          '#c86a44',
+          '#4a2830',
+          '#f0a868',
+          '#ffe0a8',
+          '#ffc890',
+          4.2,
+          '#a08090',
+          '#6a4030',
+          1.5,
+        ],
+        weather: { kind: 'dust', rate: 34, from: 1, fall: -0.1, drift: 3.4, life: 4, size: 0.06 },
+      },
+      {
+        mood: [
+          '#0a0408',
+          '#7a1c24',
+          '#1c0a12',
+          '#a83a30',
+          '#ff9a70',
+          '#ffb498',
+          3,
+          '#6a4a6a',
+          '#3a1c20',
+          1.4,
+        ],
+        weather: { kind: 'fire', rate: 26, from: 0.2, fall: 0.9, drift: 0.6, life: 5, size: 0.05 },
+      },
+    ],
+    flame: 'fire',
+    floor: { pave: '#a87e54', joint: '#6a4a34', band: '#7a2a28', bed: '#5a3c2c', wet: -0.1 },
+  },
+  sea: {
+    name: 'The Sea That Left',
+    build: drySea,
+    skies: [
+      {
+        mood: [
+          '#24404a',
+          '#d8b888',
+          '#4a6468',
+          '#ecd8b0',
+          '#fff0c8',
+          '#ffe8c0',
+          4.1,
+          '#9ab8b8',
+          '#6a5840',
+          1.5,
+        ],
+        weather: { kind: 'dust', rate: 40, from: 2, fall: -0.2, drift: 4.5, life: 4, size: 0.07 },
+      },
+      {
+        mood: [
+          '#040c10',
+          '#2a6a5a',
+          '#0c1c20',
+          '#4a9480',
+          '#b8ffd8',
+          '#c0f0d8',
+          2.8,
+          '#5a8a8a',
+          '#3a3428',
+          1.35,
+        ],
+        weather: { kind: 'snow', rate: 20, from: 3, fall: 0.25, drift: 0.8, life: 7, size: 0.05 },
+      },
+    ],
+    flame: 'ghost',
+    floor: { pave: '#a08a68', joint: '#6a5a44', band: '#5a6a5c', bed: '#5c4e3c', wet: -0.05 },
   },
 };
 

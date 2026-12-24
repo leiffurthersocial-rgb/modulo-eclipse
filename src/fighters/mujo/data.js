@@ -37,7 +37,9 @@ export default {
   // Stats
   reach: 2.3,
   speed: 0.94,
-  power: 1.26,
+  // How much a full bar is worth: 1 is average. Classes are a way to fight, not an amount of health
+  health: 1.05,
+  power: 1.15,
   mass: 1.1,
   // Character, 0 to 1, see fight/brain.js. `reflex` is in seconds: how old the news is
   mind: { attack: 0.5, patience: 0.8, cunning: 0.8, nerve: 0.95, reflex: 0.24, range: 0.35 },

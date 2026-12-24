@@ -1,4 +1,4 @@
-import { theDrain } from './whirl.js';
+import { drain, theDeep } from './whirl.js';
 import { sfx } from '../../audio/sfx.js';
 import { noiseBurst } from '../../audio/synth.js';
 import { shots } from '../../camera/shots.js';
@@ -314,7 +314,10 @@ export const kit = {
     last({ vel: [14, 7] });
   },
 
-  ultimates: [moonTide, leviathan, theDrain],
+  ultimates: [moonTide, leviathan, theDeep],
 
-  reset: calmSea,
+  reset() {
+    calmSea();
+    drain();
+  },
 };

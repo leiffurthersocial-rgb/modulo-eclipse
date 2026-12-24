@@ -29,7 +29,18 @@ describe('roster', () => {
     expect(f.mood).toHaveLength(10);
     expect(f.particle.ramp).toHaveLength(4);
     for (const stop of f.particle.ramp) expect(stop).toHaveLength(3);
-    expect(['orb', 'javelin', 'crescent', 'blade', 'hand', 'needle', 'weight']).toContain(f.projectile.shape);
+    expect([
+      'orb',
+      'javelin',
+      'crescent',
+      'blade',
+      'hand',
+      'needle',
+      'weight',
+      'bone',
+      'star',
+      'crow',
+    ]).toContain(f.projectile.shape);
     expect(f.combo).toHaveLength(5);
     for (const blow of f.combo) expect(STRIKES, blow).toHaveProperty(blow);
     expect(['cells', 'flow', 'rings', 'facets', 'strands', 'dial']).toContain(f.ward);
@@ -82,9 +93,15 @@ describe('roster', () => {
   });
 
   it('makes the tough hit softer than the frail', () => {
-    const { titan, assassin, berserker } = CLASSES;
-    expect(titan.tough).toBeGreaterThan(1.2);
-    expect(assassin.tough).toBeLessThan(0.9);
+    const { titan, assassin, berserker } = CLASSES,
+      health = (k) => {
+        const h = fighters.filter((f) => f.role == k).map((f) => f.health);
+        return h.reduce((x, y) => x + y) / h.length;
+      };
+    expect(health('titan')).toBeGreaterThan(health('assassin') + 0.3);
+    // A class is a way to fight. How much somebody can take is their own affair
+    for (const k in CLASSES)
+      expect(new Set(fighters.filter((f) => f.role == k).map((f) => f.health)).size, k).toBeGreaterThan(1);
     expect(assassin.deal).toBeGreaterThan(titan.deal);
     const K = { role: 'berserker' };
     expect(fury(K, 1000)).toBe(1);

@@ -1,8 +1,24 @@
+import { Matrix4 } from 'three';
+import { many } from '../../fx/many.js';
 import { sfx } from '../../audio/sfx.js';
 import { shots } from '../../camera/shots.js';
-import { PI, cos, easeIn, easeOut, hash, hypot, max, min, rand, random, sin, vec3 } from '../../core/math.js';
+import {
+  PI,
+  cos,
+  easeIn,
+  easeOut,
+  hash,
+  hypot,
+  max,
+  min,
+  rand,
+  random,
+  sin,
+  smooth,
+  vec3,
+} from '../../core/math.js';
 import { sim, tween, wait } from '../../core/sim.js';
-import { direction, hit } from '../../fight/combat.js';
+import { clampToArena, direction, hit } from '../../fight/combat.js';
 import { launch, ruin, summon } from '../../fight/finale.js';
 import { thing } from '../../fight/projectiles.js';
 import { blast } from '../../fx/blast.js';
@@ -74,116 +90,144 @@ const dirt = (p, r, n = 4) => {
     );
 };
 
-/** Eight stones, an old arrangement. They have been leaning for a while. */
-export function* circle(a, d) {
-  yield* summon(a, 'Old Stones', {
-    pose: 'up',
-    step: () => dirt(a.pos, 1.6, 3),
+const CLOAK = 46;
+const cloak = many(boulderGeo, stoneMat, CLOAK);
+export const shrug = () => cloak.hide();
+/** Where every stone goes: on which part of him, and where on it. */
+const SEAT = [...Array(CLOAK)].map((_, i) => {
+  const k = ['tor', 'tor', 'ra', 'la', 're', 'le', 'rl', 'll'][i % 8],
+    h = (n) => hash(i, n) * 2 - 1,
+    body = k == 'tor';
+  return {
+    k,
+    p: body
+      ? vec3(h(1) * 0.42, 0.25 + hash(i, 2) * 0.75, h(3) * 0.36)
+      : vec3(h(1) * 0.12, -0.1 - hash(i, 2) * 0.4, h(3) * 0.12),
+    s: (body ? 0.34 : 0.24) + hash(i, 4) * 0.12,
+    r: hash(i, 5) * 6.28,
+    g: hash(i, 6) * 6.28,
+    d: 3 + hash(i, 7) * 6,
+  };
+});
+
+/** Everything on that hill was part of him to begin with. */
+export function* wholeHill(a, d) {
+  yield* summon(a, 'The Rest of the Hill', {
+    pose: 'crouch',
+    step: () => dirt(a.pos, 1.8, 4),
   });
-  const c = d.pos.clone().setY(0);
-  if (hypot(c.x, c.z) > 4) c.multiplyScalar(4 / hypot(c.x, c.z));
-  const p0 = d.pos.clone();
-  d.pose('guard', 300);
-  shots.giant(c, 6, 0.4);
-  const ring = [...Array(8)].map((_, i) => {
-    const o = thing(menhirGeo, stoneMat),
-      g = (i / 8) * PI * 2;
-    o.scale.setScalar(2.1);
-    o.rotation.order = 'YXZ';
-    // the carved side looks in
-    o.rotation.y = -g - PI / 2;
-    o.base = vec3(c.x + cos(g) * 4.6, 0, c.z + sin(g) * 4.6);
-    o.position.copy(o.base).setY(-6);
-    return o;
-  });
+  const n = direction(d.pos, a.pos),
+    c = clampToArena(d.pos.clone().setY(0), 5),
+    o = clampToArena(c.clone().addScaledVector(n, 4.6), 8),
+    p0 = d.pos.clone(),
+    a0 = a.pos.clone(),
+    q = vec3(),
+    w = vec3(),
+    HUGE = 2.55;
+  let size = 1,
+    on = 0;
+  // stones fly to him in the order they find him
+  const wear = () => {
+    a.root.updateMatrixWorld(true);
+    SEAT.forEach((s, i) => {
+      const u = smooth(max(0, min(1, on * 1.7 - (i / CLOAK) * 0.7)));
+      q.copy(s.p);
+      (a.b[s.k] || a.b.tor).localToWorld(q);
+      const R = s.d * (1 - u);
+      w.set(
+        a.pos.x + cos(s.g + on * 4) * s.d,
+        -0.5 + sin(min(1, u * 2) * PI) * 2,
+        a.pos.z + sin(s.g + on * 4) * s.d,
+      );
+      if (u < 1) q.lerp(w, min(1, R / s.d));
+      cloak.put(i, q, s.r + (1 - u) * 5, s.g + a.yaw, 0, u > 0 ? s.s * size * 1.15 : 0);
+      if (u > 0.93 && !s.on) {
+        s.on = true;
+        if (i % 3 == 0) sfx.thud(0.5);
+        shake(0.08);
+        dirt(q, 0.3, 2);
+      }
+    });
+    cloak.count = CLOAK;
+  };
+  SEAT.forEach((s) => (s.on = false));
+  shots.giant(o.clone().lerp(c, 0.5), 3.3, 0.35);
   sfx.crumble();
   sfx.drone();
-  let n = 0;
-  yield* tween(1.25, (t) => {
-    d.pos.lerpVectors(p0, c, min(1, t * 3));
-    ring.forEach((o, i) => {
-      const u = max(0, min(1, (t - i * 0.07) / 0.4));
-      o.position.y = -5.2 * (1 - easeOut(u));
-      if (u > 0 && u < 1) dirt(o.base, 0.8, 2);
-      if (u >= 1 && i === n) {
-        n++;
-        sfx.thud(0.8);
-        shake(0.25);
-        wave(o.base, 0.25);
-      }
-      if (u >= 1) glow(o.base.clone().setY(2.5), 1.6, 'earth', 0.5);
-    });
-    screen.trauma = max(screen.trauma, 0.2);
+  d.pose('guard', 300);
+  yield* tween(1.35, (t) => {
+    on = t;
+    size = 1 + (HUGE - 1) * smooth(max(0, t * 1.3 - 0.3));
+    a.root.scale.setScalar(size);
+    a.pos.lerpVectors(a0, o, smooth(t));
+    d.pos.lerpVectors(p0, c, min(1, t * 2));
+    a.face(c);
+    if (t > 0.4) a.pose('bear', 160);
+    wear();
+    screen.trauma = max(screen.trauma, 0.15 + t * 0.2);
   });
-  // one touch
-  shots.hero(a);
-  a.pose('cast', 500);
-  sfx.heart(1);
-  yield* wait(0.45);
-  shots.giant(c, 5, -0.4);
-  // they come down one on the next, faster and faster
-  let e = 0;
-  const fall = ring.map((_, i) => i * 0.15 - i * i * 0.006),
-    down = ring.map(() => false);
-  while (down.includes(false)) {
-    e += yield;
-    ring.forEach((o, i) => {
-      const u = max(0, min(1, (e - fall[i]) / 0.3));
-      o.rotation.x = 1.36 * u * u;
-      if (u < 1 || down[i]) return;
-      down[i] = true;
-      const q = o.base.clone().lerp(c, 0.75);
-      rubble(q, 10, 5, 7);
-      burst(q.setY(0.4), 24, PARTICLE.dust, 6, { size: 0.25, life: 0.9, grav: -4 });
-      wave(q, 0.4);
-      sfx.boom(0.6);
-      hit(a, d, { dmg: 10, pow: 1, react: ['kneel', 'gut'] });
+  sfx.roar();
+  wave(a.pos, 0.7);
+  yield* tween(0.35, wear);
+  // a foot, a fist, the other fist. Nothing about it is quick, and there is nowhere to go
+  const blows = [
+    ['up1', 'slam', 0.45, 24],
+    ['slamW', 'slam', 0.42, 30],
+    ['slamW', 'slam', 0.32, 34],
+  ];
+  for (const [i, [back, go, dur, dmg]] of blows.entries()) {
+    a.pose(back, 190);
+    d.pose('guard', 400);
+    sfx.whoosh(0.5);
+    yield* tween(dur, wear);
+    a.pose(go, 1500);
+    yield* tween(0.13, wear);
+    const s = i % 2 ? -1 : 1,
+      p = d.pos.clone(),
+      to = clampToArena(c.clone().add(vec3(-n.z * s * 1.2, 0, n.x * s * 1.2)), 8);
+    hit(a, d, { dmg, pow: 2, react: ['hitUp', 'kneel', 'fly'], stop: 0.09 });
+    crater(p.x, p.z, 2.3, 0.35, 1, SCORCH.earth);
+    rubble(p, 34, 7, 10, 0.3);
+    burst(p.clone().setY(0.4), 40, PARTICLE.dust, 9, { size: 0.3, life: 0.9, grav: -4 });
+    wave(p, 0.7);
+    sfx.boom(1);
+    shake(0.6);
+    yield* tween(0.34, (t) => {
+      d.pos.lerpVectors(p, i == 2 ? c : to, t).y = sin(t * PI) * 1.4;
+      wear();
     });
+    d.pos.y = 0;
+    d.pose('kneel', 260);
   }
-  d.pose('kneel', 300);
-  yield* wait(0.2);
-  // a doorway needs a lintel
-  const cap = thing(slabGeo, stoneMat);
-  cap.scale.setScalar(1.7);
-  a.air = true;
-  a.pose('up', 700);
-  const from = a.pos.clone(),
-    top = c.clone().setY(9);
-  sfx.whoosh(1);
-  yield* tween(
-    0.4,
-    (t) => {
-      a.pos.lerpVectors(from, top, t);
-      cap.position.copy(a.pos).y += a.tall + 0.7;
-      cap.rotation.y = t * 2;
-    },
-    easeOut,
-  );
-  shots.giant(c, 3.4, 0.6);
-  sim.slowTo = 0.35;
-  yield* wait(0.14);
-  sim.slowTo = 1;
-  a.pose('slam', 1500);
-  yield* tween(
-    0.22,
-    (t) => {
-      a.pos.copy(top).y = 9 * (1 - t) + 1.2 * t;
-      cap.position.copy(a.pos).y -= 0.4;
-    },
-    easeIn,
-  );
-  cap.removeFromParent();
-  ring.forEach((o) => {
-    rubble(o.base.clone().lerp(c, 0.6), 16, 8, 8, 0.4);
-    o.removeFromParent();
+  // both hands, from as far up as they go
+  shots.giant(c, 4.6, -0.3);
+  a.pose('up', 240);
+  sfx.charge(0.6);
+  d.pose('open', 200);
+  yield* tween(0.62, (t) => {
+    wear();
+    glow(q.copy(a.pos).setY(a.tall * HUGE * 0.95), 2 + t * 4, 'earth', 0.6);
+    shake(0.05);
   });
-  a.pos.y = 0;
-  a.air = false;
-  ruin(a, d, c, 160, { frame: '#e4ffd0', r: 4.6, deep: 0.8 });
-  const v = direction(a.pos, p0);
-  launch(d, v.x * 7 || 6, 10, v.z * 7 || 3);
-  yield* wait(0.8);
+  a.pose('slam', 1500);
+  yield* tween(0.15, wear, easeIn);
+  ruin(a, d, c, 136, { frame: '#e4ffd0', r: 4.8, deep: 0.85, size: 3.4 });
+  launch(d, -n.x * 7, 10, -n.z * 7);
+  // and then it is a hill again, and he is under it
+  sfx.crumble();
+  SEAT.forEach((s, i) => {
+    cloak.getMatrixAt(i, M);
+    q.setFromMatrixPosition(M);
+    rubble(q, 3, 4, 4, 0.34);
+    dirt(q, 0.4, 2);
+  });
+  cloak.hide();
+  a.pose('kneel', 400);
+  yield* tween(0.35, (t) => a.root.scale.setScalar(HUGE + (1 - HUGE) * t), easeOut);
+  a.root.scale.setScalar(1);
+  yield* wait(0.5);
 }
+const M = new Matrix4();
 
 /** They thought the floor was neutral. */
 export function* floorIsMine(a, d) {

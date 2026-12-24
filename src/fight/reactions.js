@@ -8,6 +8,7 @@ import { bolt, thread } from '../fx/lightning.js';
 import { call } from '../ui/hud.js';
 import { PI, cos, rand, sin, vec3 } from '../core/math.js';
 import { crater } from '../world/floor.js';
+import { gate } from '../fx/gate.js';
 import { hole } from '../fx/blackHole.js';
 import { run, sim, tween, wait } from '../core/sim.js';
 import { spike } from '../fx/spikes.js';
@@ -39,6 +40,32 @@ export function react(a, b, p, quiet) {
         sim.world = 1;
         screen.sat = 1;
         blast(c.clone().setY(1.2), o, 1.2);
+        return;
+      }
+      if (has('rift')) {
+        // it comes out of six doors at once
+        const o = a == 'rift' ? b : a;
+        for (let i = 0; i < 6; i++) {
+          const g = (i / 6) * PI * 2,
+            q = vec3(c.x + cos(g) * 2.6, 1.3 + (i % 2) * 0.9, c.z + sin(g) * 2.6),
+            n = c.clone().setY(1.2).sub(q).normalize();
+          gate(q, n, { s: 0.8, life: 0.9 });
+          yield* wait(0.05);
+          burst(q, 34, PARTICLE[o], 11, { dir: n, size: 0.15, life: 0.8 });
+          thread(q, c.clone().setY(1.2), 0.3, 0.05, o);
+        }
+        return;
+      }
+      if (has('star')) {
+        // somebody will give it a name one day
+        const o = a == 'star' ? b : a,
+          P = [...Array(9)].map(() => vec3(c.x + rand(-3, 3), rand(0.8, 4.4), c.z + rand(-3, 3)));
+        for (let i = 0; i < 9; i++) {
+          burst(P[i], 16, PARTICLE[i % 2 ? o : 'star'], 5, { size: 0.12, life: 1, grav: 0 });
+          if (i) thread(P[i - 1], P[i], 1.3 - i * 0.08, 0.05, i % 2 ? o : 'star');
+          yield* wait(0.05);
+        }
+        blast(P[4], o, 1);
         return;
       }
       if (has('tide') && !has('volt') && !has('wind')) {
@@ -113,7 +140,9 @@ export function react(a, b, p, quiet) {
                         ? 'glass'
                         : has('chain')
                           ? 'iron'
-                          : null,
+                          : has('bone')
+                            ? 'bone'
+                            : null,
           q = vec3(c.x + cos(g) * r, 0, c.z + sin(g) * r);
         if (k) spike(k, q, 1.5 - i * 0.04, { a: g, tilt: 0.4, life: 1.8 });
         // neither of them is anything one could stand up in the floor: two strands, wound round each other

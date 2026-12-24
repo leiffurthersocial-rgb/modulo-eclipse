@@ -20,6 +20,10 @@ import ulva from './ulva/data.js';
 import iris from './iris/data.js';
 import gorran from './gorran/data.js';
 import ito from './ito/data.js';
+import gasha from './gasha/data.js';
+import estra from './estra/data.js';
+import crake from './crake/data.js';
+import kiri from './kiri/data.js';
 
 export const ROSTER = {};
 for (const f of [
@@ -43,5 +47,9 @@ for (const f of [
   iris,
   gorran,
   ito,
+  gasha,
+  estra,
+  crake,
+  kiri,
 ])
   ROSTER[f.id] = f;

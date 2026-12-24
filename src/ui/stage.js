@@ -4,6 +4,7 @@ import { ROSTER } from '../fighters/roster.js';
 import { ageChains, stepChains } from '../fx/chain.js';
 import { stepQuads } from '../fx/decals.js';
 import { ageHalos, stepHalos } from '../fx/halos.js';
+import { stepGates } from '../fx/gate.js';
 import { stepBolts } from '../fx/lightning.js';
 import { stepPuffs } from '../fx/particles.js';
 import { PI, clamp, cos, exp, floor, hash, hypot, lerp, max, min, sin, vec3 } from '../core/math.js';
@@ -170,6 +171,7 @@ export function stepStage(real) {
   stepQuads(dt);
   stepHalos();
   stepChains();
+  stepGates(dt);
   stepMood(dt);
   // Many of them wear black: more light than in a fight
   hemi.intensity *= 1.5;

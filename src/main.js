@@ -27,6 +27,7 @@ import { screen } from './render/screen.js';
 import { settings } from './core/settings.js';
 import { shots } from './camera/shots.js';
 import { stepBolts } from './fx/lightning.js';
+import { stepGates } from './fx/gate.js';
 import { stepChunks } from './world/destruction.js';
 import { stepDeb } from './fx/debris.js';
 import { lightRunes, stepHeal, stepWaves } from './world/floor.js';
@@ -119,6 +120,7 @@ function tick(real) {
   stepHeal(real);
   stepHalos();
   stepChains();
+  stepGates(wt);
   for (const l of lamps) {
     l.life -= dt;
     l.intensity = l.life > 0 ? l.pow * (l.life / l.max) : 0;

@@ -43,6 +43,10 @@ const SHAPES = {
   rain: 'Falls on the place where they stand.',
   stance: 'Gathers strength, and the next blows are harder.',
   rewind: 'Takes back the last few seconds.',
+  boomerang: 'Flies out in a curve, comes back, and hits both ways.',
+  orbit: 'Circles round its owner and hits whoever comes close.',
+  gate: 'A blade goes in at one door and comes out of another, beside them.',
+  swap: 'The two of them trade places, and one was not ready for it.',
   copy: 'Uses one of their quick moves against them.',
 };
 
@@ -77,7 +81,7 @@ const among = (f) => {
   return (K) => Math.round(3 + (7 * (f(K) - lo)) / (hi - lo));
 };
 const STATS = [
-  ['Health', among((K) => classOf(K).tough)],
+  ['Health', among((K) => K.health)],
   ['Strength', among((K) => classOf(K).deal * K.power)],
   ['Speed', among((K) => K.speed * (classOf(K).gait.sp ?? 1))],
   ['Reach', among((K) => K.reach)],

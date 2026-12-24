@@ -20,6 +20,10 @@ import { kit as ulva } from './ulva/kit.js';
 import { kit as iris } from './iris/kit.js';
 import { kit as gorran } from './gorran/kit.js';
 import { kit as ito } from './ito/kit.js';
+import { kit as gasha } from './gasha/kit.js';
+import { kit as estra } from './estra/kit.js';
+import { kit as crake } from './crake/kit.js';
+import { kit as kiri } from './kiri/kit.js';
 
 export const KITS = {
   volt: raika,
@@ -42,4 +46,8 @@ export const KITS = {
   glass: iris,
   chain: gorran,
   silk: ito,
+  bone: gasha,
+  star: estra,
+  crow: crake,
+  rift: kiri,
 };

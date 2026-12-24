@@ -233,7 +233,59 @@ const weight = (() => {
   return v.geo(0.06);
 })();
 
+// Somebody's forearm, on loan
+const bone = (() => {
+  const v = new Vox();
+  for (let z = -9; z < 9; z++) {
+    const e = abs(z + 0.5) > 6;
+    for (let x = -3; x < 3; x++)
+      for (let y = -2; y < 2; y++) {
+        if (e ? abs(abs(x + 0.5) - 1.5) + abs(y + 0.5) > 2.2 : abs(x + 0.5) > 1.6 || abs(y + 0.5) > 1)
+          continue;
+        v.set(x, y, z, hash(x, y, z) > 0.7 ? '#c8bb98' : '#efe6cc', e ? 0.35 : 0.2);
+      }
+  }
+  return v.geo(0.06);
+})();
+
+// Eight points, two sizes
+const star = (() => {
+  const v = new Vox();
+  for (let x = -7; x < 7; x++)
+    for (let y = -7; y < 7; y++) {
+      const X = abs(x + 0.5),
+        Y = abs(y + 0.5);
+      if (X * Y > 3.4 && !(abs(X - Y) < 1 && X < 4)) continue;
+      v.box(x, y, -1, x, y, 0, X + Y < 4 ? '#fff' : '#fc9', X + Y < 4 ? 1.4 : 0.6);
+    }
+  return v.geo(0.05);
+})();
+
+// Wings half raised
+export const crowGeo = (() => {
+  const v = new Vox(),
+    B = '#17151d';
+  v.box(-1, -1, -4, 0, 1, 3, B).box(-1, 0, 4, 0, 2, 6, B).box(-1, 1, 7, 0, 1, 8, '#ffb030', 0.8);
+  v.set(-2, 2, 5, '#ffb030', 5).set(1, 2, 5, '#ffb030', 5);
+  v.box(-2, 0, -7, 1, 0, -5, B);
+  for (let x = 1; x < 9; x++)
+    for (const s of [x, -1 - x])
+      v.box(
+        s,
+        floor(x * 0.55),
+        -3 + (x >> 2),
+        s,
+        floor(x * 0.55),
+        3 - (x >> 1) + (x % 2),
+        x > 6 ? '#2c2838' : B,
+      );
+  return v.geo(0.05);
+})();
+
 export const PROJECTILE_SHAPE = {
+  bone,
+  star,
+  crow: crowGeo,
   weight,
   orb: orbGeo,
   javelin: javelinGeo,
